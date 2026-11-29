@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.18.5 — 2026-11-29
+
+The audit no longer reads a release bot's version bump as a change off the loop. An upgrade the plan found nothing to do for now leaves the ledger stamped at the plugin installed.
+
 ## 3.18.4 — 2026-11-25
 
 The audit's `check:skill-names` no longer calls a repository's own Pi skill "no such skill": `/skill:<name>` is clear when the skill is in the repository's `.agents/skills/` or `.pi/skills/`. `/livespec:<name>` still means livespec's skills only.
