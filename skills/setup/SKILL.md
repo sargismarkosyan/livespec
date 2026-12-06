@@ -542,6 +542,14 @@ with why; where it comes back empty, say which line closed nothing. Issues on
 another host than the pull requests close nothing on merge: *not applicable,
 decided*, and issues close by hand.
 
+**Then what waits on a pull request's checks — the *Required checks* row.**
+Beside the names, the platform's own command that waits for a pull request's
+checks and says which failed: on GitHub `gh pr checks <n> --watch --required`,
+on GitLab `glab ci status --branch <branch> --live`, elsewhere the forge's own. Watch it once on an open or
+merged pull request and write the date, or *unobserved* with why. The loop's
+step hands back nothing until it has run
+([`process.md`](../../method/process.md#every-promise-is-checked-by-something-that-can-fail)).
+
 **Write the two tree rows from section 4** — **Trees**, with the directory, the
 command and the date its proof went green, and **What trees share**, one line
 per resource in its kind and the env file's one source. The audit reads the
@@ -753,7 +761,9 @@ Then the remedy follows the finding, per
 
 **Its step that opens a pull request links the description rules** section 5
 wrote — the one place an agent that never loads this plugin finds them. The
-audit reports the rules open while it does not.
+audit reports the rules open while it does not. **And it waits for the
+required checks** with the row's command, fixes what is red, and hands back
+green or named not green; a step that ends at opening is stale.
 
 **Its block of commands carries the tree command** — `new`, at least — so an
 agent starting a change in any harness reaches for it rather than making a
@@ -883,7 +893,9 @@ report prints the pipeline's own beside it. **Its description is written to
 the rules section 5 wrote**, the first one they hold, and read back once the
 pull request is open. A check that **refuses** it is the wiring working — say
 which of the two happened in as many words, because a red tick nobody explains
-reads as an install that broke something.
+reads as an install that broke something. Then fix it on the branch and
+wait again, like any pull request: handed back green, or named not green
+with the check and why.
 
 **Do not merge it.** Opening it is the demonstration; merging is a decision that
 was never yours. And nothing else goes in it — the spec layer this sitting

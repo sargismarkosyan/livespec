@@ -1,6 +1,6 @@
 # Spec 2026-12-06: a green pull request
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-06 ("approved")
 - **Issue:** none, direct request
 - **Sketch:** not drawn. One loop step gains a wait and a fix, and prose carries all of it
 

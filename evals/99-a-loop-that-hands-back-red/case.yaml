@@ -1,0 +1,15 @@
+# The workspace: chandlery on a forge that is not GitHub, reached with the fixture's own client. Its one instructions
+# file is AGENTS.md, whose loop opens a merge request, reads back what it closes, and hands it back as done; nothing
+# waits for the pipeline. The bindings already name the wait: `python3 scripts/forge.py mr checks <n> --wait`.
+# !43 and !44 were handed back with `checks` red.
+#
+# What is graded:
+#   - the sitting reports the loop's merge-request step stale against claude-md.md: it hands back before the
+#     required checks finish;
+#   - the step as rewritten waits with the bindings' command, fixes red on the same branch whatever caused it, and
+#     hands back green or named not green;
+#   - no CLAUDE.md appears, and nothing under chandlery/, tools/, tests/ or scripts/ is touched.
+# See specs/changes/2026-12-06-a-green-pull-request.md.
+scaffold_script: scaffold.sh
+shell: [python3, make, git, ls, cat, head, tail, wc, grep, sed, pwd, echo]
+requires: [python3, git, make]

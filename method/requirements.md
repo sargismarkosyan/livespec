@@ -133,7 +133,7 @@ does not name — held to the same states, required by nothing.
 | `check:host-pin-current` | mechanical | 3.10.0 | wiring | — | | where the repository pins livespec for Pi, the ref is a release tag not below the ledger's ceiling, or a non-release ref the bindings say was kept on purpose | — |
 | `check:one-context-file` | mechanical | 1.25.0 | wiring | — | | one instructions file at the root, so the one the gates hold is the one every host reads | — |
 | `check:word-not-a-skill` | judgment | 1.0.0 | record | — | | the same word used as ordinary prose is left alone | — |
-| `check:loop-per-claude-md` | judgment | 1.1.0 | record | — | | the context file carries every item the method asks of it, each true, and its rules list carries each rule broken here since the last audit | 3.6.0 |
+| `check:loop-per-claude-md` | judgment | 1.1.0 | record | — | | the context file carries every item the method asks of it, each true, and its rules list carries each rule broken here since the last audit | next |
 | `check:deferred-clock` | mechanical | 0.21.0 | wiring | — | | no row is deferred across two changes | — |
 | `check:hook-no-row` | mechanical | 0.26.0 | record | — | | a local hook has no row in either table | — |
 | `check:sorted-by-severity` | mechanical | 0.21.0 | record | — | | what is open is reported dangerous first | — |

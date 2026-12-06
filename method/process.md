@@ -35,7 +35,8 @@ commit must therefore leave the product in a state worth looking at.
    the change made dead, gets verification green, commits.
 6. **The agent records the version** with [`record-clip`](../skills/record-clip/SKILL.md)
    and opens the pull request with the picture in it, reading back what it will
-   close ([repository.md](repository.md#closing-an-issue)).
+   close ([repository.md](repository.md#closing-an-issue)), and hands it back
+   once its required checks pass.
 7. **The person merges** and uses the new version.
 8. **The agent closes the issue**: what was asked, what shipped, and why they
    differ. Back to 1.
@@ -60,9 +61,11 @@ somebody holding only the request can tell whether they got it; the person
 ### One change, decided before it is built
 
 - **One change spec = one step = one version.** Unrelated changes do not travel
-  together, however small.
+  together, however small — except a fix that turns the pull request's own
+  pipeline green ([below](#every-promise-is-checked-by-something-that-can-fail)).
 - **Spec before code.** No implementation without an approved change spec, and
-  no change spec without `refine-spec`. A request is not a spec.
+  no change spec without `refine-spec`. A request is not a spec. A fix the
+  pipeline forces past the spec is the one exception, said in the description.
 - **Specs commit before their implementation.** `spec 2026-03-14-<slug>: <title>` lands
   first; the implementation follows in its own commit.
 - **A change to who the product is for, or what they do, is confirmed on its
@@ -88,7 +91,8 @@ somebody holding only the request can tell whether they got it; the person
 - **Feedback is never fixed on the spot.** It becomes an issue, then a spec,
   then a commit. A fix to the pipeline that changes no promise and ships nothing
   takes a lighter path — the issue, and a line in its pull request saying why no
-  spec was owed — never a shorter one: the issue still comes first.
+  spec was owed — never a shorter one: the issue still comes first. A red check
+  on the pull request being handed back is not feedback: it is fixed there.
 - **An issue is closed when its job is answered,** not when its request is
   built. The closing comment says what was asked, what shipped and why they
   differ; anything dropped gets a fresh issue if it is still wanted
@@ -98,6 +102,16 @@ somebody holding only the request can tell whether they got it; the person
 
 - **Every version runs and is green** — whatever the bindings name as
   verification.
+- **A pull request is handed back green.** Opening it is not the end of the
+  step: the agent waits for the required checks with the command the bindings
+  name, and where one is red, reads what failed, fixes it on the same branch,
+  pushes and waits again. A failure the change did not cause — red on the main
+  branch already, a flaky test, a broken step — is fixed there too, and one a
+  re-run turns green is still a failure. A fix past the approved spec is made
+  and said in the description. Where the checks cannot finish in the session —
+  a manual job, a run longer than the session, a runner down, no pipeline —
+  the pull request is handed back **not green**, naming the check and why, and
+  never called done.
 - **Every merged change is read back** for the path it took: a spec, or the
   pipeline fix's line saying why none was owed.
 

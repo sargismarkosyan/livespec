@@ -35,6 +35,9 @@ the sketch drawn from it. **The step that opens the pull request links the
 description rules the bindings name, and reads back what it will close**, with
 the bindings' command, and fixes a closing line the platform did not register
 before handing it back ([repository.md](repository.md#closing-an-issue)).
+**It then waits for the required checks** with the command the bindings name,
+fixes on the same branch whatever is red, and hands back green — or named not
+green, with the check and why ([process.md](process.md#every-promise-is-checked-by-something-that-can-fail)).
 
 **7. The rules most often broken here — a subset, linking the full set.** Spec
 before code; one change per version; feedback never fixed on the spot; never

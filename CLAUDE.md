@@ -49,8 +49,9 @@ Getting this wrong is how two copies of a method start disagreeing.
    `## Changelog`, Gherkin, `## Ids` and run it owes are there. Read back what it
    will close, with the bindings' command. **Do not touch `version`, `CHANGELOG.md`
    or a `since` in `requirements.md`** — a new id row reads `next`; the release writes the rest.
-7. Both required checks must pass; `main` is protected. Several in flight merge one
-   at a time: `gh pr update-branch <n>`, then `gh pr merge <n> --auto --merge`.
+7. Hand back only once both required checks pass — `gh pr checks <n> --watch --required`;
+   red is fixed on the branch, caused here or not. `main` is protected. Several in flight
+   merge one at a time: `gh pr update-branch <n>`, then `gh pr merge <n> --auto --merge`.
    Merging releases: `release.yml` writes the bump, the entry, the tag and the Release.
 8. Close the issue with what was asked, what shipped, and why they differ.
 
