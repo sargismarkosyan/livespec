@@ -22,7 +22,7 @@ headers and the stamp line below, so keep those as they are.
 | **Coverage thresholds** | <lines / branches / functions — the whole of what is in scope, or the figure chosen and why> |
 | **What coverage does not reach** | <named in the tool's own config; pointed at from here, never listed here> |
 | **Fault injection** | `<command>` — <what it breaks, and where the record of that is> |
-| **Required checks** | <the names the platform has, read back from it> |
+| **Required checks** | <the names the platform has, read back from it; and the platform's command that waits on a pull request's checks and says which failed, with the date it was watched> |
 | **Tracker** | <the host, and the command that files there — or "there is no tracker"> |
 | **Where the app runs** | `<command>`, or *nowhere — there is no app* |
 | **Deliverable of a version** | <which changes owe a picture and in what form — a recording, a still — and which owe none and get *nothing to see* in the pull request instead; three answers, per kind of change, never one for the repository> |

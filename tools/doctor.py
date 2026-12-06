@@ -208,7 +208,7 @@ CHECKS = [
     ("check:host-enabled", "mechanical", "wiring", "every host in use here — the one running the audit, and each the tree shows — loads the plugin from a committed declaration"),
     ("check:one-context-file", "mechanical", "wiring", "one instructions file at the root, so the one the gates hold is the one every host reads"),
     ("check:word-not-a-skill", "judgment", "record", "the same word used as ordinary prose is left alone"),
-    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true, and its rules list carries each rule broken here since the last audit"),
+    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true — its step that opens a pull request waiting for the required checks and handing back green — and its rules list carries each rule broken here since the last audit"),
     ("check:deferred-clock", "mechanical", "wiring", "no row is deferred across two changes"),
     ("check:hook-no-row", "mechanical", "record", "a local hook has no row in either table"),
     ("check:sorted-by-severity", "mechanical", "record", "what is open is reported dangerous first"),
