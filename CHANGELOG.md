@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.19.0 — 2026-12-06
+
+A pull request an agent hands back is now meant to be ready to merge. The loop waits for the required checks, fixes whatever is red on the branch, and hands back green, or names the check that couldn't finish. The bindings' *Required checks* row now names the command that waits. The next audit asks your context file's step to carry the wait.
+
 ## 3.18.5 — 2026-11-29
 
 The audit no longer reads a release bot's version bump as a change off the loop. An upgrade the plan found nothing to do for now leaves the ledger stamped at the plugin installed.
