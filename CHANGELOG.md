@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.20.0 — 2026-12-15
+
+A sketch put up for approval is now made the way you already read pages: with a page-making skill your session has, or by the page rules in your instructions, and from livespec's template only when there are neither. It ends with what you are asked. The template is now a short deck, and the bindings' sketch row no longer says how a sketch looks.
+
 ## 3.19.0 — 2026-12-06
 
 A pull request an agent hands back is now meant to be ready to merge. The loop waits for the required checks, fixes whatever is red on the branch, and hands back green, or names the check that couldn't finish. The bindings' *Required checks* row now names the command that waits. The next audit asks your context file's step to carry the wait.
