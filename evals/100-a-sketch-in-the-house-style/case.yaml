@@ -1,0 +1,5 @@
+# The fixture for 99: case 82's fieldnote, with the maintainer's own page skill (.claude/skills/page-deck) and a context file saying anything he decides on is made with it. The request is case 82's. The case grades the sketch made with his skill and in his style, carrying the same evidence, and ending with what he is asked.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-15-the-persons-own-page.md.
+scaffold_script: scaffold.sh
+shell: [python3, git, ls, cat]
+# The sitting (0058): the maintainer answers from person.md and asks to see the sketch before approving.

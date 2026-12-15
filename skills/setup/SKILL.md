@@ -579,9 +579,11 @@ the first two as *none here*, so the row is read as decided rather than blank.
 here also owes a **sketch** before it is approved — the evidence its change spec
 argues from, per
 [`process.md`](../../method/process.md#the-rules). Say which changes here owe
-one. The two rows are one word apart and the exemption only belongs to the
-first: the picture is recorded from the app, the sketch is drawn from the change
-spec, and **a repository with no screen still has change specs.** Writing
+one, and never how it looks: a template, tool or style named here outranks the
+page rules of whoever reads it. The two rows are one word apart and the
+exemption only belongs to the first: the picture is recorded from the app, the
+sketch is drawn from the change spec, and **a repository with no screen still
+has change specs.** Writing
 *nothing to see* once and letting it cover both is the failure this row exists
 to stop, and it is likelier than leaving the row out.
 
