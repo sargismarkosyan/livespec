@@ -2,13 +2,14 @@
 Feature: What a repository records about the sketch it owes at the approval step
 
   @rule:the-bindings-say-a-sketch-is-owed-here
-  Rule: A consuming repository comes out of the sitting with its bindings saying which changes here owe a sketch before approval, and with its own account of the loop saying what the person holds at that step
+  Rule: A consuming repository comes out of the sitting with its bindings saying which changes here owe a sketch before approval, and leaving how it looks to the person who reads it, and with its own account of the loop saying what the person holds at that step
 
     Example: the sitting ends
       Given a consuming repository having the process set up
       When the sitting ends
       Then the bindings say which changes here owe a sketch before approval
       And they say it is drawn from the change spec rather than recorded from the app
+      And they name no template, tool or look it is drawn in
 
     Example: there is nothing on a screen in this repository
       Given a consuming repository whose bindings record that there is nothing to see
