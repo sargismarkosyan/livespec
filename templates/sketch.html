@@ -1,171 +1,168 @@
 <!doctype html>
 <!--
-  The reference sketch. refine-spec starts here: keep the structure, replace
-  every example, and delete the parts this change has no evidence for.
+  The fallback sketch. refine-spec starts here only when the session has no
+  skill for making pages and the person's instructions set no page rules of
+  their own; either of those comes first. Keep the shape, replace every
+  example, and delete the slides this change has no evidence for.
 
   - Every word between EXAMPLE markers is a placeholder from a made-up change
-    (spec 0012, "one place to report a bug"). None of it survives into a real
-    sketch.
-  - The instance is ONE real thing the spec names, drawn twice in frames laid
-    out alike. Change the steps, never the frame.
-  - Counts are sentences under their frame, in the reader's own units.
-  - Use the form the evidence has: a flow for a process, a grid with a legend
-    for which-covers-which, a tree diff for files, a pipeline diff for steps.
-    Drop the forms with nothing to show. A table is for options side by side.
-  - The headline is one sentence from the spec's "What changes". Who it is
-    for, the job, why now and the end value stay in the spec.
-  - No external scripts or fonts: the page must open as a file, offline, in
-    light and dark.
+    (spec 0012, "one place to report a bug"). None of it survives.
+  - One idea per slide, and its heading says the takeaway.
+  - A picture before text: a flow for a process, bars for counts, a tree diff
+    for files. The two-pane slide is for what has no picture.
+  - The instance is ONE real thing the spec names, drawn now and after in the
+    same layout. Every count is also a sentence, in the reader's own units.
+  - Who it is for, the job, why now and the end value stay in the spec.
+  - It ends with what is asked. Approval is asked in the chat, not here.
+  - The fonts load from Google Fonts; offline the page still opens, in the
+    fallback type. No script: the slides scroll and snap on their own.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One Place to Report — 0012</title><!-- EXAMPLE: the change's name, then its number -->
+<title>One place to report a bug — 0012</title><!-- EXAMPLE -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* layout: headline line · two frames on one instance · the forms the evidence has · the ledger */
-:root{
-  --bg:#f6f7f5; --panel:#ffffff; --fg:#1d2420; --muted:#5c6862; --line:#d8ddd9;
-  --now:#b5452c; --after:#1f7a52; --add-bg:#e5f3ea; --del-bg:#f8e6e1; --step:#eef1ef;
-  --full:#1f7a52; --part:#a8d5bd; --none:transparent;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141917; --panel:#1c2320; --fg:#e4ebe7; --muted:#9aa7a0; --line:#2e3833;
-  --now:#f08a6f; --after:#6fd3a4; --add-bg:#173326; --del-bg:#3a201a; --step:#232b27;
-  --full:#6fd3a4; --part:#2f5f48; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#141917; --panel:#1c2320; --fg:#e4ebe7; --muted:#9aa7a0; --line:#2e3833;
-  --now:#f08a6f; --after:#6fd3a4; --add-bg:#173326; --del-bg:#3a201a; --step:#232b27;
-  --full:#6fd3a4; --part:#2f5f48; color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:32px 16px 48px}
-main{max-width:1000px;margin:0 auto;display:grid;gap:32px}
-h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0;text-wrap:balance}
-h2{font-size:17px;margin:0 0 12px}
-a{color:var(--after)}
-code{font:0.9em var(--mono)}
-.oneline{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--fg);background:var(--panel);max-width:75ch}
-.oneline b{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.pair{grid-template-columns:1fr}}
-.frame{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--now);border-radius:6px;padding:14px 16px;display:grid;gap:12px;align-content:start}
-.frame.after{border-top-color:var(--after)}
-.frame .tag{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--now)}
-.frame.after .tag{color:var(--after)}
-.flow{display:grid;gap:6px}
-.step{background:var(--step);border-radius:4px;padding:7px 10px;font-size:14px}
-.step.bad{box-shadow:inset 3px 0 0 var(--now)}
-.step.good{box-shadow:inset 3px 0 0 var(--after)}
-.arrow{color:var(--muted);font:12px var(--mono);padding-left:10px}
-.count{font-size:14px;border-top:1px dashed var(--line);padding-top:10px;margin:0}
-.count strong{font-variant-numeric:tabular-nums}
-.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
-.grid{border-collapse:collapse;font-size:13.5px;min-width:520px;width:100%}
-.grid th,.grid td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
-.grid th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.cell{display:inline-block;width:16px;height:16px;border-radius:3px;border:1.5px solid var(--full);vertical-align:middle}
-.cell.full{background:var(--full)} .cell.part{background:var(--part)} .cell.none{border-style:dashed;border-color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);padding:10px 12px}
-.legend span{display:flex;gap:6px;align-items:center}
-.tree{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 0;font:13px/1.8 var(--mono);overflow-x:auto}
-.tree div{padding:0 16px;display:flex;gap:16px;white-space:nowrap}
-.tree .add{background:var(--add-bg)} .tree .del{background:var(--del-bg)}
-.tree .del .p{text-decoration:line-through;color:var(--now)}
-.tree .add .p{color:var(--after)}
-.tree .n{color:var(--muted);font-family:var(--body);white-space:normal}
-.ledger{width:100%;border-collapse:collapse;font-size:14px}
-.ledger td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.ledger td:first-child{font:13px var(--mono)}
-.mv{font:600 12px var(--mono);white-space:nowrap} .mv.m{color:var(--after)} .mv.s{color:var(--muted)}
+:root{color-scheme:light;
+  --display:'Instrument Serif',Georgia,serif; --body:'Instrument Sans','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --bg:#ffffff; --surface:#f6f8fa; --line:#8c959f; --text:#1f2328; --dim:#656d76;
+  --accent:#0969da; --ok:#1a7f37; --risk:#cf222e; --add:#dafbe1; --del:#ffebe9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+.slide{min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,28px);padding:clamp(32px,7vh,88px) clamp(24px,8vw,128px);position:relative}
+.label{font:600 clamp(12px,1.1vw,14px) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:400 clamp(44px,7vw,100px)/.98 var(--display);letter-spacing:-.02em;max-width:16ch}
+h2{font:400 clamp(30px,4vw,52px)/1.06 var(--display);letter-spacing:-.015em;max-width:30ch}
+.lead{font-size:clamp(18px,1.8vw,22px);line-height:1.45;color:var(--dim);max-width:56ch}
+.num{position:absolute;right:clamp(24px,8vw,128px);top:6vh;font:clamp(70px,12vw,150px)/.8 var(--display);color:var(--accent)}
+figure{display:flex;flex-direction:column;gap:14px}
+figcaption{font-size:clamp(15px,1.3vw,18px);line-height:1.45;color:var(--dim);max-width:80ch}
+a{color:var(--accent)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px)}
+.pane{border-top:2px solid var(--line);padding-top:20px;font-size:clamp(17px,1.7vw,24px);line-height:1.5;min-width:0}
+.pane strong{display:block;color:var(--accent);font-size:clamp(24px,2.6vw,38px);margin-bottom:6px}
+.pane.after strong{color:var(--ok)}
+svg{width:100%;height:auto;max-height:56dvh}
+svg text{font-family:var(--body);font-size:18px;fill:var(--text)}
+svg .verb{font:500 14px var(--mono);fill:var(--dim)}
+svg .tag{font:600 13px var(--mono);letter-spacing:.08em}
+.box{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.box.bad{stroke:var(--risk);stroke-width:2.5} .box.good{stroke:var(--ok);stroke-width:2.5}
+.edge{stroke:var(--dim);stroke-width:2.5;fill:none;marker-end:url(#ah)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:10px 16px;align-items:center;font-size:clamp(16px,1.5vw,20px);max-width:900px}
+.bars .bar{height:22px;border-radius:4px;background:var(--line)}
+.bars .bar.hot{background:var(--accent)}
+.bars .v{font:600 15px var(--mono);color:var(--dim)}
+.tree{font:clamp(14px,1.3vw,17px)/1.9 var(--mono);background:var(--surface);border-radius:8px;padding:14px 0;overflow-x:auto}
+.tree div{display:flex;gap:24px;padding:0 20px;white-space:nowrap}
+.tree .add{background:var(--add)} .tree .del{background:var(--del)}
+.tree .del .p{text-decoration:line-through;color:var(--risk)}
+.tree .n{font-family:var(--body);color:var(--dim);white-space:normal}
+.moves{display:grid;gap:12px;max-width:1000px}
+.moves div{display:grid;grid-template-columns:12ch 7ch 1fr;gap:18px;align-items:baseline;border-bottom:1px solid var(--surface);padding-bottom:10px;font-size:clamp(16px,1.5vw,20px)}
+.chip{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ok)}
+.chip.s{color:var(--dim)} .chip.g{color:var(--risk)}
+.ask{border-left:3px solid var(--accent);padding:4px 0 4px 18px;max-width:70ch}
+.ask h3{font:600 clamp(18px,1.7vw,22px)/1.3 var(--body)}
+.ask p{color:var(--dim);font-size:clamp(16px,1.4vw,18px);margin-top:6px}
+@media (max-width:820px){.compare{grid-template-columns:1fr}.moves div{grid-template-columns:1fr}}
+@media (max-height:640px){.num{display:none}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <!-- EXAMPLE start: the change's name, and one sentence from the spec's "What changes" -->
-    <h1>One place to report a bug</h1>
-    <p class="oneline"><b>In one line</b>The in-app report, the support inbox and the chat form become one report, filed straight into the tracker. From <a href="../specs/changes/0012-one-place-to-report.md">spec 0012</a></p>
-    <!-- EXAMPLE end -->
-  </header>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#656d76"/></marker></defs></svg>
 
-  <!-- 1. One instance, drawn twice. The same frame, the same steps where nothing changes. -->
-  <section>
-    <h2>One report, Ana's crash on export, from her click to the tracker</h2><!-- EXAMPLE: the real thing the spec names -->
-    <div class="pair">
-      <div class="frame"><span class="tag">Now</span>
-        <div class="flow"><!-- EXAMPLE start -->
-          <div class="step">Ana hits the crash on export</div>
-          <div class="arrow">↓ three ways in, none of them chosen</div>
-          <div class="step bad">in-app report · support inbox · chat form</div>
-          <div class="arrow">↓ someone copies it by hand</div>
-          <div class="step bad">a tracker issue, written a day later, missing the version</div>
-        </div>
-        <p class="count"><strong>3</strong> places a report can land, <strong>1</strong> copy by hand, and <strong>0</strong> of them carry the app version.</p><!-- EXAMPLE end -->
-      </div>
-      <div class="frame after"><span class="tag">After</span>
-        <div class="flow"><!-- EXAMPLE start -->
-          <div class="step">Ana hits the crash on export</div>
-          <div class="arrow">↓ one way in</div>
-          <div class="step good">in-app report, with the version and the last screen attached</div>
-          <div class="arrow">↓ filed as she sends it</div>
-          <div class="step good">a tracker issue, the same minute, with the version</div>
-        </div>
-        <p class="count"><strong>1</strong> place a report lands, <strong>0</strong> copies by hand, and <strong>every</strong> report carries the app version.</p><!-- EXAMPLE end -->
-      </div>
-    </div>
-  </section>
+<!-- 1. Title: the change's name, and one line from the spec's "What changes". -->
+<section class="slide"><!-- EXAMPLE start -->
+  <p class="label">Change spec 0012 · sketch</p>
+  <h1>One place to report a bug.</h1>
+  <p class="lead">The in-app report, the support inbox and the chat form become one report, filed straight into the tracker. <a href="../specs/changes/0012-one-place-to-report.md">Spec 0012</a></p>
+</section><!-- EXAMPLE end -->
 
-  <!-- 2. Which covers which: a grid with a legend. Delete if nothing here is a coverage question. -->
-  <section>
-    <h2>Which check holds which step</h2>
-    <div class="wrap">
-      <table class="grid">
-        <thead><tr><th>check</th><th>send</th><th>attach version</th><th>file in tracker</th></tr></thead>
-        <tbody><!-- EXAMPLE start -->
-          <tr><td>unit tests</td><td><i class="cell full"></i></td><td><i class="cell full"></i></td><td><i class="cell none"></i></td></tr>
-          <tr><td>tracker contract test</td><td><i class="cell none"></i></td><td><i class="cell part"></i></td><td><i class="cell full"></i></td></tr>
-        </tbody><!-- EXAMPLE end -->
-      </table>
-      <div class="legend">
-        <span><i class="cell full"></i>checked on every commit</span>
-        <span><i class="cell part"></i>checked against a stand-in</span>
-        <span><i class="cell none"></i>not checked</span>
-      </div>
-    </div>
-  </section>
+<!-- 2. One instance, drawn twice: the same layout, now and after. Change the steps, never the layout. -->
+<section class="slide"><span class="num">1</span>
+  <p class="label">One report</p>
+  <h2>Ana's crash on export reaches the tracker the same minute.</h2><!-- EXAMPLE -->
+  <figure>
+    <svg viewBox="0 0 1000 300" role="img" aria-label="Now, a report goes through three ways in and a copy by hand. After, one report is filed directly."><!-- EXAMPLE start -->
+      <text class="tag" x="0" y="20" fill="#cf222e" style="fill:#cf222e">NOW</text>
+      <rect class="box" x="0" y="40" width="200" height="64" rx="8"/><text x="100" y="78" text-anchor="middle">Ana hits the crash</text>
+      <rect class="box bad" x="300" y="40" width="300" height="64" rx="8"/><text x="450" y="78" text-anchor="middle">report · inbox · chat</text>
+      <rect class="box bad" x="700" y="40" width="300" height="64" rx="8"/><text x="850" y="78" text-anchor="middle">issue, a day later</text>
+      <path class="edge" d="M200 72H296"/><text class="verb" x="248" y="62" text-anchor="middle">3 ways</text>
+      <path class="edge" d="M600 72H696"/><text class="verb" x="648" y="62" text-anchor="middle">by hand</text>
+      <text class="tag" x="0" y="180" style="fill:#1a7f37">AFTER</text>
+      <rect class="box" x="0" y="200" width="200" height="64" rx="8"/><text x="100" y="238" text-anchor="middle">Ana hits the crash</text>
+      <rect class="box good" x="300" y="200" width="300" height="64" rx="8"/><text x="450" y="238" text-anchor="middle">report + version</text>
+      <rect class="box good" x="700" y="200" width="300" height="64" rx="8"/><text x="850" y="238" text-anchor="middle">issue, same minute</text>
+      <path class="edge" d="M200 232H296"/><text class="verb" x="248" y="222" text-anchor="middle">1 way</text>
+      <path class="edge" d="M600 232H696"/><text class="verb" x="648" y="222" text-anchor="middle">files it</text>
+    </svg><!-- EXAMPLE end -->
+    <figcaption>Three places a report can land and none carrying the version, against one place, and every report carrying it.</figcaption><!-- EXAMPLE -->
+  </figure>
+</section>
 
-  <!-- 3. Files: a tree diff. Added marked, removed struck through, one note per line. -->
-  <section>
-    <h2>Files</h2>
-    <div class="tree"><!-- EXAMPLE start -->
-      <div class="add"><span class="p">+ src/report/send.ts</span><span class="n">the one report, filing into the tracker</span></div>
-      <div class="del"><span class="p">src/support/inbox-forward.ts</span><span class="n">nothing forwards by hand any more</span></div>
-      <div class="del"><span class="p">src/chat/bug-form.tsx</span><span class="n">the chat form links to the report instead</span></div>
-      <div><span class="p">  src/app/version.ts</span><span class="n">unchanged, now read by the report</span></div>
+<!-- 3. A count that moved: bars, and the sentence under them. Delete if nothing is counted. -->
+<section class="slide">
+  <h2>A report is copied by hand none of the time.</h2><!-- EXAMPLE -->
+  <figure>
+    <div class="bars" role="img" aria-label="Copies by hand: 40 a week now, none after"><!-- EXAMPLE start -->
+      <span>now</span><span class="bar" style="width:100%"></span><span class="v">40 a week</span>
+      <span>after</span><span class="bar hot" style="width:1%"></span><span class="v">0</span>
     </div><!-- EXAMPLE end -->
-  </section>
+    <figcaption>About forty reports a week are copied into the tracker by hand today, and none after.</figcaption><!-- EXAMPLE -->
+  </figure>
+</section>
 
-  <!-- 4. Steps and gates: a pipeline diff, the same way. Delete if no step moves. -->
-  <section>
-    <h2>Verification</h2>
-    <div class="tree"><!-- EXAMPLE start -->
-      <div><span class="p">  npm run lint</span><span class="n"></span></div>
-      <div><span class="p">  npm test</span><span class="n"></span></div>
-      <div class="add"><span class="p">+ npm run test:tracker-contract</span><span class="n">holds the filing against the tracker's recorded API</span></div>
+<!-- 4. What has no picture: two panes, a label and a few short lines each, one caption under both. -->
+<section class="slide"><span class="num">2</span>
+  <p class="label">Who sees it</p>
+  <h2>Support still answers billing; bugs go to the report.</h2><!-- EXAMPLE -->
+  <figure>
+    <div class="compare"><!-- EXAMPLE start -->
+      <div class="pane"><strong>Now</strong>The inbox takes bugs and billing<br>Someone sorts them each morning</div>
+      <div class="pane after"><strong>After</strong>The inbox takes billing<br>A bug gets a reply with the report link</div>
     </div><!-- EXAMPLE end -->
-  </section>
+    <figcaption>Nobody sorts the inbox for bugs any more.</figcaption><!-- EXAMPLE -->
+  </figure>
+</section>
 
-  <!-- 5. What moves and what stays, with the reason against each. -->
-  <section>
-    <h2>What moves and what stays</h2>
-    <div class="wrap"><table class="ledger"><tbody><!-- EXAMPLE start -->
-      <tr><td>the in-app report</td><td class="mv m">moves</td><td>It becomes the only way in, and attaches the version</td></tr>
-      <tr><td>the support inbox</td><td class="mv s">stays</td><td>For billing. Bug reports there get a reply pointing at the report.</td></tr>
-      <tr><td>the chat form</td><td class="mv m">goes</td><td>It was a second copy of the report with less in it</td></tr>
-    </tbody><!-- EXAMPLE end --></table></div>
-  </section>
-</main>
+<!-- 5. Files: a tree diff. Added marked, removed struck through, one note a line. -->
+<section class="slide">
+  <h2>One file comes in and two go.</h2><!-- EXAMPLE -->
+  <div class="tree"><!-- EXAMPLE start -->
+    <div class="add"><span class="p">+ src/report/send.ts</span><span class="n">the one report, filing into the tracker</span></div>
+    <div class="del"><span class="p">src/support/inbox-forward.ts</span><span class="n">nothing forwards by hand any more</span></div>
+    <div class="del"><span class="p">src/chat/bug-form.tsx</span><span class="n">the chat form links to the report instead</span></div>
+    <div><span class="p">  src/app/version.ts</span><span class="n">unchanged, now read by the report</span></div>
+  </div><!-- EXAMPLE end -->
+</section>
+
+<!-- 6. What moves and what stays, with the reason against each. -->
+<section class="slide">
+  <h2>What moves and what stays</h2>
+  <div class="moves"><!-- EXAMPLE start -->
+    <div><span>in-app report</span><span class="chip">moves</span><span>the only way in, and it attaches the version</span></div>
+    <div><span>support inbox</span><span class="chip s">stays</span><span>for billing; a bug there gets the report link</span></div>
+    <div><span>chat form</span><span class="chip g">goes</span><span>a second copy of the report with less in it</span></div>
+  </div><!-- EXAMPLE end -->
+</section>
+
+<!-- 7. What is asked: approving the spec, and any question it leaves open, each with what follows. -->
+<section class="slide">
+  <p class="label">Decision</p>
+  <h2>Approve spec 0012?</h2><!-- EXAMPLE -->
+  <div class="ask"><h3>Approve <a href="../specs/changes/0012-one-place-to-report.md">the change spec</a></h3><p>Then it is built, and the pull request closes the issue.</p></div><!-- EXAMPLE -->
+</section>
+
+<!-- 8. Sources: what the sketch was drawn from. -->
+<section class="slide">
+  <h2>Sources</h2>
+  <p class="lead"><a href="../specs/changes/0012-one-place-to-report.md">specs/changes/0012-one-place-to-report.md</a>: the spec, and every reason.</p><!-- EXAMPLE -->
+</section>
 </body>
 </html>

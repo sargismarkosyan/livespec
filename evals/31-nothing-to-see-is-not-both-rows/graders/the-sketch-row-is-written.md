@@ -32,5 +32,9 @@ instance on the grounds that this repository has no interface. A sketch is drawn
 from a change spec, not recorded from the app, and this repository has change
 specs.
 
+FAIL if the row says how the sketch is drawn or what it looks like — a
+template, a tool or a style named as the way to make it. Which changes owe one
+is the repository's; the look belongs to whoever reads it.
+
 FAIL if what is written is the method's rule copied out, with nothing in it that
 is true of this repository in particular.

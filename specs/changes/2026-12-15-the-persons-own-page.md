@@ -1,6 +1,6 @@
 # Spec 2026-12-15: the person's own page
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-15 ("much better, a little more visual blocks when appropriate would be better … approved"). The fallback template therefore carries a flow figure, a bar chart and a tree diff before its two-pane slide.
 - **Issue:** [#276 refine-spec: draw the approval sketch with the visual-explainer skill (templates/sketch.html as the restyled fallback)](https://github.com/sargismarkosyan/livespec/issues/276)
 - **Sketch:** drawn — `~/.agents/diagrams/2026-12-15-the-persons-own-page.html`, a deck made by the maintainer's house rules, outside the repository
 
@@ -30,7 +30,7 @@ The sketch is one more of the person's own pages: the same look as every other d
 2. **The sketch ends with what is asked.** Its last part names each decision the person is asked for: approving the spec (linked), and any open question the spec names. Beside each is what follows from the answer. The chat still asks for approval in one plain line, and the page does not offer options to choose between.
 3. **`templates/sketch.html`, rebuilt as a deck in the house shape**, so a sketch reads the same either way. The old frames, step boxes, coverage grid, tree diff and ledger table go. In their place are scroll-snapped slides, one idea each with a takeaway heading: a title slide; numbered dividers; two-pane comparisons, each pane a label and a few short lines with a one-line caption under both; the decision; the sources. Type: Instrument Serif headings, Instrument Sans body, JetBrains Mono labels, from Google Fonts with system fallbacks, so it still opens offline in fallback type. The `github-light` palette, fixed light. Its example content is the same made-up change, and its comment says it is the fallback.
 4. **The bindings row says which changes, not how they look.** `templates/bindings.md`'s *A sketch is owed* placeholder and `setup`'s paragraph on it say the row names which changes owe a sketch and names no template, tool or look. How it looks is refine-spec's to decide, from the person's own rules.
-5. **Evals.** A new case, `99-a-sketch-in-the-house-style`, puts fieldnote from [`82`](../../evals/82-a-sketch-of-one-outing/prompt.md) in a workspace with a stub page-making skill and a `CLAUDE.md` naming house deck rules. It grades the content with 82's graders, the house rules followed, and the ask last. Case 31's sketch-row grader fails a row that names a template or a look.
+5. **Evals.** A new case, `100-a-sketch-in-the-house-style`, puts fieldnote from [`82`](../../evals/82-a-sketch-of-one-outing/prompt.md) in a workspace with a stub page-making skill and a `CLAUDE.md` naming house deck rules. It grades the content with 82's graders, the house rules followed, and the ask last. Case 31's sketch-row grader fails a row that names a template or a look.
 
 **Rules added or changed**:
 
@@ -62,10 +62,10 @@ unchanged: no check, gate or row id moves. `check:sketch-row` still asks only th
 
 - **A house rule that contradicts a sketch rule.** For example, *every number in a tile* against *a count is a sentence*. The new rule's third Example settles it: the house rule adds the picture, and the sentence stays.
 - **The template now reaches the network for fonts.** Offline, it falls back to Georgia and the system sans. Nothing breaks, and the page still opens as a file.
-- **A stub skill in an eval workspace is not visual-explainer.** Case 99 holds that the person's rules are followed. It cannot hold that one real skill's render check ran.
+- **A stub skill in an eval workspace is not visual-explainer.** Case 100 holds that the person's rules are followed. It cannot hold that one real skill's render check ran.
 
 ## Acceptance checks
 
 1. Open the rebuilt `templates/sketch.html` as a file, online and offline. It reads as a deck: a title, dividers, two-pane comparisons with captions, the decision, the sources. It shows in the house type online and the fallbacks offline, light either way.
 2. Read refine-spec's *How it is shown*. The person's own skill or rules come first and the template last, and the sketch's content rules are unchanged.
-3. `python3 .github/scripts/verify.py` is green, with the two new rules claimed by case 99.
+3. `python3 .github/scripts/verify.py` is green, with the two new rules claimed by case 100.

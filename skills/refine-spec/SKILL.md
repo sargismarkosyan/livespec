@@ -291,22 +291,32 @@ with nothing on a screen still has a change spec.
 
 **How it is shown** — the list above says what to carry, and left there it
 comes out as a form: a tile per count, a table per list, a code block per
-state. Start from [`templates/sketch.html`](../../templates/sketch.html), keep
-its structure, and replace every example in it.
+state. **Make it the way the person deciding already reads pages.** A skill
+the session has for making decks or pages (visual-explainer, say) makes it,
+and its own check runs before the page is handed over. Without one, page
+rules in their own instructions (a house deck style, say) shape it, as they
+shape every other page they decide on. Only with neither, start from
+[`templates/sketch.html`](../../templates/sketch.html): keep its shape and
+replace every example in it. A house rule adds to the rules below and
+replaces none. Where it asks for a picture beside every number, the count
+is still a sentence.
 
 - **One instance, drawn twice.** The one real thing the change touches most
   that the spec names — a request, a workflow, a file, a command — drawn as
-  it is and as it would be, in two frames laid out alike, so the only thing
-  that differs is what the change changes.
-- **A count is a sentence under its frame**, in the reader's units — *three
-  places a report lands, none carrying the version* — never a number alone
-  in a tile.
-- **The form the evidence has:** a flow of real artifacts for a process; a
-  grid with a legend for which covers which; a tree diff — added marked,
-  removed struck through, a note a line — for files; the same for a
-  pipeline's steps. A table is for options side by side, not the default.
-- **At most one line above it**, taken from *What changes*. That is where the
-  reader starts; the reasons stay in the spec.
+  it is and as it would be, laid out alike, so the only thing that differs
+  is what the change changes.
+- **A count is a sentence**, in the reader's units — *three places a report
+  lands, none carrying the version* — never a number alone in a tile.
+- **The form the evidence has**, a picture before text: a flow of real
+  artifacts for a process, a chart for counts, a grid with a legend for
+  which covers which, a tree diff for files. A table is for options side by
+  side, not the default.
+- **One line to start from**, taken from *What changes*. The reasons stay
+  in the spec.
+- **It ends with what is asked:** approving the spec, linked, and any open
+  question the spec names, each with what follows from the answer. Approval
+  is still asked in the chat, in one line, and never offered on the page as
+  an option to pick.
 
 **What must never go in it.** *Who this is for*, *The job behind the request*,
 *Why now*, *The end value* — the four sections this skill spent its whole effort

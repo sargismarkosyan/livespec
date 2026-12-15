@@ -2,18 +2,18 @@
 Feature: How a sketch shows what changes
 
   @rule:a-sketch-draws-one-instance-twice
-  Rule: A sketch shows the change on one real thing the spec names, drawn as it is now and as it would be in two frames of the same layout, with each count as a sentence under its frame, and draws the evidence in the form it has before reaching for a tile or a bare table
+  Rule: A sketch shows the change on one real thing the spec names, drawn as it is now and as it would be in the same layout, with each count as a sentence, and draws the evidence in the form it has before reaching for a tile or a bare table
 
     Example: a change to how something is done
       Given a change spec that replaces the three steps a request goes through with one
       When the sketch is drawn
-      Then one request the spec names is shown going through both, now and after, in frames laid out alike
-      And the only thing that differs between the two frames is what the change changes
+      Then one request the spec names is shown going through both, now and after, laid out alike
+      And the only thing that differs between the two is what the change changes
 
     Example: a count that moved
       Given a change spec in which the files kept in step by hand go from three to one
       When the sketch is drawn
-      Then the count is a sentence under each frame, in the reader's own units
+      Then the count is a sentence, in the reader's own units
       And it is not a number standing alone in a tile
 
     Example: which thing covers which
@@ -32,7 +32,7 @@ Feature: How a sketch shows what changes
       Then it is one sentence taken from the spec's account of what changes
       And none of the end value, the job or the reasons is restated above the evidence
 
-  @rule:a-sketch-is-drawn-the-way-its-reader-reads-pages @planned
+  @rule:a-sketch-is-drawn-the-way-its-reader-reads-pages
   Rule: A sketch is made the way the person deciding already reads pages — with a page-making skill the session has, or by page rules their own instructions set — carrying the same evidence, and from the plugin's template only where the session has neither
 
     Example: the session has a skill for making pages
@@ -58,7 +58,7 @@ Feature: How a sketch shows what changes
       When the sketch is drawn
       Then it starts from the plugin's template
 
-  @rule:a-sketch-ends-with-what-is-asked @planned
+  @rule:a-sketch-ends-with-what-is-asked
   Rule: A sketch ends with what the person looking at it is asked to decide, each ask with what follows from the answer, and nothing after it
 
     Example: the spec is ready for approval
