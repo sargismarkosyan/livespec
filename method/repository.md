@@ -365,6 +365,23 @@ tracker is seen by neither maintainer.
 | `question` | Needs an answer before it can be classified. |
 | `needs-spec` | Agreed to be built; waiting on a change spec. |
 
+### A parent and its children
+
+**The parent is where the plan lives.** A child is filed under it, linked the
+way the bindings' *Parent and child issues* row says the tracker links them;
+where the row reads none, the child names the parent in its first line and the
+parent lists its children in order.
+
+- **A child is picked up cold.** It names its parent, the children it waits on
+  and the ones it unblocks, and the part of the parent's job it answers. What
+  earlier children shipped or found is read from the parent, never asked again.
+- **A child that ends leaves a comment on the parent**, beside its own closing
+  comment: what shipped or was found, how it differed from the child as filed,
+  the plan as it now stands — children added, dropped or re-ordered — and the
+  next leaf. A child the plan no longer needs is closed saying so.
+- **A pull request closes its child, never the parent.** The parent closes
+  [by hand](#closing-an-issue-by-hand), once its job is answered.
+
 ### Closing an issue
 
 Put `Closes #12` in the **pull request description**, not only in a commit

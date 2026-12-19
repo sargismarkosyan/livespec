@@ -39,7 +39,7 @@ commit must therefore leave the product in a state worth looking at.
    once its required checks pass.
 7. **The person merges** and uses the new version.
 8. **The agent closes the issue**: what was asked, what shipped, and why they
-   differ. Back to 1.
+   differ. A child also moves its parent, and the session ends there. Back to 1.
 
 Filing (2) and specifying (3) are separate steps because they are different
 jobs: filing wants breadth and evidence, specifying wants focus and a decision.
@@ -63,9 +63,24 @@ somebody holding only the request can tell whether they got it; the person
 - **One change spec = one step = one version.** Unrelated changes do not travel
   together, however small — except a fix that turns the pull request's own
   pipeline green ([below](#every-promise-is-checked-by-something-that-can-fail)).
+- **A request bigger than one change becomes a parent and its children.** The
+  parent holds the job and is never built itself; each child is one change or
+  one validation. The breakdown is a reading, played back before anything is
+  filed, and only the first leaf is specced. Children are built one at a time,
+  deepest first, each from its own spec; a child that ends moves the parent
+  ([repository.md](repository.md#a-parent-and-its-children)), and the session
+  stops there. The plan is re-cut whenever a child's result says to, and a
+  validation can be added at any point.
+- **An approach nobody knows is validated before it is planned.** The first
+  child is then a validation issue: the question, the paths to try, what would
+  settle it. It ships nothing, so it owes no spec — its question is approved
+  with the breakdown — and opens no pull request: the paths are explored in a
+  tree of their own, nothing from it is merged, and its finding is written on
+  it and on the parent. The children after it are cut from the finding.
 - **Spec before code.** No implementation without an approved change spec, and
   no change spec without `refine-spec`. A request is not a spec. A fix the
   pipeline forces past the spec is the one exception, said in the description.
+  Exploring a validation is not implementing: nothing it writes is merged.
 - **Specs commit before their implementation.** `spec 2026-03-14-<slug>: <title>` lands
   first; the implementation follows in its own commit.
 - **A change to who the product is for, or what they do, is confirmed on its
