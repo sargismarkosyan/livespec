@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.21.0 — 2026-12-19
+
+A request too big for one change now becomes a parent issue with children, built one at a time. `refine-spec` plays the breakdown back, files it, and specs only the first leaf. When nobody knows whether the approach works, the first child is a validation issue that ends with a finding instead of a pull request. Each child that ends comments on the parent with the plan as it stands and what comes next. The bindings gain a *Parent and child issues* row, and the next audit asks for it.
+
 ## 3.20.0 — 2026-12-15
 
 A sketch put up for approval is now made the way you already read pages: with a page-making skill your session has, or by the page rules in your instructions, and from livespec's template only when there are neither. It ends with what you are asked. The template is now a short deck, and the bindings' sketch row no longer says how a sketch looks.
