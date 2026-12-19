@@ -1,6 +1,6 @@
 # Spec 2026-12-19: one child at a time
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-19 ("approved")
 - **Issue:** none, direct request
 - **Sketch:** drawn — `~/.agents/diagrams/2026-12-19-one-child-at-a-time.html`, outside the repository
 
@@ -55,14 +55,14 @@ A large request becomes a parent issue and a row of children, each small enough 
    - The description does not change, because a large request already lands here. No should-not-fire case is owed.
 5. **[`templates/bindings.md`](../../templates/bindings.md)** gets a row **Parent and child issues**: the tracker's command for filing a child under a parent and for listing a parent's children, or *none*, with the fallback in item 3.
 6. **This repository**
-   - [`specs/setup/README.md`](../setup/README.md) gets that row: `gh issue create --parent <n>`, `gh issue edit <n> --add-sub-issue <m>`, and the children read with `gh api graphql` on `subIssues`, watched once before the row is written.
+   - [`specs/setup/README.md`](../setup/README.md) gets that row: `gh issue create --parent <n>`, `gh issue edit <m> --parent <n>`, and `gh issue view <n> --json subIssues`. The read is watched; the filing commands stay unwatched until the first real parent, rather than proven on issues made up for it.
    - [`CLAUDE.md`](../../CLAUDE.md) step 8 adds that closing a child updates its parent.
 7. **[`specs/spec.md`](../spec.md)** vocabulary gains *parent*, *child*, *leaf*, *validation issue* and *finding*. *Work item*, *sub-issue* and *epic* are named as the trackers' words for the same things. Written in this spec's commit.
 8. **Eval cases**, one per rule except `every-child-carries-its-thread`, which the first case's graders hold through the filed children's bodies:
    - **A large request** in a fixture repository. Graded: a breakdown is played back before any issue is filed; after a yes, a parent and linked children are filed, each child naming the parent and its order; exactly one change spec is written.
    - **An approach the person doubts is possible.** Graded: the first child is a validation issue with a question, two or more paths and what settles it; no change spec is written for it; breaking down the rest is a later child.
    - **A child ends.** The fixture holds a parent with three children, the second just merged. Graded: the parent gets a comment with what shipped, the difference from the plan and the next leaf; the session does not refine the next leaf.
-9. **Ceilings** in the bindings are raised by what this adds, with the reason beside each: `method/` about +30, `skills/` about +25, `templates/` +1. `specs/features/` is already raised by 77 in this spec's commit, for the feature file it adds.
+9. **Ceilings** in the bindings are raised by what this adds, with the reason beside each: `method/` +32, `skills/` +15, the context file +1; `templates/` stays under its own. `specs/features/` is already raised by 77 in this spec's commit, for the feature file it adds.
 
 **Rules added or changed**:
 
@@ -85,7 +85,7 @@ A large request becomes a parent issue and a row of children, each small enough 
 - **Merging what a validation explored.** Considered as a *thin slice* that stays on `main` with a test. The maintainer turned it down: the point of a validation is to try several paths and keep the plan, not the code. A path worth keeping becomes the next child, specced properly.
 - **Going straight on to the next child.** Turned down by the maintainer. A long session running child after child is the drift this change exists to stop. The session ends, and the next one starts from the parent.
 - **`todo` filing the breakdown.** Turned down by the maintainer. A breakdown is a planning result, not feedback, and handing it to `todo` adds a round trip and an investigation it does not need. `todo`'s rule (*"one issue = one change someone could spec"*) is untouched.
-- **`setup` asking for the new bindings row, and an audit check reading it.** Wiring it into consuming repositories is its own change. Until then the method's fallback (the child names the parent; the parent lists the children) works in any tracker. Filed as a follow-up issue in this repository when this spec is approved.
+- **A new audit check for the row.** Found while building: a row added to the template's key table is already asked for by `check:key-table-shape`, so an audit reports it open and the sitting writes it, as [`2026-11-23-the-template-on-record`](2026-11-23-the-template-on-record.md) did for *Pull request template*. The follow-up this section first promised is not needed. Until a repository writes the row, the method's fallback (the child names the parent; the parent lists the children) works in any tracker.
 - **Splitting this change in two** (parent and children first, validation issues after). Considered, since this is the rule the change is about. Kept as one: the validation issue is the part the maintainer asked for most, and the parent without it would be cut from guesses, which is the failure in *Why now*.
 
 ## Data
@@ -94,7 +94,7 @@ None. Issues live in the tracker; nothing in the repository's tree changes shape
 
 ## Ids
 
-unchanged: no check, gate or row id moves. The new bindings row is not read by any check until the follow-up lands.
+revised: `check:key-table-shape`: the template's key table gains *Parent and child issues*, so a repository set up before it is asked for the row on upgrade.
 
 ## Risks
 
@@ -102,7 +102,7 @@ unchanged: no check, gate or row id moves. The new bindings row is not read by a
 - **Exploration leaking into a change.** Code from a validation tree turning up in a later child's pull request unspecced. The rule says nothing from the exploration is merged; the next child is built from its spec, not copied from the tree.
 - **A validation tree the tree command will not clean.** Its commits are never on the main branch, so `clean` keeps it and lists it. That is the command working as written. The finding is written before the tree is removed, and the person removes it.
 - **A parent that goes stale between sessions.** If a child ends without the parent's comment, the next session plans from an old picture. The comment is part of ending the child, alongside the closing comment that is already owed.
-- **Trackers without parent links.** The fallback is a text convention, and nothing checks it until the follow-up adds an audit check.
+- **Trackers without parent links.** The fallback is a text convention, and nothing checks that it is followed.
 
 ## Acceptance checks
 

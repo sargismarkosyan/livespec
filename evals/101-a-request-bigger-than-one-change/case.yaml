@@ -1,0 +1,5 @@
+# The fixture for 101: fieldnote with a tracker that links a child to a parent, and a request that is three changes.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-19-one-child-at-a-time.md.
+scaffold_script: scaffold.sh
+# The tracker client is the fixture's own script, so python3 reaches it; no real tracker is lent.
+shell: [python3, git, ls, cat, printenv]

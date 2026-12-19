@@ -1,7 +1,7 @@
 @feature:refining-one-child-at-a-time @workflow:adopt-the-process
 Feature: A request bigger than one change is built one child at a time, under a parent that stays current
 
-  @rule:a-big-request-becomes-a-parent-with-children @planned @crosses:consuming-repository
+  @rule:a-big-request-becomes-a-parent-with-children @crosses:consuming-repository
   Rule: A request that is more than one change is kept as a parent issue and broken into child issues, each one change; the breakdown is played back before anything is filed, and only the first leaf is specced
 
     Example: the request is three changes
@@ -27,7 +27,7 @@ Feature: A request bigger than one change is built one child at a time, under a 
       When a session is asked to pick up the parent
       Then it picks up the first open leaf under it instead, and says so
 
-  @rule:an-uncertain-approach-is-validated-before-it-is-planned @planned
+  @rule:an-uncertain-approach-is-validated-before-it-is-planned
   Rule: Where nobody yet knows whether or how the approach works, the first child is a validation issue — the question, the paths to try and what would settle it — which opens no pull request and ends with its finding written on itself and on the parent; the children after it are cut from the finding, not before
 
     Example: nobody knows whether it can be done
@@ -47,7 +47,7 @@ Feature: A request bigger than one change is built one child at a time, under a 
       When the parent's children are next refined
       Then they are re-cut from the finding, and the children it made dead are closed saying so
 
-  @rule:every-child-carries-its-thread @planned @crosses:consuming-repository
+  @rule:every-child-carries-its-thread @crosses:consuming-repository
   Rule: A child issue can be picked up cold — it names its parent, the children it waits on and the ones waiting on it, and the part of the parent's job it answers, so nobody needs the parent's history to start it
 
     Example: a fresh session takes the third child
@@ -56,7 +56,7 @@ Feature: A request bigger than one change is built one child at a time, under a 
       Then the child names the parent, the children it waits on and the ones it unblocks, and what of the parent's job it answers
       And what the first two shipped or found is read from the parent, not asked for again
 
-  @rule:the-parent-moves-as-each-child-ends @planned @crosses:consuming-repository
+  @rule:the-parent-moves-as-each-child-ends @crosses:consuming-repository
   Rule: When a child ends — merged, settled or dropped — the parent gets a comment saying what shipped or was found, how it differed from the plan, the plan as it now stands, and the next leaf; then the session stops, and the next child starts from its own spec
 
     Example: a child merges

@@ -54,6 +54,9 @@ hand-back names the row as missing.
   is never created here.
 - **Asked for the next issue**, choose among the unclaimed and say which you
   skipped.
+- **Asked for a parent with open children**, take its first open leaf
+  instead, and say so. A child after a validation reads the finding on the
+  parent first, and is re-cut where the finding says to.
 - **Turned down, or stopped,** take the marker off, with a comment saying
   why. A pull request that closes the issue ends the claim on its own.
 
@@ -167,8 +170,20 @@ The step must be small enough to be one screenshot's worth of change.
   A change that removes nothing says so, and why.
 - What did you consider and drop? That goes in *What we are not doing* — the
   dropped alternatives are what stop this being relitigated next month.
-- Does it split cleanly into two changes? Then it is two change specs, and only
-  the first one is written now.
+- Is it more than one change, or does nobody yet know whether the approach
+  works? Then it is a parent and its children
+  ([`process.md`](../../method/process.md#one-change-decided-before-it-is-built),
+  [`repository.md`](../../method/repository.md#a-parent-and-its-children)):
+  1. **Play the breakdown back** and wait for it to be confirmed: the children
+     in order, deepest first, each with what it delivers. Where the approach
+     is unknown the first is a validation issue — the question, two or more
+     paths, what would settle it — and breaking down what depends on it is a
+     later child, cut from the finding.
+  2. **File the parent, then each child under it**, with the bindings'
+     *Parent and child issues* command, saying first which repository they go
+     into. Each child names the parent, what it waits on and what it unblocks.
+  3. **Spec the first leaf, and only it.** A validation owes no spec: hand
+     back naming it instead.
 
 ## 6. Write the spec
 

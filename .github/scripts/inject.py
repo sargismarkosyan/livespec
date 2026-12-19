@@ -298,6 +298,7 @@ def _green_bindings(version: str) -> str:
         "| **Pull-request report** | `report.py`, posted by CI |\n"
         "| **Audit record** | `specs/setup/audit.md` |\n"
         "| **Pull request template** | none, decided; the release copies `## Changelog` |\n"
+        "| **Parent and child issues** | none; a child names its parent in its first line |\n"
         "| **Pull request description rules** | `specs/setup/pull-requests.md` |\n"
         "| **What a contributor owes a release** | a label and a changelog section |\n\n"
         "## Gate wiring\n\n"

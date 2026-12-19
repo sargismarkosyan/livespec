@@ -53,7 +53,8 @@ Getting this wrong is how two copies of a method start disagreeing.
    red is fixed on the branch, caused here or not. `main` is protected. Several in flight
    merge one at a time: `gh pr update-branch <n>`, then `gh pr merge <n> --auto --merge`.
    Merging releases: `release.yml` writes the bump, the entry, the tag and the Release.
-8. Close the issue with what was asked, what shipped, and why they differ.
+8. Close the issue with what was asked, what shipped, and why they differ. A child
+   also comments on its parent: what changed in the plan, and the next leaf. Then stop.
 
 ## The rules easiest to lose here
 
