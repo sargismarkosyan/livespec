@@ -158,7 +158,7 @@ WIRING = [
 
 # (id, kind, severity, meaning) — kind is mechanical or judgment.
 CHECKS = [
-    ("check:key-table-shape", "mechanical", "record", "every row of the template's key table is in the bindings, by its name or its graded-case form, the pull request template and the section a release publishes among them"),
+    ("check:key-table-shape", "mechanical", "record", "every row of the template's key table is in the bindings, by its name or its graded-case form, the pull request template, the section a release publishes and how a child issue is linked to its parent among them"),
     ("check:pr-body-rules", "judgment", "wiring", "the file the bindings name holds how a pull request description is written in this repository, the context file links it, and it says how each part of the plugin's description guideline is met here as that guideline now stands"),
     ("check:ledger-shape", "mechanical", "record", "the three tables and the stamp line are in the shape the template gives them, the gate and wiring rows each with the version it was reconciled at"),
     ("check:stamp-present", "mechanical", "record", "the ledger carries the version it was reconciled against"),
