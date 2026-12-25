@@ -1,7 +1,7 @@
 @feature:setup-standing-decisions @workflow:adopt-the-process @uses:refining-a-decision-already-made
 Feature: The standing decisions start at setup and grow from there
 
-  @planned @rule:setup-asks-what-is-already-decided
+  @rule:setup-asks-what-is-already-decided
   Rule: Setting the process up asks what is already decided for every later change, offering what the repository's own documents say, and writes down only what the person confirms
 
     Example: the documents already hold some
@@ -22,7 +22,7 @@ Feature: The standing decisions start at setup and grow from there
       Then no constraints file is written
       And the bindings say none yet, with the date it was asked
 
-  @planned @rule:the-bindings-name-the-standing-decisions
+  @rule:the-bindings-name-the-standing-decisions
   Rule: The bindings say where the standing decisions are kept, or that there are none yet, and a repository set up before the row existed is asked on its next upgrade
 
     Example: a repository set up earlier
@@ -37,7 +37,7 @@ Feature: The standing decisions start at setup and grow from there
       Then the row names that file
       And the entries in it are left as they are
 
-  @planned @rule:a-decision-can-arrive-on-its-own
+  @rule:a-decision-can-arrive-on-its-own
   Rule: A decision the person gives outside any change is shown back as an entry and lands on their yes, without a change spec
 
     Example: said in passing

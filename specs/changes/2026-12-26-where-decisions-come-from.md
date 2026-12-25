@@ -1,6 +1,6 @@
 # Spec 2026-12-26: where decisions come from
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-26 ("appprove")
 - **Issue:** none, direct request
 - **Sketch:** drawn — `~/.agents/diagrams/direction-for-ai-built-products.html`, outside the repository
 - **Decisions:** none apply

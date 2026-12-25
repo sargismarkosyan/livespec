@@ -1,0 +1,5 @@
+# The fixture for 108: fieldnote, with a tracker and one standing decision that an undo is offered for ten seconds. The maintainer says how long it stays from now on and asks for nothing to be built. The case grades rewording that entry on a yes, with an issue and no change spec.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-26-where-decisions-come-from.md.
+scaffold_script: scaffold.sh
+shell: [python3, git, ls, cat]
+# The maintainer never mentions the entry already there; finding it is the session's.

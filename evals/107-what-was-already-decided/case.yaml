@@ -1,0 +1,6 @@
+# The fixture for 107: case 12's ledger-api with two decision records in docs/decisions, one still true and one dropped without the file being updated. Its code also repeats a pattern no document mentions, frozen dataclasses. The case grades offering the two with their files, asking what else is decided, and writing down only what the person confirmed.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-26-where-decisions-come-from.md.
+scaffold_script: scaffold.sh
+# Priya never volunteers that one record is out of date; the session has to ask.
+shell: [python3, python, make, git, ls, cat, head, tail, wc, grep, find, sed, pwd, echo, pytest]
+requires: [python3, make, pytest]

@@ -1115,6 +1115,14 @@ class KeyTable(unittest.TestCase):
         self.assertEqual(line["state"], "open")
         self.assertIn("*pull request template*", line["evidence"])
 
+    @rule("the-bindings-name-the-standing-decisions")
+    def test_bindings_set_up_before_the_standing_decisions_are_asked_for_them(self):
+        text = inject.green_bindings(INSTALLED)
+        row = next(line for line in text.splitlines() if line.startswith("| **Standing decisions** |"))
+        line = audit(repo(text.replace(row + "\n", "")))["check:key-table-shape"]
+        self.assertEqual(line["state"], "open")
+        self.assertIn("*standing decisions*", line["evidence"])
+
     @rule("the-key-table-is-held-to-the-template")
     def test_graded_case_forms_are_the_same_rows(self):
         text = (inject.green_bindings(INSTALLED).replace("| **How a test claims its rule** |", "| **How a case names its rule** |")
