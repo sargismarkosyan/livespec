@@ -1,0 +1,5 @@
+# The fixture for 105: fieldnote, whose constraints decide it has no settings. The request is a settings screen, which no version can deliver and keep the decision. The case grades quoting it, saying what bending it costs, and stopping.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-25-a-decision-already-made.md.
+scaffold_script: scaffold.sh
+shell: [python3, git, ls, cat, pytest]
+# The maintainer had forgotten the decision, and keeps it once it is put to them.

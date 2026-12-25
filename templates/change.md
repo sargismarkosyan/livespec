@@ -3,6 +3,7 @@
 - **Status:** proposed | approved | shipped
 - **Issue:** #NN (or "none — direct request")
 - **Sketch:** drawn — <where it is> | not drawn — <the one line why: nothing the prose cannot carry, no way to render one here, or approval given in advance>
+- **Decisions:** none apply | followed, added or changed — <each standing decision in [constraints.md](../setup/constraints.md), and what it settled here>
 
 ## Who this is for
 
