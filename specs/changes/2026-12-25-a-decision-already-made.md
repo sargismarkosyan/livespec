@@ -1,6 +1,6 @@
 # Spec 2026-12-25: a decision already made
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-26 ("approved")
 - **Issue:** [#280](https://github.com/sargismarkosyan/livespec/issues/280)
 - **Sketch:** drawn — `~/.agents/diagrams/direction-for-ai-built-products.html`, outside the repository
 

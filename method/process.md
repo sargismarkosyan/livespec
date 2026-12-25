@@ -93,6 +93,13 @@ somebody holding only the request can tell whether they got it; the person
   conclusion back as a paragraph and waits until it is confirmed or corrected.
   The diff shown at the end does not replace it: a diff is a decision already
   taken, and a reading can still be argued with.
+- **A decision already made is followed, not asked again.** What the person
+  decided for every later change — how it is built, where the product is going —
+  is a **standing decision**, kept with the constraints. Where a line of one
+  settles a choice, the spec takes it and says so; where a change would go
+  against one, it stops for the person; where none covers it, the person is
+  asked, and an answer that outlives the change is kept as a new one. A session's
+  own guess never becomes one, and none replaces approving the spec.
 - **The decision gets the evidence it rests on.** Approval is the one step where
   somebody decides on something that does not exist yet. The spec carries the
   argument; a **sketch** drawn from it carries what the argument is about — what

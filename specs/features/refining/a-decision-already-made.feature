@@ -1,7 +1,7 @@
 @feature:refining-a-decision-already-made @workflow:adopt-the-process
 Feature: A decision the person already made guides the spec, and is not asked for again
 
-  @planned @rule:a-standing-decision-answers-the-question
+  @rule:a-standing-decision-answers-the-question
   Rule: Where a standing decision settles a choice, the spec takes it and the person is told which one, not asked
 
     Example: the decision covers it
@@ -30,7 +30,7 @@ Feature: A decision the person already made guides the spec, and is not asked fo
       Then no question was asked on the way to it
       And its approval is still asked for
 
-  @planned @rule:a-standing-decision-is-bent-only-on-purpose
+  @rule:a-standing-decision-is-bent-only-on-purpose
   Rule: A request that cannot be met without going against a standing decision stops for the person before the spec is written
 
     Example: the easy way goes against it
@@ -46,7 +46,7 @@ Feature: A decision the person already made guides the spec, and is not asked fo
       Then the reply quotes the decision, says what bending it would cost, and stops
       And no spec is written until the person keeps it, changes it or drops it
 
-  @planned @rule:an-answer-that-outlives-the-change-is-kept
+  @rule:an-answer-that-outlives-the-change-is-kept
   Rule: An answer the person gives that would settle the same choice in a later change is written down as a standing decision, in the spec that asked
 
     Example: the answer is about more than this change
