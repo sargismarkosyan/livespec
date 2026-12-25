@@ -243,8 +243,17 @@ with restated feature description has failed.
 not only here, goes into `specs/setup/constraints.md` in this pass, in the
 person's own terms, shaped like
 [`templates/constraints.md`](../../templates/constraints.md). Only what the
-person said: your own assumption stays in the spec, never here. The change
-spec's `Decisions:` line names every one followed, added or changed.
+person said: your own assumption stays in the spec, never here. Look for an
+entry on the same subject first: reword that one, showing how it reads now
+beside how it would, rather than add a second. The change spec's `Decisions:`
+line names every one followed, added or changed.
+
+**A request that is only a decision** — *from now on, always …*, with nothing to
+build — ends here. Show the entry in full, with why and what would reopen it,
+and ask for what is missing rather than supply it. Nothing is written before
+their yes. On it, file the issue where the bindings say, write the entry, name
+the file in the bindings' *Standing decisions* row if it is not there, and
+commit. No change spec and no rule.
 
 **Prose specs.** If this changes a decision or adds vocabulary, update
 `specs/spec.md`, the area `spec.md`, or the workflow's own `.feature` in the same
