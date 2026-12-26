@@ -25,6 +25,8 @@ write the spec. **Not to build anything.** No `src/` edits in this skill, ever.
 - `specs/journeys/` — the arc across months, and the seams between workflows
   where neither one is at fault
 - `specs/spec.md` — product boundaries, the storage contract, and the vocabulary
+- `specs/setup/constraints.md`, where there is one — the **standing decisions**:
+  what the person already decided about how this is built and where it is going
 - `specs/features/` — what is already specced, so you do not contradict or
   duplicate a live Rule
 - the issue, if there is one — in **that repository's** tracker, which
@@ -120,6 +122,11 @@ serves the job better is the most valuable thing this skill produces.
   decided not to be are listed in `specs/spec.md`. If it collides with one, say
   so plainly and stop for a decision — a boundary is moved on purpose or not at
   all.
+- **Does it go against a standing decision?** Look first for a version that
+  keeps the decision and still does the job: spec that, and name the simpler one
+  under *What we are not doing*. Where no version keeps it, quote the decision,
+  say what bending it would cost, and stop until the person keeps it, changes it
+  or drops it. The changed entry goes in with the spec.
 - **Does the request cross a boundary the bindings name?** The store, the
   network, the clock, a service — the `boundary:<name>` rows the boundaries
   table carries. If a rule cannot be true without one of them, it is one of the
@@ -141,8 +148,14 @@ If you cannot name that, the change is decoration. Say so before writing it.
 
 ## 4. Ask what you cannot answer
 
-Ask only where a different answer produces a *different spec*. Everything else,
-decide yourself and record the assumption in the spec.
+**The standing decisions answer first**, ahead of a question and ahead of your
+own preference. One settles a choice only where you can quote the line that does:
+then take it, say which decision and what you chose because of it, and do not
+ask. If you have to argue from it to the choice, it does not cover the choice.
+Two that disagree are a question, with both quoted.
+
+Of what is left, ask only where a different answer produces a *different spec*.
+Everything else, decide yourself and record the assumption in the spec.
 
 Batch the questions — one round, three or four at most, each with your
 recommendation attached. Do not interview.
@@ -226,6 +239,13 @@ angle bracket in it was not written, it was pasted. Fill in *Who this is for*,
 four sections are the whole point of this skill, and a spec that has them filled
 with restated feature description has failed.
 
+**A new standing decision.** An answer that says how it should always be done,
+not only here, goes into `specs/setup/constraints.md` in this pass, in the
+person's own terms, shaped like
+[`templates/constraints.md`](../../templates/constraints.md). Only what the
+person said: your own assumption stays in the spec, never here. The change
+spec's `Decisions:` line names every one followed, added or changed.
+
 **Prose specs.** If this changes a decision or adds vocabulary, update
 `specs/spec.md`, the area `spec.md`, or the workflow's own `.feature` in the same
 pass. A prose
@@ -258,6 +278,8 @@ Above the links, keep it to a short paragraph of what the **file will not tell
 them**:
 
 - the job you found, and how it differed from what was asked;
+- each standing decision you followed instead of asking, with its line quoted
+  and what you chose because of it — and any new or changed one, in full;
 - anything you assumed rather than blocked on;
 - anything you dropped that they would expect to find.
 

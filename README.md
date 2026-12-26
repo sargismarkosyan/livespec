@@ -44,7 +44,7 @@ Five skills, and the discipline they enforce.
 Plus [the method](method/) — the loop, the repository conventions, what the gates
 have to mean, how to write a test that earns its keep, and what a repository's
 CLAUDE.md must contain — and [templates](templates/) for a change spec, a
-persona, a journey, a workflow and a feature.
+persona, a journey, a workflow, a feature and the standing decisions.
 
 ## The shape of it
 

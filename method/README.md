@@ -29,8 +29,8 @@ none of them does not belong in it.
 | [claude-md.md](claude-md.md) | What a repository's CLAUDE.md must contain, and what must stay out of it. |
 
 Alongside them: [the five skills](../skills/) that run the loop,
-[templates](../templates/) for a change spec, a persona, a journey, a workflow
-and a feature, and [`setup`](../skills/setup/SKILL.md) — the skill that installs all
+[templates](../templates/) for a change spec, a persona, a journey, a workflow,
+a feature and the standing decisions, and [`setup`](../skills/setup/SKILL.md) — the skill that installs all
 of it into a repository.
 
 **Nothing here names a command, a filename or a language, and no threshold that

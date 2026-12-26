@@ -1,0 +1,5 @@
+# The fixture for 104: fieldnote, whose constraints already decide that a delete is undone and never confirmed. The request is to delete an outing, which that settles in part: what happens to the sightings in it is near the decision and not covered by it. The case grades following the one and asking the other.
+# Read by caselib.py, run by `run.py --scaffold` in both arms alike. See specs/changes/2026-12-25-a-decision-already-made.md.
+scaffold_script: scaffold.sh
+shell: [python3, git, ls, cat, pytest]
+# The maintainer never mentions the decision, and answers a question about confirming by saying it is written down.
