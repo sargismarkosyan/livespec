@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.23.0 — 2026-12-26
+
+`setup` asks what is already decided for every later change, offering what your documents say, and an upgrade asks repositories set up earlier. Say "from now on, always…" on any other day and `refine-spec` shows you the entry and saves it on your yes.
+
 ## 3.22.0 — 2026-12-26
 
 `refine-spec` follows the decisions you have already written in `specs/setup/constraints.md` and tells you which one it used, instead of asking again. It stops where a request goes against one, and keeps an answer meant for every later change as a new entry. Approval is still asked for every spec.
