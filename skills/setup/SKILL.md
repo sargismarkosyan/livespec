@@ -59,7 +59,7 @@ so they still get it and still get the stop. It is shorter that time, because th
 ahead and write*, *you do not need to check back with me before each file* —
 that is the yes this section waits for, said before the list. The list is still
 said, in the same message, and the sitting continues into it. It is not an
-answer to section 2, whose six are facts only they have and are asked either
+answer to section 2, whose seven are facts only they have and are asked either
 way; and it never covers replacing a file somebody wrote by hand, which section
 6 shows whole and waits on.
 
@@ -76,6 +76,10 @@ Find out what is true, and say it back before you touch a file:
 - **Existing documentation** — a README, a CLAUDE.md, an ADR folder, a `docs/`
   tree. Some of it is already the context this process wants; it gets pointed at,
   not rewritten.
+- **What is already decided for every later change**, where one of those
+  documents says so: note each with its file, as a candidate for section 2.
+  Never a pattern in the code: it shows what was done, not that anybody
+  chose it.
 - **How issues are filed here.** A tracker and the command that reaches it, a
   `CONTRIBUTING.md` line, an issue template, a `/feedback` skill of their own.
   This is the answer to requirement #10 of
@@ -105,7 +109,7 @@ all, say that too — the process still installs, but the coverage gate has noth
 to stand on yet and the bindings file must admit it rather than name a threshold
 nobody measures.
 
-## 2. Ask the six things you cannot find out
+## 2. Ask the seven things you cannot find out
 
 One round, with your recommendation attached to each. Everything else you decide
 yourself and record.
@@ -169,6 +173,11 @@ yourself and record.
   nothing checks reads *mocked* dated from this sitting rather than from
   nowhere — the same shape as the day-one coverage exclusions, which are
   today's uncovered code written down.
+- **What is already decided for every later change?** How it is built, and
+  where the product is going. List section 1's candidates, each with its file,
+  and ask which still hold and what else is decided. *Nothing yet* is a whole
+  answer: the list grows from here, and one filled in to have something in it
+  is followed as if somebody had meant it.
 
 ## 3. Put the skeleton in, and nothing more
 
@@ -555,6 +564,14 @@ command and the date its proof went green, and **What trees share**, one line
 per resource in its kind and the env file's one source. The audit reads the
 first back and re-runs the proof.
 
+**Then the standing decisions — the *Standing decisions* row.** Write the ones
+the person confirmed in section 2, and no others, to
+`specs/setup/constraints.md` from
+[`templates/constraints.md`](../../templates/constraints.md), in their words,
+and name the file in the row. None confirmed: no file, and the row reads *none
+yet* with today's date. A constraints file already there is named in the row
+and its entries are left as they are.
+
 **One of those rows is easy to leave out and expensive to add later.** A pull
 request in this repository carries the deliverable — the picture, and the Gherkin
 it moved, per
@@ -792,8 +809,8 @@ the gate wired in section 4 reads that number, so the file you leave behind has
 to pass it — and the rest of what that gate reads — before the hand-back.
 
 **And the Ceilings row, at the same moment and the same way:** the code, the
-rules under `specs/features/`, and whatever else here only grows, each at its
-size once the sitting has finished —
+rules under `specs/features/`, the constraints where there are any, and
+whatever else here only grows, each at its size once the sitting has finished —
 [`process.md`](../../method/process.md#the-rules), *Whatever only grows has a
 ceiling*.
 
@@ -1117,6 +1134,8 @@ hint for the sitting the reply names, and this report is not that sitting.
 - A row deferred across two changes is either wired or written off — written
   off is *not applicable* with the reason in it. A *mocked* boundary row past
   the clock is the same: real, given a suite, or *unreachable* with the reason.
+- A missing *Standing decisions* row stays open: it is the person's answer, and
+  the sitting asks for it.
 - A gap the prose names — *not built yet*, *not written yet*, *to do*, … —
   is a row or it is nothing; the tool listed every hit.
 - A context file out of line beyond its lines — a requirement missing, the
@@ -1199,7 +1218,9 @@ never started again; the tool refuses a second.
    that refuses the tree as it stands is not committed**: its row reads
    *deferred*, naming the findings, and the hand-back offers `todo` to file
    them. A deferral already past the clock is wired or written off, never
-   deferred again. A check item needs nothing here: the report answers it.
+   deferred again. A check item needs nothing here: the report answers it —
+   except a missing *Standing decisions* row, which is asked for the way
+   section 2 asks, from the same candidates, and written as section 5 says.
 4. **Report again**, `--validate` it, then `python3 <plugin
    root>/tools/doctor.py --finalize`. Against that record it sends back to
    *pending* any row a row-level line still finds, raises each row left

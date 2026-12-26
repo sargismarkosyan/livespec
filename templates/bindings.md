@@ -39,6 +39,7 @@ headers and the stamp line below, so keep those as they are.
 | **Context file** | <the one instructions file the harnesses here read first — `AGENTS.md`, `CLAUDE.md`, or another — named so the gates and the audit read it rather than guess> |
 | **Context file ceiling** | <the size the file may not exceed, in a unit the gate reads — written from what the file is when the sitting has finished with it, with the command that reads it and the change that set it; raised only in the change that needs the room, and never above the limit the method names> |
 | **Ceilings** | <each part that only grows — the code, the rules, whatever every session loads — with the size it may not exceed, in a unit the gate reads, written from what it is when the sitting has finished; lowered when it shrinks, raised only in the change that needs the room, with the reason here beside the number> |
+| **Standing decisions** | <the file holding what is decided for every later change — `specs/setup/constraints.md` — or *none yet*, with the date it was asked> |
 | **What proves a rule** | <an ordinary test suite, or graded cases — and why> |
 | **How a test claims its rule** | <the helper and its import — where graded cases prove the rules, the row is *How a case names its rule*> |
 | **Rule discovery** | <where rules live and what one looks like — with graded cases, *Case discovery*: where cases live> |

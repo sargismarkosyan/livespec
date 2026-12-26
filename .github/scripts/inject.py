@@ -299,6 +299,7 @@ def _green_bindings(version: str) -> str:
         "| **Audit record** | `specs/setup/audit.md` |\n"
         "| **Pull request template** | none, decided; the release copies `## Changelog` |\n"
         "| **Parent and child issues** | none; a child names its parent in its first line |\n"
+        "| **Standing decisions** | none yet, asked 2026-01-01 |\n"
         "| **Pull request description rules** | `specs/setup/pull-requests.md` |\n"
         "| **What a contributor owes a release** | a label and a changelog section |\n\n"
         "## Gate wiring\n\n"

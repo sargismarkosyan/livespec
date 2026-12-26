@@ -99,7 +99,8 @@ somebody holding only the request can tell whether they got it; the person
   settles a choice, the spec takes it and says so; where a change would go
   against one, it stops for the person; where none covers it, the person is
   asked, and an answer that outlives the change is kept as a new one. A session's
-  own guess never becomes one, and none replaces approving the spec.
+  own guess never becomes one, and none replaces approving the spec. A new one on
+  a subject that already has an entry rewords that entry.
 - **The decision gets the evidence it rests on.** Approval is the one step where
   somebody decides on something that does not exist yet. The spec carries the
   argument; a **sketch** drawn from it carries what the argument is about — what
@@ -114,7 +115,9 @@ somebody holding only the request can tell whether they got it; the person
   then a commit. A fix to the pipeline that changes no promise and ships nothing
   takes a lighter path — the issue, and a line in its pull request saying why no
   spec was owed — never a shorter one: the issue still comes first. A red check
-  on the pull request being handed back is not feedback: it is fixed there.
+  on the pull request being handed back is not feedback: it is fixed there. A
+  standing decision given on its own takes the same path: nothing anybody can
+  notice moves, so it owes the person's yes to the entry and no spec.
 - **An issue is closed when its job is answered,** not when its request is
   built. The closing comment says what was asked, what shipped and why they
   differ; anything dropped gets a fresh issue if it is still wanted
