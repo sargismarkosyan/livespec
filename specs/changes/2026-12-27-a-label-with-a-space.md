@@ -1,6 +1,6 @@
 # Spec 2026-12-27: a label with a space in it
 
-- **Status:** proposed
+- **Status:** approved, by the maintainer, 2026-12-27 ("approved")
 - **Issue:** [#284 doctor: check:claim-row can't read a claim label that contains a space (GitLab 'in progress')](https://github.com/sargismarkosyan/livespec/issues/284)
 - **Sketch:** not drawn: one condition in one function changes, and the prose says all of it
 

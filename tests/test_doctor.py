@@ -986,6 +986,25 @@ class Claims(unittest.TestCase):
         self.assertIn("release none", lines["check:claims-in-flight"]["evidence"])
 
     @rule("the-claim-row-is-there")
+    def test_a_label_with_a_space_is_the_marker_and_the_commands_are_not(self):
+        spaced = (
+            "| **Claiming an issue** | the GitLab label `in progress`, which already existed: "
+            "`glab issue update <n> --label \"in progress\"` puts it on, `--unlabel \"in progress\"` takes it off, "
+            "`glab issue list --label \"in progress\"` lists the claims |"
+        )
+        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, spaced)))
+        self.assertEqual(lines["check:claim-row"]["state"], "clear", lines["check:claim-row"]["evidence"])
+        self.assertIn("`in progress`", lines["check:claim-row"]["evidence"])
+        self.assertIn("carrying `in progress`", lines["check:claims-in-flight"]["evidence"])
+        self.assertIn('glab issue list --label "in progress"', lines["check:claims-in-flight"]["evidence"])
+
+    @rule("the-claim-row-is-there")
+    def test_a_row_naming_only_commands_and_flags_names_no_marker(self):
+        commands = "| **Claiming an issue** | `gh issue edit <n> --add-label x` puts it on, `--remove-label x` takes it off |"
+        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, commands)))
+        self.assertEqual(lines["check:claim-row"]["state"], "open")
+
+    @rule("the-claim-row-is-there")
     def test_a_repository_with_no_tracker_decides_the_row_and_reads_nothing(self):
         decided = "| **Claiming an issue** | not applicable, decided: there is no tracker |"
         lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, decided)))

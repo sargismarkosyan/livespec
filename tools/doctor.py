@@ -916,11 +916,9 @@ def claim_row(ctx: dict) -> tuple[str, str] | None:
 
 
 def claim_marker(value: str) -> str:
-    """The marker a claim row names: the first code span that is not a command."""
-    for span in re.findall(r"`([^`\n]+)`", value):
-        if not COMMAND_VERB.match(span) and " " not in span.strip():
-            return span.strip()
-    return ""
+    """The first code span that is no command, flag or placeholder; a label may hold a space. See 2026-12-27."""
+    spans = (s.strip() for s in re.findall(r"`([^`\n]+)`", value))
+    return next((s for s in spans if not (COMMAND_VERB.match(s) or s.startswith("-") or "<" in s)), "")
 
 
 def c_claim_row(ctx: dict) -> tuple[str, str]:
