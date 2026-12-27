@@ -12,6 +12,10 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.23.1 — 2026-12-27
+
+The audit now reads a claim label with a space in it, such as GitLab's `in progress`, so a repository keeps the label it already had instead of the upgrade staying open.
+
 ## 3.23.0 — 2026-12-26
 
 `setup` asks what is already decided for every later change, offering what your documents say, and an upgrade asks repositories set up earlier. Say "from now on, always…" on any other day and `refine-spec` shows you the entry and saves it on your yes.
