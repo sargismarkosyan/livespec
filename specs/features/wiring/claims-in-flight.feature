@@ -10,7 +10,7 @@ Feature: What an audit reads back about issues marked as taken
       Then the claim row line reads open, with the setup sitting as what closes it
 
     Example: the row is there
-      Given bindings whose claim row names a label
+      Given bindings whose claim row names a label, `in progress` with its space as much as `in-progress`
       When the audit tool reads them
       Then the claim row line reads clear
       And the claims line after it is printed unanswered, carrying that label
