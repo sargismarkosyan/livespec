@@ -28,11 +28,13 @@ commit must therefore leave the product in a state worth looking at.
    the job behind the request, checked against the persona and the workflows,
    as Gherkin rules tagged `@planned` and a dated change spec. It does not
    implement.
-4. **The person approves** the spec, holding the spec and the sketch drawn
-   from it, or asks for changes.
+4. **The person approves** from a brief of about ten lines — what changes, what
+   they decided, what the agent decided — with the spec and its sketch a link
+   away, or asks for changes. A yes to the brief approves the spec.
 5. **The agent implements** the smallest change that makes the rules true:
    removes the `@planned` tags, writes the tests that claim them, deletes what
-   the change made dead, gets verification green, commits.
+   the change made dead, gets verification green, compares the result with what
+   the spec names, writes down what was not checked, commits.
 6. **The agent records the version** with [`record-clip`](../skills/record-clip/SKILL.md)
    and opens the pull request with the picture in it, reading back what it will
    close ([repository.md](repository.md#closing-an-issue)), and hands it back
@@ -101,6 +103,16 @@ somebody holding only the request can tell whether they got it; the person
   asked, and an answer that outlives the change is kept as a new one. A session's
   own guess never becomes one, and none replaces approving the spec. A new one on
   a subject that already has an entry rewords that entry.
+- **Who decided what is written down.** The change spec keeps two lists: what the
+  person decided, and what the agent decided for them, each with its reason and
+  the way not taken. The second list is how the person stays in control of what
+  they did not write: an assumption in the prose, or nowhere, is one they find
+  in production. A choice made while building joins it, and the pull request
+  names it.
+- **A result is compared with something the change did not make.** The spec says
+  with what: the running original, the old version on the same data, a design, a
+  number somebody published. Tests written with the code agree with the code.
+  Where there is nothing to compare with, it says who looks.
 - **The decision gets the evidence it rests on.** Approval is the one step where
   somebody decides on something that does not exist yet. The spec carries the
   argument; a **sketch** drawn from it carries what the argument is about — what
@@ -154,7 +166,7 @@ somebody holding only the request can tell whether they got it; the person
 ### Delete what stops being true
 
 - **What a change makes dead goes in that change** — code, tests, rules, files —
-  and its spec names each under *What this removes*. Anything else found broken
+  and its spec names each under *Removals*. Anything else found broken
   or dead on the way is filed as its own issue. A change whose whole value is
   less is a change like any other.
 - **A record comes out when the thing it describes does.** A row, a rule or a
@@ -177,7 +189,7 @@ organisation that owns the code, not for the person using it
 ([spec 0016 in the reference repository](https://github.com/sargismarkosyan/todo-change/blob/main/specs/changes/0016-somebody-elses-frame.md)).
 Its whole requirement is that **nothing a person can see moves**. It still owes:
 
-- **a change spec** whose *Who this is for* says *not the persona*, out
+- **a change spec** whose *Why* says *not the persona*, out
   loud, and argues for whoever it is for;
 - **an acceptance check proportional to the risk** — here, a walkthrough of
   every workflow, because "it looks fine" and "it is fine" look the same;

@@ -285,7 +285,7 @@ retagging the gate needs lands in the same commit, nothing else in the feature
 specs moves. One journey per change. Then a change spec at
 `specs/changes/YYYY-MM-DD-<slug>.md` from [`templates/change.md`](../../templates/change.md),
 dated the day it is written, per
-[`repository.md`](../../method/repository.md#several-changes-at-once). For a persona, *Who this is for* is, for once,
+[`repository.md`](../../method/repository.md#several-changes-at-once). For a persona, who the change is for is, for once,
 literally the subject.
 
 Run the traceability gate — green, warnings read rather than skimmed — and
