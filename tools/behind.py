@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The hint: one line saying a livespec upgrade is waiting here, or nothing.
 
-    python3 <plugin root>/tools/behind.py --root <repository> [--host pi|claude]
+    python3 <plugin root>/tools/behind.py                  # from a skill: the person is told once
+    python3 <plugin root>/tools/behind.py --root <repository> --host pi   # from Pi's footer
     python3 <plugin root>/tools/behind.py --fetch-latest   # the newest release, cached a day
 
-Printed for the person — Pi shows it in the footer, which never reaches the
-model. First match wins: this session's plugin is older than the ledger; items
+For the person. Pi shows it in its footer, which never reaches the model, so a
+skill that asks there is told nothing. First match wins: this session's plugin is older than the ledger; items
 are pending; a newer release exists. Silent where there are no bindings, where
 LIVESPEC_NO_HINT is set, and on any failure: a hint never stands in the way.
 Reads files only; runs git only for --fetch-latest, outside the repository.
@@ -52,7 +53,11 @@ def fetch_latest() -> None:
         CACHE.write_text(json.dumps({"latest": newest, "at": time.time()}))
 
 
-def hint(root: Path, host: str) -> str:
+# What updates the plugin, by harness: the steps on its page in harnesses/.
+UPDATE = {"Claude Code": "/plugin marketplace update livespec", "Pi": "pi update", "Copilot CLI": "copilot plugin update livespec"}
+
+
+def hint(root: Path, host: str | None) -> str:
     sys.path.insert(0, str(PLUGIN / "tools"))
     import doctor
     bindings = root / "specs" / "setup" / "README.md"
@@ -60,18 +65,18 @@ def hint(root: Path, host: str) -> str:
         return ""
     ctx = doctor.context(root, bindings, git_reads=False)
     here, top = loaded(), doctor.ceiling(ctx)
-    command = "/skill:setup" if host == "pi" else "/livespec:setup"
+    command = doctor.TYPED.get(host or "", "livespec's {} skill").format("setup")
+    update = UPDATE.get(host or "", "update the plugin")
+    if host == "Pi" and doctor.project_pin(root):
+        update = "move the Pi pin, then pi update"
     if top and doctor.later(top, here):
-        pinned = doctor.project_pin(root)
-        step = ("move the Pi pin, then pi update and restart" if pinned else "pi update, then restart") if host == "pi" else "update the plugin"
-        return f"livespec: this session loads {here}; this repository is at {top} — {step}"
+        return f"livespec: this session loads {here}; this repository is at {top} — {update}, then a new session"
     pending = len(doctor.planned(ctx))
     if pending:
         return f"livespec {ctx['stamp'] or '?'} → {here} · {pending} pending · {command} brings it up to date"
     newest = latest()
     if newest and doctor.later(newest, here):
-        step = ("move the Pi pin, then pi update" if doctor.project_pin(root) else "pi update") if host == "pi" else "/plugin update livespec"
-        return f"livespec {newest} released (loaded {here}) · {step}"
+        return f"livespec {newest} released (loaded {here}) · {update}"
     return ""
 
 
@@ -83,8 +88,12 @@ def main(argv: list[str]) -> int:
             fetch_latest()
             return 0
         root = Path(argv[argv.index("--root") + 1]) if "--root" in argv else Path.cwd()
-        host = argv[argv.index("--host") + 1] if "--host" in argv else "claude"
-        line = hint(root.resolve(), host)
+        sys.path.insert(0, str(PLUGIN / "tools"))
+        import doctor
+        footer = "--host" in argv
+        if doctor.harness() == "Pi" and not footer:
+            return 0
+        line = hint(root.resolve(), "Pi" if footer else doctor.harness())
         if line:
             print(line)
     except Exception:

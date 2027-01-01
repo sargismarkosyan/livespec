@@ -68,7 +68,7 @@ Feature: What an audit reads for between the ledger's stamp and the plugin insta
       Then it is refused, saying which
 
   @rule:the-hint-is-the-persons-alone
-  Rule: Where an upgrade is waiting in the repository a session opens, the person is shown one line saying so — this session's plugin is older than the ledger, items are pending, or a newer release exists — the model is never shown it, and nothing is shown with no bindings, with the hint turned off, or when reading fails
+  Rule: Where an upgrade is waiting in the repository a session opens, the person is told in one line — this session's plugin is older than the ledger, items are pending, or a newer release exists — in a place the model never sees where the harness has one, and otherwise by the skill they started, once — and nothing is said with no bindings, with the hint turned off, or when reading fails
 
     Example: items are pending
       Given a ledger behind the plugin the session loads
@@ -84,6 +84,11 @@ Feature: What an audit reads for between the ledger's stamp and the plugin insta
       Given a level ledger and a cached newer release
       When the session starts
       Then the line names the release
+
+    Example: a harness with no place of the person's own
+      Given a ledger behind the plugin, and a harness with no footer a plugin can write to
+      When the person starts a skill
+      Then the skill passes the line on once, and goes on with the work
 
     Example: nothing to say
       Given a repository with no bindings, or the hint turned off

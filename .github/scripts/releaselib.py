@@ -30,7 +30,7 @@ HEADING = "## Changelog"
 # What a user actually receives. `specs/` and `.github/` ship too, but
 # nothing in them changes what an agent does, and demanding a release for a typo
 # in a rubric is how a rule gets switched off.
-SHIPPING = ("skills/", "method/", "templates/", "tools/", ".claude-plugin/")
+SHIPPING = ("skills/", "method/", "templates/", "tools/", "harnesses/", ".claude-plugin/")
 
 # What the repository promises. A change here moves the contract rather than the
 # code, and the contract is the thing a reviewer is actually deciding about — so

@@ -51,7 +51,7 @@ all answers. Silence is not, and neither is a request that merely sounds nearby:
 somebody asking what the CI does, or tidying a `specs/` folder that already
 exists, has not asked for this.
 
-If they came here by typing `/livespec:setup` — `/skill:setup` in Pi — they
+If they came here by typing the skill's own command, they
 have already asked to start the skill — but they have not yet seen the list,
 so they still get it and still get the stop. It is shorter that time, because the answer is usually yes.
 
@@ -87,12 +87,13 @@ Find out what is true, and say it back before you touch a file:
   will go looking for it** — every other requirement falls out of work you are
   already doing, and that one does not. "There is no convention" is an answer;
   it gets said out loud rather than left blank.
-- **Which hosts run here.** The one this session is in — Pi sets
-  `PI_CODING_AGENT=true` in the shell; under Claude Code the skills arrive
-  named `livespec:<name>` — and any other the tree shows: a `.claude/`
-  directory, a `.pi/` directory. Never assume Claude Code. Section 8 enables
-  livespec for each host found, and section 6 reads the instructions files
-  knowing which of them each host reads.
+- **Which harnesses run here.** The one this session is in, and any other the
+  tree shows: a `.claude/`, `.pi/` or `.github/copilot/` directory. Each has a
+  page in [`harnesses/`](../../harnesses/claude-code.md)
+  ([Pi](../../harnesses/pi.md), [Copilot CLI](../../harnesses/copilot-cli.md)):
+  how a session knows it is there, which instructions file it reads, what it
+  commits to enable a plugin. Never assume one. A harness with no page is
+  ordinary: work out the same answers, and say them.
 - **Greenfield or occupied?** A repository with 40,000 lines already in it is a
   different job from an empty one, and section 7 is about the difference.
 - **What a second tree would be missing, and what two would fight over.** The
@@ -334,7 +335,7 @@ change to say what it did to the cost of every workflow walk, against its own
 base. The walks are the repository's; the comparison ships with this plugin.
 
 1. **Copy it in.** `<plugin root>/tools/walkcost.py` (two directories up from
-   this skill file; `$CLAUDE_PLUGIN_ROOT` where it is set) goes into the
+   this skill file) goes into the
    repository beside its gates, with `# livespec walkcost <version installed>`
    written as its first line. CI runs that copy, never the plugin's.
 2. **Write the policy file**, its path in the bindings: the rounds per side
@@ -835,27 +836,18 @@ Declare livespec for every host section 1 found, each in that host's own
 committed file, so a fresh clone gets the process without a manual install.
 Merge into a file that is already there; never drop what it declared.
 
-- **Claude Code** — declare the marketplace and enable the plugin in
-  `.claude/settings.json`, as
-  [`README.md`](../../README.md#wire-it-into-the-repository-instead-of-the-machine)
-  shows.
-- **Pi** — add livespec to `packages` in `.pi/settings.json` with no ref:
-  `git:github.com/sargismarkosyan/livespec`. Merging is releasing, so that is
-  the latest release, and Pi checks it for updates and says so, as for any
-  package. **Pin it only when asked** — the whole team on one version —
-  `…@livespec--v<version>`, the version read from `.claude-plugin/plugin.json`
-  at the plugin root; Pi never checks a pinned ref for updates, so say that
-  nothing will announce a release until somebody moves it. **Say in the hand-back that Pi loads it only once the
-  folder is trusted** — a first Pi session that looks ordinary is usually an
-  untrusted folder, not a failed install.
+- **What to commit** is each harness page's *Enable it in a repository*. Where
+  two harnesses read one file, one declaration serves both.
+- **Pin a version only when asked** — the whole team on one — and say that a
+  pinned one is updated by hand.
+- **Say in the hand-back what each needs before it loads**: a trusted folder,
+  a new session. A first session that looks ordinary is usually that.
 
 A host nobody here runs gets no file: a `.pi/` directory in a repository only
 Claude Code opens is a second thing to maintain.
 
-**A repository that is the plugin** loads its own checkout. Pi takes a local
-path, resolved from the settings file: `"packages": [".."]`. Claude Code's
-copy is registered per machine and never committed
-([`README.md`](../../README.md#working-on-the-method-itself)). The
+**A repository that is the plugin** loads its own checkout, as its harness page
+says. The
 report reads each host in use for its declaration (`host-enabled`).
 
 Then report, short:
@@ -950,8 +942,7 @@ python3 <plugin root>/tools/doctor.py specs/setup/README.md
 ```
 
 The plugin root is two directories up from this skill file — the harness said
-where it loaded this file from — and `$CLAUDE_PLUGIN_ROOT`, where it is set,
-names the same place. **The tool is never searched for**: a session running
+where it loaded this file from. **The tool is never searched for**: a session running
 `find` or reading the environment for it has not read this line. It prints
 **the record**: one line per check the method names — the
 list is [the id table in `requirements.md`](../../method/requirements.md#the-ids), and it is
@@ -1071,8 +1062,7 @@ The questions worth the judgment, and what decides them:
   and is not right now announces nothing — present, accurate, and stale —
   and having been correct when written is not a reason to leave it.
 - **The names** (`word-not-a-skill`, `loop-per-claude-md`). The tool has
-  already flagged an instruction — `/livespec:<name>`, or `/skill:<name>` as
-  Pi takes it — by a name this plugin no longer has, with the name it now has. What it hands you is the rest: an
+  already flagged an instruction to type a skill by a name this plugin no longer has, with the name it now has. What it hands you is the rest: an
   old name in prose, which is an instruction to correct or a dated account to
   leave as written; the same word as ordinary prose, to be left alone —
   reporting one is how this check becomes noise on its second run — and the
@@ -1176,8 +1166,7 @@ hand-back, verbatim, with nothing after it:
 - then the decisions, once — the rows marked `decided:` — with the tree's
   contradiction, where there is one, offered as evidence and not argued;
 - then, only where an open line names wiring, the command that starts setup
-  as this host takes it — `/livespec:setup` in Claude Code, `/skill:setup` in
-  Pi — and the rows the sitting will be asked to wire, one per line. Where nothing is left for
+  as this harness takes it, which the tool prints — and the rows the sitting will be asked to wire, one per line. Where nothing is left for
   the sitting, no such line, and nobody is sent to a sitting nobody needs.
 
 Commit the record with the corrections. The same last line closes the
@@ -1241,10 +1230,10 @@ ahead without upgrading** — the person wants a newer release in Pi first — i
 the same verified edit to the pin alone, no row touched; after it merges,
 `pi update <source>` in their checkout, and a restart.
 
-**What tells the person an upgrade is waiting**: under Pi, a footer line from
-`tools/behind.py` — this session's plugin older than the ledger, items
-pending, or a newer release — shown to the person and never to the model, and
-silent with `LIVESPEC_NO_HINT` set. Under Claude Code, nothing yet.
+**What tells the person an upgrade is waiting** is `tools/behind.py`: every
+other skill runs it as it starts and passes its one line on, once. Where the
+harness has a place only the person sees, it is shown there instead. Silent with
+`LIVESPEC_NO_HINT` set.
 
 5. **Open one pull request**, *livespec A → B*, naming both audit commits and
    each item with its outcome — and what is still pending, which the next

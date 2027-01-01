@@ -18,10 +18,11 @@ checkout as a package, finds the same one. Here, exactly one of them exists:
 
 | | | |
 |---|---|---|
-| `skills/` | **component** | The only thing either host loads. Five skills. |
+| `skills/` | **component** | The only thing a harness loads. Five skills. |
 | `method/` | payload | Inert. Reachable only because a `SKILL.md` links it. |
 | `templates/` | payload | Same. |
 | `tools/` | payload | Reached at `<plugin root>/tools/…` from a skill body — two directories up from the skill file. |
+| `harnesses/` | payload | A page per harness. The only place a harness's own command is written. |
 | `tests/` | neither | The tests for `tools/` and the gates. Ships, never loads. |
 | `.github/` | neither | Repository maintenance. Ships, never loads. |
 
@@ -187,7 +188,7 @@ and it is the things a machine cannot work out:
    third file the release owns, and nobody types a version in any of the three.
 
 The first two are owed by a change that **ships** — `skills/`, `method/`,
-`templates/`, `tools/`, `.claude-plugin/`. The third is owed by a change that
+`templates/`, `tools/`, `harnesses/`, `.claude-plugin/`. The third is owed by a change that
 **moves a promise**, which is a different question with a different answer: most
 spec changes ship nothing, and most shipping changes move no promise.
 `version_gate.py` asks them separately and fails on either. **Do not edit

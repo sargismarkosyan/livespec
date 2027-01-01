@@ -84,6 +84,10 @@ hand-back names the row as missing.
 - **Turned down, or stopped,** take the marker off, with a comment saying
   why. A pull request that closes the issue ends the claim on its own.
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 ## 1. Interview the only person who knows
 
 **Nobody here has met the person, made the attempt, or lived the arc.** Every

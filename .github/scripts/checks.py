@@ -376,7 +376,7 @@ for path in markdown_files():
 # (tools/clip.py is invoked, not linked).
 corpus = "\n".join(p.read_text() for p in markdown_files())
 
-for directory in ("method", "templates", "tools"):
+for directory in ("method", "templates", "tools", "harnesses"):
     for payload in sorted((ROOT / directory).rglob("*")):
         if not payload.is_file() or payload.name == "README.md" or "__pycache__" in payload.parts:
             continue  # a compiled cache is the interpreter's, not payload

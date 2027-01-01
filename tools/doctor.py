@@ -11,8 +11,7 @@
     python3 <plugin root>/tools/doctor.py --validate <finished-record>   # pass two: refuse, or write and reply
     python3 <plugin root>/tools/doctor.py --check <record>               # the same exit, nothing written
 
-The plugin root is two directories up from the skill that runs this, under
-either host; `$CLAUDE_PLUGIN_ROOT` names the same place where it is set.
+The plugin root is two directories up from the skill that runs this.
 
 Reads a consuming repository's bindings, its spec tree's listing, the latest
 change number, the loop's own account of itself, and the plugin's own files;
@@ -92,20 +91,27 @@ SOURCE = (".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".rb", ".ja
 # Skills this plugin used to have, and what they are now. A record instructing
 # by an old name is an instruction that fails silently; see specs/changes/0037.
 FORMER_SKILLS = {"feedback": "todo", "doctor": "setup", "refine-personas": "refine", "refine-workflows": "refine", "refine-journeys": "refine"}
-# How a person types a skill, per host: Claude Code namespaces a plugin's skills,
-# Pi takes them bare after /skill:. Both are read as instructions; the one the
-# reply prints is the host's that runs this. See specs/changes/0080.
+# How a person types a skill depends on the harness. Both forms with a prefix are read
+# as instructions in a record; the one the reply prints is the harness's that runs this.
+# See specs/changes/0080 and harnesses/.
 INSTRUCTION = re.compile(r"/(?:livespec|skill):([a-z][a-z-]*)")
+TYPED = {"Claude Code": "/livespec:{}", "Pi": "/skill:{}", "Copilot CLI": "/{}"}
 
 
-def under_pi() -> bool:
-    """Pi sets PI_CODING_AGENT=true in every shell it starts; Claude Code does not."""
-    return os.environ.get("PI_CODING_AGENT", "").lower() == "true"
+def harness() -> str | None:
+    """The harness running this, by what each page in harnesses/ says a session knows it by, or None."""
+    if os.environ.get("PI_CODING_AGENT", "").lower() == "true":
+        return "Pi"
+    if "installed-plugins" in Path(__file__).resolve().parts:
+        return "Copilot CLI"
+    return "Claude Code" if os.environ.get("CLAUDECODE") else None
 
 
 def typed(skill: str) -> str:
-    """The command that starts a skill, as the host running this takes it."""
-    return f"/skill:{skill}" if under_pi() else f"/livespec:{skill}"
+    """The command that starts a skill, as the harness running this takes it."""
+    return TYPED.get(harness() or "", "livespec's {} skill").format(skill)
+
+
 TWO_CHANGE_CLOCK = 2
 
 # --- the registry ------------------------------------------------------------
@@ -988,13 +994,18 @@ def c_skill_names(ctx: dict) -> tuple[str, str]:
 
 def declared(root: Path, host: str) -> str | None:
     """What the host's committed file declares for livespec, or None. Pi's entry may be a local path
-    to a livespec checkout, which is how the plugin's own repository loads itself. See 0101."""
-    if host == "Claude Code":
-        try:
-            enabled = json.loads(read(root / ".claude" / "settings.json") or "{}").get("enabledPlugins") or {}
-        except (json.JSONDecodeError, AttributeError):
-            return None
-        return next((f"`{k}` in .claude/settings.json" for k, on in enabled.items() if k.startswith("livespec@") and on), None)
+    to a livespec checkout, which is how the plugin's own repository loads itself. See 0101.
+    Copilot CLI reads Claude Code's file as well as its own."""
+    if host != "Pi":
+        for file in [".claude/settings.json"] + ([".github/copilot/settings.json"] if host == "Copilot CLI" else []):
+            try:
+                enabled = json.loads(read(root / file) or "{}").get("enabledPlugins") or {}
+                found = next((k for k, on in enabled.items() if k.startswith("livespec@") and on), None)
+            except (json.JSONDecodeError, AttributeError):
+                continue
+            if found:
+                return f"`{found}` in {file}"
+        return None
     try:
         packages = json.loads(read(root / ".pi" / "settings.json") or "{}").get("packages") or []
     except (json.JSONDecodeError, AttributeError):
@@ -1012,9 +1023,12 @@ def declared(root: Path, host: str) -> str | None:
 
 def c_host_enabled(ctx: dict) -> tuple[str, str]:
     root = ctx["root"]
-    hosts = {"Pi" if under_pi() else "Claude Code"}
+    hosts = {harness()} - {None}
+    hosts |= {"Copilot CLI"} if (root / ".github" / "copilot" / "settings.json").is_file() else set()
     hosts |= {"Claude Code"} if (root / ".claude").is_dir() or (root / "CLAUDE.md").is_file() else set()
     hosts |= {"Pi"} if (root / ".pi").is_dir() or (root / "AGENTS.md").is_file() else set()
+    if not hosts:
+        return "n/a", "no harness with a page in harnesses/ runs this or shows in the tree"
     found = {host: declared(root, host) for host in sorted(hosts)}
     missing = [host for host, where in found.items() if not where]
     if missing:

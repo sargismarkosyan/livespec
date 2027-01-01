@@ -29,6 +29,10 @@ a still, being short of time, or the recording being awkward to set up are none
 of them the reason — the exemption in the method is *nothing to see*, and "it is
 hard to record" is explicitly not it. When the two answers come apart, record.
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 ## What to record
 
 **The change this version made, in the shortest sequence that shows it.** Read
@@ -78,8 +82,7 @@ that reads like somebody's real data.
    ```
 
    The stitcher ships with this plugin. The plugin root is two directories up
-   from this skill file, under either host; `$CLAUDE_PLUGIN_ROOT` names the
-   same place where it is set.
+   from this skill file.
 6. Stop the background server.
 
 **A still is steps 1, 2 and one screenshot**, written straight to

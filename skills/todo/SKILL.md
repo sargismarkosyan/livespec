@@ -43,6 +43,10 @@ origin` names the host — and **say what you worked out** before you rely on it
 Where there is no tracker at all, say so — and still hand over the issue body you
 wrote, so the finding survives having nowhere to go.
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 Every command in the steps below is written in the common case, GitHub through
 `gh`. **They are examples of the shape, not the tool.** Substitute what the
 bindings name.

@@ -1,11 +1,9 @@
-"""The shipped prose, held to working under either host. Standard library.
+"""The shipped prose, held to working under any harness. Standard library.
 
-livespec is loaded by Claude Code, as a plugin, and by Pi, as a package. Pi has
-no plugin namespace, so a skill is typed `/skill:<name>` there rather than
-`/livespec:<name>`, and it sets no `$CLAUDE_PLUGIN_ROOT`. These tests read what
-ships — every skill, the method, the templates and the README — for the two
-places a sentence can work under one host and silently not under the other.
-See specs/changes/0080.
+A skill that says what to type in one harness is wrong in every other. So the
+skills, the method and the templates name a skill by its name and a tool by its
+place, and each harness has one page saying the rest. See harnesses/ and
+specs/changes/2027-01-01-any-harness.md.
 """
 
 from __future__ import annotations
@@ -20,55 +18,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rulelib import rule  # noqa: E402
 
-SHIPPED = sorted(
-    [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("method/*.md"), *ROOT.glob("templates/*"), ROOT / "README.md"]
-)
-PLUGIN_ROOT_PATH = re.compile(r"\$\{?CLAUDE_PLUGIN_ROOT\}?/")
-CLAUDE_CODE_FORM = re.compile(r"/livespec:([a-z][a-z-]*|<name>)")
-
-
-def paragraphs(path: Path) -> list[tuple[int, str]]:
-    """Each blank-line-separated block, with the line it starts on."""
-    blocks: list[tuple[int, str]] = []
-    start, lines = 1, []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if line.strip():
-            if not lines:
-                start = number
-            lines.append(line)
-        elif lines:
-            blocks.append((start, "\n".join(lines)))
-            lines = []
-    if lines:
-        blocks.append((start, "\n".join(lines)))
-    return blocks
+PORTABLE = sorted([*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("method/*.md"), *ROOT.glob("templates/*")])
+ONE_HARNESS = re.compile(r"/livespec:|/skill:|\$\{?CLAUDE_PLUGIN_ROOT|PI_CODING_AGENT|\bCLAUDECODE\b")
+HEADINGS = ["Install", "Start a skill", "Enable it in a repository", "Update", "What is particular to it"]
 
 
 @rule("a-skill-names-both-hosts-where-they-differ")
-class EitherHost(unittest.TestCase):
+class AnyHarness(unittest.TestCase):
     def test_the_prose_reads_files_to_scan(self):
-        self.assertGreaterEqual(len([p for p in SHIPPED if p.name == "SKILL.md"]), 5, "the scan found no skills to read")
+        self.assertGreaterEqual(len([p for p in PORTABLE if p.name == "SKILL.md"]), 5, "the scan found no skills to read")
 
-    def test_no_path_is_built_on_a_variable_only_claude_code_sets(self):
+    def test_no_shipped_prose_uses_one_harnesss_command_or_variable(self):
         found = [
-            f"{path.relative_to(ROOT)}:{number}"
-            for path in SHIPPED if path.is_file()
+            f"{path.relative_to(ROOT)}:{number} {match.group(0)}"
+            for path in PORTABLE
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-            if PLUGIN_ROOT_PATH.search(line)
+            for match in ONE_HARNESS.finditer(line)
         ]
-        self.assertEqual(found, [], "a tool reached through $CLAUDE_PLUGIN_ROOT, which Pi never sets — use <plugin root>, "
-                                   "two directories up from the skill file")
+        self.assertEqual(found, [], "name the skill by its name and the tool by its place; the command goes on the harness's page")
 
-    def test_every_command_to_type_names_pis_form_beside_claude_codes(self):
-        missing = []
-        for path in SHIPPED:
-            if not path.is_file():
-                continue
-            for start, block in paragraphs(path):
-                for name in sorted(set(CLAUDE_CODE_FORM.findall(block))):
-                    if f"/skill:{name}" not in block:
-                        missing.append(f"{path.relative_to(ROOT)}:{start} /livespec:{name} without /skill:{name}")
-        self.assertEqual(missing, [])
+    def test_every_harness_page_answers_the_same_questions_and_says_what_was_tried(self):
+        pages = sorted((ROOT / "harnesses").glob("*.md"))
+        self.assertGreaterEqual(len(pages), 3)
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"^## (.+)$", text, re.M), HEADINGS, page.name)
+            self.assertIn("**Tried here", text, page.name)
+            self.assertIn(f"harnesses/{page.name}", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

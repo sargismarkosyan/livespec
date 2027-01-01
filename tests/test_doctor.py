@@ -40,6 +40,7 @@ CLAUDE_CODE = mock.patch.dict(os.environ)
 def setUpModule() -> None:
     CLAUDE_CODE.start()
     os.environ.pop("PI_CODING_AGENT", None)
+    os.environ["CLAUDECODE"] = "1"
 
 
 def tearDownModule() -> None:
@@ -885,6 +886,25 @@ class TheHost(unittest.TestCase):
         answer = self._wiring_left()
         self.assertIn("/livespec:setup", answer.splitlines())
         self.assertNotIn("/skill:setup", answer)
+
+    @rule("the-sitting-is-named-as-the-host-types-it")
+    def test_under_copilot_it_is_bare_and_under_a_harness_with_no_page_it_is_words(self):
+        copied = Path(tempfile.mkdtemp()) / "installed-plugins" / "livespec" / "livespec" / "tools"
+        shutil.copytree(ROOT / "tools", copied)
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+        for script, said in ((copied / "doctor.py", "Run: /setup"), (ROOT / "tools" / "doctor.py", "Run: livespec's setup skill")):
+            result = subprocess.run([sys.executable, str(script)], cwd=tempfile.mkdtemp(), capture_output=True, text=True, env=env)
+            self.assertIn(said, result.stdout)
+
+    @rule("every-host-in-use-loads-it")
+    def test_copilot_is_declared_by_claude_codes_file_or_its_own(self):
+        root = Path(tempfile.mkdtemp())
+        for file in (".claude/settings.json", ".github/copilot/settings.json"):
+            (root / file).parent.mkdir(parents=True)
+            (root / file).write_text('{"enabledPlugins": {"livespec@livespec": true}}')
+            self.assertIn(file, doctor.declared(root, "Copilot CLI"))
+            (root / file).write_text("{}")
+        self.assertIsNone(doctor.declared(root, "Copilot CLI"))
 
     @rule("the-sitting-is-named-as-the-host-types-it")
     def test_no_bindings_offers_the_sitting_in_the_hosts_form(self):

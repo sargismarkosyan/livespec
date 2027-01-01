@@ -33,6 +33,10 @@ write the spec. **Not to build anything.** No `src/` edits in this skill, ever.
   `specs/setup/README.md` names. "Pick up issue 7" can mean two issues that both
   exist, one of them in this plugin's own tracker; resolve which before reading it
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 Do not skip this because the request seems obvious. The obvious-seeming ones are
 where a spec quietly gets written for the wrong person.
 
@@ -305,7 +309,7 @@ in the spec that could turn the yes into a no and is missing from the brief.
 Where your list is longer than the brief has room for, give the ones that matter
 and say how many more the spec holds.
 
-Under it, the links: Claude Code turns `path:line` into one, so the change spec
+Under it, the links: most harnesses turn `path:line` into one, so the change spec
 first and every feature file touched beneath it.
 
 ```
@@ -331,7 +335,7 @@ and hand it over with the links. **The spec's `Sketch:` line keeps the answer**:
 drawn and where, or not and why.
 
 **Two ways to make it, in this order.** Publish it where the session has a tool
-that can (in Claude Code, `Artifact`). Where it has none, **write it as an
+that can. Where it has none, **write it as an
 `.html` file and hand over the path**: a page somebody opens on their own machine
 is a page, and this is the ordinary second way rather than a workaround. It goes
 somewhere the repository does not track and never into the spec commit — the

@@ -1,15 +1,20 @@
 @feature:setup-the-host @workflow:adopt-the-process
-Feature: The sitting works under either host, and for the hosts the repository runs
+Feature: The skills work under any harness
 
   @rule:a-skill-names-both-hosts-where-they-differ
-  Rule: Where a skill or the method tells somebody what to type, or reaches a tool the plugin ships, it works under either host: the command is named as Claude Code takes it and as Pi takes it, and the tool is reached from the skill file's own place rather than from a variable only one host sets
+  Rule: No skill, method page or template asks for one harness's own command or variable — a skill is named by its name, a shipped tool by its place — and each harness this plugin names has one page saying how it is installed, typed, enabled and updated there, and what of that was tried
 
-    Example: the command that starts the sitting
-      Given a skill telling somebody to type /livespec:setup
-      When it is read under Pi
-      Then /skill:setup is named beside it
+    Example: a skill sending somebody to another skill
+      Given a skill that hands over to setup
+      When it is read under any harness
+      Then it names the setup skill, and the command to type is on that harness's page
 
     Example: the audit's own tool
       Given a skill that runs tools/doctor.py
-      When Pi loads it, and $CLAUDE_PLUGIN_ROOT is not set
-      Then the path it names is two directories up from the skill file, which Pi tells the session
+      When any harness loads it
+      Then the path it names is two directories up from the skill file
+
+    Example: a harness nobody here has run a whole change in
+      Given the page of that harness
+      When somebody decides whether to rely on it
+      Then the page says what was tried and what was not

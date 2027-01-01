@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Claude Code plugin: five skills and the method they run, installed into
+A plugin for coding agents: five skills and the method they run, installed into
 somebody else's repository so that the specification there cannot quietly stop
 being true. Pi is the second named host: it loads the same skills as a package,
 and where the two differ, the skills name both. The code stays the source of truth; the spec carries the context the
@@ -23,11 +23,11 @@ how two documents start meaning slightly different things.
 | Word | What it means here |
 |---|---|
 | **skill** | One `skills/<name>/SKILL.md`. The only thing a host loads from this repository. |
-| **host** | The agent harness a session runs in, which loads the skills: **Claude Code**, as a plugin from the marketplace, or **Pi**, as a package from git. Two are named and no other is promised. Where they differ — the command a person types, where the plugin's files are, the file that enables it, the instructions file read first — a skill names both, and works out which one it is in rather than assuming. |
+| **host** | Also **harness**: the program a session runs in. Any one that can read a skill file and the files beside it, run a shell, and talk with the person. Nothing in a skill depends on which. Each harness somebody asked for has a page in `harnesses/` — Claude Code, Pi, GitHub Copilot CLI — saying what differs there and what of it was tried. |
 | **method** | The portable part, in `method/`. Names no command, filename or language, and no threshold that is a repository's own — the one number it carries is the reader's, and a reader is what every repository shares. |
 | **binding** | The part that is one repository's own — its commands, thresholds and paths. Lives in that repository's `specs/setup/README.md`, never here. |
-| **payload** | `method/`, `templates/`, `tools/`. Ships to every user, loads only when a skill body sends the agent to it. |
-| **component** | What a host loads on its own. Here that is `skills/`, under either host, and under Pi one extension, `extensions/livespec-hint.ts`, that shows the person a footer line from `tools/behind.py` and never reaches the model. |
+| **payload** | `method/`, `templates/`, `tools/`, `harnesses/`. Ships to every user, loads only when a skill body sends the agent to it. |
+| **component** | What a host loads on its own. Here that is `skills/`, under every host, and under Pi one extension, `extensions/livespec-hint.ts`, that shows the person a footer line from `tools/behind.py` and never reaches the model. |
 | **always-on cost** | The characters every session pays for a skill's name and description, whether or not it fires. Measured by `checks.py`, budgeted, and the reason a description is the expensive field. |
 | **fire** | A skill triggering on a request. A description that fires on too much is as wrong as one that never fires. |
 | **consuming repository** | Somebody else's repository, with the plugin installed. Where `specs/setup/README.md` and the gates actually live. |

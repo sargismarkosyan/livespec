@@ -47,7 +47,7 @@ The bindings' *What a contributor owes a release* row is the authority; in
 short:
 
 - **When anything ships** (`skills/`, `method/`, `templates/`, `tools/`,
-  `.claude-plugin/`): one `patch`, `minor` or `major` label; a `## Changelog`
+  `harnesses/`, `.claude-plugin/`): one `patch`, `minor` or `major` label; a `## Changelog`
   section, which the release copies into `CHANGELOG.md` word for word, written
   for adopters; and `## Ids` — the ids added, retired, revised or reworded, or
   `unchanged` and why it asks nothing of an adopter's files. A change to
