@@ -92,6 +92,18 @@ jobs:
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/report.md" --edit-last --create-if-none \
             || gh pr comment "$PR" --body-file "$RUNNER_TEMP/report.md"
 
+      # What is built and why, for a person. Reporting, like the above.
+      - name: The product page
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: python3 tools/gate.py --page "$RUNNER_TEMP/product.html"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        with:
+          name: product-page
+          path: ${{ runner.temp }}/product.html
+
   manifests:
     name: plugin validate
     runs-on: ubuntu-latest

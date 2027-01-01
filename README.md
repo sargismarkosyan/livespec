@@ -69,6 +69,10 @@ And **the gates are tested against deliberate violations** rather than assumed t
 work — `gate.py --prove` breaks a copy of your repository once per fault and says
 which ones nobody caught. A gate that has never failed is not known to be a gate.
 
+**And one page for you.** `gate.py --page` writes what is built and why: every rule,
+the change it came with, the tests that hold it, the agent's decisions you have not
+looked at, and what is known to be unchecked.
+
 ## What this plugin does not do
 
 - **It does not run in your build.** A plugin is available to your agent, not to

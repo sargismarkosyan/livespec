@@ -38,7 +38,8 @@ in [constraints.md](../setup/constraints.md) it follows, adds or changes:
 - <the decision> — <why, in their words>
 
 **The agent's** — every choice the person could reasonably have made the other
-way, the one that costs most to undo first. "None" is rare; look twice:
+way, the one that costs most to undo first. "None" is rare; look twice. Once the
+person has looked at one, its line ends *looked at, <date>*:
 
 - <the choice>, not <the other way> — <why>
 

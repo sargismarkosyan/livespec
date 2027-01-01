@@ -263,6 +263,7 @@ def _green_bindings(version: str) -> str:
         "| **Tracker** | GitHub Issues, via `gh issue create` |\n"
         "| **Where the app runs** | `npm start` |\n"
         f"{ROW_SKETCH}\n"
+        "| **Product page** | `python3 gate.py --page product.html`, kept by the pipeline |\n"
         f"{ROW_SHOW}\n"
         f"{ROW_TREES}\n"
         f"{ROW_CLAIM}\n"

@@ -4,6 +4,7 @@
     python3 gate.py                     # read the specs and the tests, run the tests, measure coverage
     python3 gate.py --spec              # only the reading: fast, runs nothing
     python3 gate.py --json              # the counts, for a report
+    python3 gate.py --page product.html # what is built, and why, as one page to read
     python3 gate.py --prove             # break a copy of this repository on purpose, once per fault
     python3 gate.py --prove --with "npm run trace"   # the same faults, against a gate of your own
 
@@ -29,6 +30,7 @@ Exit 0 green, 1 red, 2 a settings file it cannot read.
 from __future__ import annotations
 
 import fnmatch
+import html
 import json
 import re
 import shutil
@@ -570,7 +572,7 @@ def read(root: Path, settings: dict) -> dict:
                 fail(BINDINGS, f"boundary:{name} reads *recorded*, and its last recording is {max(days) if days else 'undated'}, past {settings['recorded_days']} days; the replies may no longer be what the service says. Record again")
 
     return {"failures": failures, "warnings": warnings, "features": features, "workflows": workflow_index, "personas": personas,
-            "journeys": journeys, "live": live_rules, "planned": planned_rules, "claimed": claimed_rules, "claiming": claiming}
+            "journeys": journeys, "live": live_rules, "planned": planned_rules, "claimed": claimed_rules, "claiming": claiming, "boundaries": rows}
 
 
 def show(root: Path, got: dict) -> None:
@@ -627,6 +629,120 @@ def counts(got: dict) -> dict:
         "failures": len(got["failures"]),
         "warnings": len(got["warnings"]),
     }
+
+
+# --- the page -----------------------------------------------------------------
+
+DECIDED_BY_AGENT = re.compile(r"^\*\*The agent's\b.*?(?=^\*\*The |^## |\Z)", re.M | re.S)
+BULLET = re.compile(r"^- (.+?)(?=^- |^\s*$|\Z)", re.M | re.S)
+LOOKED_AT = re.compile(r"\blooked at, \d{4}-\d{2}-\d{2}\W*$")
+NOT_CHECKED = re.compile(r"^\*\*Not checked:\*\*\s*(.+?)(?=^\s*$|\Z)", re.M | re.S)
+STYLE = """
+:root{color-scheme:light;--ink:#1f2328;--soft:#59636e;--line:#d1d9e0;--wash:#f6f8fa;--link:#0969da}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:56px 0 4px}h3{font-size:17px;margin:28px 0 4px}
+p{margin:4px 0 12px;max-width:72ch}.soft,small{color:var(--soft)}a{color:var(--link)}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;padding:14px 0;border-block:1px solid var(--line);margin-top:20px}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:680px;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600}th:first-child{width:52%}
+code{font:.88em ui-monospace,monospace;background:var(--wash);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+li{margin:6px 0;max-width:80ch}
+"""
+
+
+def prose(text: str) -> str:
+    """A line of Markdown as HTML: code, bold, and links that lead somewhere from here."""
+    out = html.escape(" ".join(text.split()))
+    out = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+    out = re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", out)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", re.sub(r"`([^`]+)`", r"<code>\1</code>", out))
+
+
+def web_address(root: Path) -> str:
+    """Where a file of this repository is read in a browser, from its remote and without any login in it; or nothing."""
+    try:
+        remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=root, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+    found = re.match(r"(?:https?://|ssh://)?(?:[^@/]+@)?([\w.-]+)(?::\d+(?=/))?[:/](.+?)(?:\.git)?/?$", remote)
+    return f"https://{found[1]}/{found[2]}/blob/HEAD/" if found else ""
+
+
+def change_specs(root: Path) -> list[dict]:
+    """Every change spec, oldest first: numbers before days, as the names sort."""
+    specs = []
+    for path in sorted((root / "specs" / "changes").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        title = re.search(r"^# (?:Spec )?(?:[\d-]+:?\s*(?:—\s*)?)?(.+)$", text, re.M)
+        decided = [b for part in DECIDED_BY_AGENT.findall(text) for b in BULLET.findall(part)]
+        unchecked = NOT_CHECKED.search(text)
+        specs.append({
+            "path": path.relative_to(root).as_posix(), "title": (title[1][0].upper() + title[1][1:]) if title else path.stem,
+            "when": re.match(r"\d{4}-\d{2}-\d{2}|\d+|", path.name)[0],
+            "ids": set(re.findall(r"`([a-z0-9][a-z0-9-]*)`", text)),
+            "decided": [b for b in decided if not b.startswith("<") and not LOOKED_AT.search(b.strip())],
+            "unchecked": unchecked[1] if unchecked and not unchecked[1].startswith("<") else "",
+        })
+    return [s for s in specs if not s["path"].endswith("/README.md")]
+
+
+def page(root: Path, got: dict) -> str:
+    """What is built and why, for a person: every rule with its tests and its changes, then what nobody has looked at."""
+    base, specs = web_address(root), change_specs(root)
+
+    def link(path: str, words: str = "") -> str:
+        said = prose(words) if words else f"<code>{html.escape(path)}</code>"
+        return f'<a href="{html.escape(base + path)}">{said}</a>' if base else said
+
+    def came(rule: str) -> str:
+        named = [s for s in specs if rule in s["ids"]]
+        if not named:
+            return '<span class="soft">no change spec names it</span>'
+        later = f"<br><small>changed by {', '.join(link(s['path'], s['title']) for s in named[1:])}</small>" if named[1:] else ""
+        return link(named[0]["path"], named[0]["title"]) + f"<br><small>{named[0]['when']}</small>" + later
+
+    def rules(doc: dict) -> str:
+        rows = []
+        for rule in doc["rules"]:
+            tests = sorted(set(got["claimed"].get(rule["id"], [])))
+            held = "not built yet" if rule["planned"] else ", ".join(link(t) for t in tests) or "<b>no test</b>"
+            rows.append(f"<tr><td>{prose(rule['name'])}<br><small><code>{html.escape(str(rule['id']))}</code></small></td><td>{came(rule['id'])}</td><td>{held}</td></tr>")
+        where = doc["path"].relative_to(root).as_posix()
+        return (f"<h3>{link(where, doc['name'])}</h3><div class=wide><table><tr><th>What it promises</th><th>Came with</th><th>Held by</th></tr>"
+                + "".join(rows) + "</table></div>")
+
+    body, shown = [], set()
+    for value, entry in got["workflows"].items():
+        doc = entry["doc"]
+        body.append(f"<h2>{prose(doc['name'])}</h2><p class=soft>For {html.escape(', '.join(entry['personas']) or 'nobody')}."
+                    + (" Planned, not built yet." if entry["planned"] else "") + "</p>")
+        for feature in got["features"]:
+            if value in feature["ids"].get("workflow", []) and feature["path"] not in shown:
+                shown.add(feature["path"])
+                body.append(rules(feature))
+    rest = [f for f in got["features"] if f["path"] not in shown]
+    if rest:
+        body.append("<h2>Serving no workflow</h2>" + "".join(rules(f) for f in rest))
+
+    def by_change(key: str) -> str:
+        return "".join(f"<h3>{link(s['path'], s['title'])}</h3><ul>" + "".join(f"<li>{prose(b)}</li>" for b in ([s[key]] if isinstance(s[key], str) else s[key])) + "</ul>"
+                       for s in reversed(specs) if s[key]) or "<p>None.</p>"
+
+    decided, unchecked = sum(len(s["decided"]) for s in specs), sum(bool(s["unchecked"]) for s in specs)
+    outside = [(n, state, why) for n, (state, why) in sorted(got["boundaries"].items()) if not state.startswith("real")]
+    count = lambda n, one, many="": f"{n} {one if n == 1 else many or one + 's'}"
+    body += [f"<h2 id=decided>Decided by the agent, not looked at</h2><p class=soft>Newest first. In the spec, a line ending <code>looked at, &lt;date&gt;</code> leaves this list.</p>{by_change('decided')}",
+             f"<h2 id=unchecked>Known to be unchecked</h2>{by_change('unchecked')}"]
+    if outside:
+        body.append("<h3>What the tests do not reach for real</h3><ul>" + "".join(f"<li><b>{html.escape(n)}</b>, {html.escape(state)}: {prose(why)}</li>" for n, state, why in outside) + "</ul>")
+    name = base.split("/blob/")[0].rsplit("/", 1)[-1] if base else root.name
+    return (f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{html.escape(name)}: what is built, and why</title>"
+            f"<style>{STYLE}</style><main><h1>{html.escape(name)}: what is built, and why</h1><p class=soft>Written by the gate from the specs and the tests. Nobody types it.</p>"
+            f"<nav><span>{count(len(set(got['live']) & set(got['claimed'])), 'rule')} held by tests</span><span>{count(len(got['planned']), 'rule')} planned</span>"
+            f"<a href=#decided>{count(decided, 'decision')} not looked at</a><a href=#unchecked>{count(unchecked + len(outside), 'thing')} known to be unchecked</a></nav>"
+            + "".join(body) + "</main></html>\n")
 
 
 def run(command: str, root: Path) -> tuple[int, str]:
@@ -832,7 +948,8 @@ def prove(root: Path, command: str | None = None) -> list[str]:
 
 def main(argv: list[str]) -> int:
     command = argv[argv.index("--with") + 1] if "--with" in argv[:-1] else None
-    places = [a for a in argv if not a.startswith("--") and a != command]
+    wanted = argv[argv.index("--page") + 1] if "--page" in argv[:-1] else None
+    places = [a for a in argv if not a.startswith("--") and a not in (command, wanted)]
     root = Path(places[0] if places else ".").resolve()
     try:
         if "--prove" in argv:
@@ -845,6 +962,10 @@ def main(argv: list[str]) -> int:
         got = read(root, settings)
         if "--json" in argv:
             print(json.dumps(counts(got), indent=2))
+            return 1 if got["failures"] else 0
+        if wanted:
+            Path(wanted).write_text(page(root, got), encoding="utf-8")
+            print(f"✔ {wanted}: {len(got['live'])} rule(s), {len(got['failures'])} problem(s) in the specs")
             return 1 if got["failures"] else 0
         show(root, got)
         for warning in got["warnings"]:

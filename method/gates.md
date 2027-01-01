@@ -171,6 +171,16 @@ build unaffected and the report silent.
   ([repository.md](repository.md#and-the-run-it-rests-on)), so the two disagree
   where the reviewer looks — and gates on nothing there.
 
+### And the page, for the person
+
+The same reading, written whole instead of per change: `gate.py --page`. It answers
+*what do we have, and why?* without opening code or a spec — each rule with the change
+it came with and the tests that hold it, then the agent's decisions nobody has looked at
+and what is known to be unchecked. Written after every merge, never typed, never a gate.
+
+A decision leaves the list when its line in the change spec ends *looked at, <date>*.
+Only the person's word puts it there: asked, or said unprompted.
+
 ## What a change costs a workflow
 
 A change can leave every rule true and every workflow slower. **So the report

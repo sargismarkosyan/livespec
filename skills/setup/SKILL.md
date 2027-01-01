@@ -179,6 +179,15 @@ posts a note. **It reads the description from the platform's API**, never a pipe
 variable. Where a pull request cannot carry a comment, the row says so. Wire it before
 the questions below: what sits after a question is lost first.
 
+### The page that says what is built, and why
+
+`gate.py --page <file>` writes one HTML page from the specs and the tests: every rule,
+the change it came with, the tests that hold it, the agent's decisions nobody has looked
+at, and what is known to be unchecked. Have the pipeline write it on every merge to main
+and keep it where the person already opens things: the platform's pages, or a build
+artifact. It holds what the specs say, so **it is never more public than the repository**;
+publishing it anywhere new is theirs to say yes to. It fails nothing.
+
 ### The cost of each workflow walk
 
 [`gates.md`](../../method/gates.md#what-a-change-costs-a-workflow) is the rule, and

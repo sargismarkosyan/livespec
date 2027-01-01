@@ -45,6 +45,7 @@ headers and the stamp line below, so keep those as they are.
 | **Rule discovery** | <where rules live and what one looks like — with graded cases, *Case discovery*: where cases live> |
 | **Spec-bound coverage** | <the rule-bound measure, or *not applicable* and why> |
 | **Pull-request report** | <what produces it and where it posts; never a gate> |
+| **Product page** | <what writes `gate.py --page <file>` after each merge, and where a person opens it — or *none*, decided> |
 | **Audit record** | `specs/setup/audit.md` — written by the audit, one line per check, replaced on every run |
 | **Pull request template** | <the template the platform fills a new pull request with, by the path it reads it from — or *none*, decided; and the heading of the section a release copies from a body into a published changelog — or *none*, decided, where nothing is published from a body> |
 | **Pull request description rules** | <the file holding how a description is written here — `specs/setup/pull-requests.md` unless named here — written from the plugin's `templates/pull-request.md` for this repository's template, closing line, tracker and commands, and linked from the context file's step that opens a pull request> |
