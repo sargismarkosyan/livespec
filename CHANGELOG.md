@@ -12,6 +12,12 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.24.1 — 2027-01-01
+
+- `gate.py --promised` now catches a new one-line function that no test naming a rule calls. Such a function used to pass, because its line runs when the file loads. The share of the product your rules reach is counted as before. A gate of your own may have the same hole: the next upgrade asks.
+- A `CLAUDE.md` holding only `@AGENTS.md` beside your `AGENTS.md` reads clear in the audit, once the bindings name `AGENTS.md`. Claude Code and Pi then read one text.
+- Two upgrades on one machine no longer write over each other's notes.
+
 ## 3.24.0 — 2027-01-01
 
 - LiveSpec no longer ships its own eval suite, so an install is 809 files smaller. Graded cases stay in the method for repositories whose product is prose.

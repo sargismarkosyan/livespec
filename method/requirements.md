@@ -48,7 +48,7 @@ says `revised:` in `## Ids`; one that only rewords says `reworded:`.
 | `gate:workflow-to-phase` | gate | 1.29.0 | wiring | — | | a workflow naming a phase that no journey it names has fails; naming none passes | — |
 | `gate:structure` | gate | 0.6.0 | wiring | — | structure | one feature per file, unique ids, every rule with an example, no example outside a rule | — |
 | `gate:coverage` | gate | 0.6.0 | wiring | — | coverage · coverage — lines, branches, functions | a module under the thresholds fails | — |
-| `gate:rule-bound-coverage` | gate | 3.24.0 | wiring | — | | code a change adds that no rule-bound test reaches fails, a one-line function nothing calls included, and so does a product the rules reach less of than the settings ask, or a settings number that went down | next |
+| `gate:rule-bound-coverage` | gate | 3.24.0 | wiring | — | | code a change adds that no rule-bound test reaches fails, a one-line function nothing calls included, and so does a product the rules reach less of than the settings ask, or a settings number that went down | 3.24.1 |
 | `gate:boundary-double` | gate | 1.2.0 | boundary | — | a rule-bound test doubling a boundary declared real | a rule-bound test standing a double in for a boundary reading real fails | — |
 | `gate:boundary-fake-suite` | gate | 1.2.0 | boundary | — | | a fake row naming no suite against the real thing fails | — |
 | `gate:boundary-recorded-age` | gate | 1.2.0 | boundary | — | | a recorded row past the age the bindings set fails | — |
