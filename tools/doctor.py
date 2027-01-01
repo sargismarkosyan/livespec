@@ -211,6 +211,7 @@ CHECKS = [
     ("check:claims-in-flight", "judgment", "record", "every open issue carrying the marker has a branch, a tree or a pull request behind it, and none is released by the audit"),
     ("check:skill-names", "mechanical", "record", "every skill the record instructs by exists in this plugin"),
     ("check:host-pin-current", "mechanical", "wiring", "where the repository pins livespec for Pi, the ref is a release tag not below the ledger's ceiling, or a non-release ref the bindings say was kept on purpose"),
+    ("check:gate-current", "mechanical", "wiring", "a gate copied from livespec is the file the plugin ships, neither edited nor behind"),
     ("check:host-enabled", "mechanical", "wiring", "every host in use here — the one running the audit, and each the tree shows — loads the plugin from a committed declaration"),
     ("check:one-context-file", "mechanical", "wiring", "one instructions file at the root, so the one the gates hold is the one every host reads"),
     ("check:word-not-a-skill", "judgment", "record", "the same word used as ordinary prose is left alone"),
@@ -1021,6 +1022,18 @@ def declared(root: Path, host: str) -> str | None:
     return None
 
 
+def c_gate_current(ctx: dict) -> tuple[str, str]:
+    shipped = (Path(__file__).resolve().parent / "gate.py").read_bytes()
+    mark = shipped.split(b"\n", 2)[1]  # the docstring's first line, which a gate of their own does not carry
+    for name in dict.fromkeys(re.findall(r"[\w./-]*gate\.py", ctx["text"])):
+        path = ctx["root"] / name
+        if path.is_file() and mark in path.read_bytes():
+            if path.read_bytes() == shipped:
+                return "clear", f"{name} is the file this plugin ships"
+            return "open", f"{name} differs from the gate this plugin ships — replace the file, and put whatever was changed in it into specs/setup/gate.json"
+    return "n/a", "the bindings name no gate copied from livespec"
+
+
 def c_host_enabled(ctx: dict) -> tuple[str, str]:
     root = ctx["root"]
     hosts = {harness()} - {None}
@@ -1213,6 +1226,7 @@ MECHANICAL = {
     "check:trees-row": c_trees_row,
     "check:claim-row": c_claim_row,
     "check:skill-names": c_skill_names,
+    "check:gate-current": c_gate_current,
     "check:host-enabled": c_host_enabled,
     "check:host-pin-current": c_host_pin_current,
     "check:one-context-file": c_one_context_file,

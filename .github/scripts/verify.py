@@ -26,12 +26,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
+SHIPPED = SCRIPTS.parents[1] / "tools"  # gate.py is the one repositories copy in
 
 # Output is not swallowed: the traceability matrix and the map are worth reading
 # on a green run, and a gate whose output nobody ever sees is one nobody checks.
 GATES = [
     ("repository checks", "checks.py"),
-    ("traceability", "trace.py"),
+    ("traceability", "gate.py"),
     ("unit tests", "tests.py"),
     ("gate fault injection", "inject.py"),
 ]
@@ -43,7 +44,7 @@ def main() -> int:
     # output is printed whole, in the order above.
     with ThreadPoolExecutor() as pool:
         runs = pool.map(lambda gate: subprocess.run(
-            [sys.executable, str(SCRIPTS / gate[1])], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True), GATES)
+            [sys.executable, str(next(d / gate[1] for d in (SCRIPTS, SHIPPED) if (d / gate[1]).is_file()))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True), GATES)
         for (name, _), run in zip(GATES, runs):
             print(f"\n── {name} " + "─" * (56 - len(name)))
             print(run.stdout, end="", flush=True)

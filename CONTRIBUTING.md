@@ -125,7 +125,7 @@ exactly that reason.
 [`specs/setup/README.md`](specs/setup/README.md)'s *What it runs* row is checked
 against that list rather than kept in step by hand. They are
 [`checks.py`](.github/scripts/checks.py) (what only this repository knows about
-itself), [`trace.py`](.github/scripts/trace.py) (traceability, both directions),
+itself), [`gate.py`](tools/gate.py) (traceability, both directions),
 [`tests.py`](.github/scripts/tests.py) (the tests, each naming its rule), and
 [`inject.py`](.github/scripts/inject.py), which breaks every gate one fault at a
 time — in a temporary fixture, and against the release inputs, which are pure

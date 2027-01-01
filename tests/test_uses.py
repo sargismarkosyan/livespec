@@ -1,7 +1,7 @@
 """A feature names what it uses — the gate held to its rule. Standard library.
 
 Each test builds the injector's green fixture, which holds one feature, `core`,
-adds a second that builds on it, and reads what trace.py says. See
+adds a second that builds on it, and reads what gate.py says. See
 specs/changes/0083.
 """
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 
 QUEUE = (
     "@feature:live-queue @workflow:read-it\n"

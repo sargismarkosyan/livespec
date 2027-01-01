@@ -31,8 +31,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 CHECKS = SCRIPTS / "checks.py"
-TRACE = SCRIPTS / "trace.py"
 TESTS = SCRIPTS / "tests.py"
+TRACE = SCRIPTS.parents[1] / "tools" / "gate.py"
 DOCTOR = SCRIPTS.parents[1] / "tools" / "doctor.py"
 REPO = SCRIPTS.parents[1]
 REPORT = SCRIPTS / "report.py"
@@ -63,6 +63,7 @@ ROW_CEILINGS = "| **Ceilings** | `specs/` 1,000 lines · `tests/` 1,000 lines, s
 
 FIXTURE: dict[str, str] = {
     "CLAUDE.md": CONTEXT_FILE,
+    "specs/setup/gate.json": (REPO / "specs/setup/gate.json").read_text(),
     "specs/setup/pull-requests.md": "# How a pull request description is written here\n",
     ".claude/settings.json": '{"enabledPlugins": {"livespec@livespec": true}}\n',
     # The key table the audit holds the bindings to, two rows of the real one. See specs/changes/0104.
@@ -120,7 +121,7 @@ FIXTURE: dict[str, str] = {
     # The latest change number, for the two-change clocks the tool reads.
     "specs/changes/0001-first.md": "# Spec 0001: the first\n",
     # One test per claim: standard library, bound through rulelib. tests.py holds
-    # every test to a rule or a workflow; trace.py reads the call as a claim.
+    # every test to a rule or a workflow; gate.py reads the call as a claim.
     "tests/__init__.py": "",
     "tests/test_thing.py": (
         "import sys\nimport unittest\nfrom pathlib import Path\n\n"
@@ -149,7 +150,8 @@ def record_rows() -> list[tuple[str, str]]:
     was found by adding a list and watching only one of them notice.
     """
     return (
-        [(f[0], f[3]) for f in FAULTS]
+        [(f[0], f[2]) for f in shipped.FAULTS]
+        + [(f[0], f[3]) for f in FAULTS]
         + [(f[0], "fails") for f in RELEASE_FAULTS]
         + [(f[0], "fails") for f in DOCTOR_FAULTS]
         + [(f[0], "fails") for f in VALIDATE_FAULTS]
@@ -377,6 +379,8 @@ def drop(root: Path, relative: str) -> None:
 # versions without ever being known to fire.
 
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(TRACE.parent))
+import gate as shipped  # noqa: E402
 from verify import GATES as VERIFY_GATES  # noqa: E402
 from releaselib import (  # noqa: E402
     ReleaseInputError,
@@ -634,133 +638,7 @@ def release_control() -> None:
 
 
 # (name, gate, mutation, expected outcome, a phrase the message must contain)
-def seven_rules() -> str:
-    """A feature one rule past the soft limit. Every rule is planned and has an
-    example, so the only thing wrong with the file is its size. See specs/changes/0047."""
-    rules = "".join(
-        f"\n  @rule:seven-{n} @planned\n  Rule: thing {n} is true\n\n"
-        f"    Example: it shows thing {n}\n      Given a list\n      When they look\n      Then thing {n} is there\n"
-        for n in range(1, 8)
-    )
-    return "@feature:seven @workflow:read-it\nFeature: Seven of them\n" + rules
-
-
-def long_feature() -> str:
-    """A feature past the line limit: one planned rule under the kind of comment
-    the template ships with, repeated until the file is longer than the soft limit."""
-    padding = "".join(f"  # line {n} of a file that has grown past the soft limit\n" for n in range(1, 121))
-    return (
-        "@feature:long @workflow:read-it\nFeature: A long one\n\n" + padding
-        + "\n  @rule:long-one @planned\n  Rule: the thing is true\n\n"
-        "    Example: it shows the thing\n      Given a list\n      When they look\n      Then the thing is there\n"
-    )
-
-
 FAULTS = [
-    ("live rule with no test", TRACE,
-     lambda r: edit(r, "tests/test_thing.py", '    @rule("one")\n', ""), "fails", "no test claims it"),
-    ("@planned rule that has a test", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@rule:one", "@rule:one @planned"), "fails", "should have come off"),
-    ("feature naming no workflow", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", " @workflow:read-it", ""), "fails", "names no @workflow:"),
-    ("feature naming a workflow that does not exist", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@workflow:read-it", "@workflow:nope"), "fails", "does not exist"),
-    ("workflow claimed by no feature", TRACE,
-     lambda r: drop(r, "specs/features/core/core.feature"), "fails", "claimed by no feature"),
-    ("workflow walked by no test", TRACE,
-     lambda r: edit(r, "tests/test_thing.py", '    @workflow("read-it")\n', ""), "fails", "walked by no test"),
-    ("a test walking a workflow that does not exist", TRACE,
-     lambda r: edit(r, "tests/test_thing.py", 'workflow("read-it")', 'workflow("nope")'), "fails", "claims @workflow:nope, which does not exist"),
-    ("workflow naming a persona that does not exist", TRACE,
-     lambda r: edit(r, "specs/workflows/read-it.feature", "@persona:reader", "@persona:nope"), "fails", "does not exist"),
-    ("workflow naming no persona", TRACE,
-     lambda r: edit(r, "specs/workflows/read-it.feature", " @persona:reader", ""), "fails", "names no live @persona:"),
-    ("persona named by no workflow", TRACE,
-     lambda r: write(r, "specs/personas/nobody.md", "@persona:nobody\n\n# Nobody\n"), "fails", "named by no workflow"),
-    ("persona retired while a workflow still names them", TRACE,
-     lambda r: edit(r, "specs/personas/reader.md", "@persona:reader", "@persona:reader @retired"), "fails", "names no live @persona:"),
-    ("workflow naming a journey that does not exist", TRACE,
-     lambda r: edit(r, "specs/workflows/read-it.feature", "@journey:arc", "@journey:nope"), "fails", "does not exist"),
-    ("duplicate rule id", TRACE,
-     lambda r: write(r, "specs/features/core/again.feature",
-                     "@feature:again @workflow:read-it\nFeature: Again\n\n  @rule:one\n  Rule: also true\n\n"
-                     "    Example: shows it\n      Given a\n      When b\n      Then c\n"), "fails", "ids are unique"),
-    ("rule with no example", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature",
-                    "    Example: it shows the thing\n      Given a list\n      When they look\n      Then the thing is there\n", ""),
-     "fails", "no example is an opinion"),
-    ("example outside any rule", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "Feature: The core of it\n",
-                    "Feature: The core of it\n\n  Example: loose\n    Given a\n    When b\n    Then c\n"),
-     "fails", "outside any Rule:"),
-    ("workflow naming no journey", TRACE,
-     lambda r: edit(r, "specs/workflows/read-it.feature", " @journey:arc @phase:coming-back", ""), "warns", "names no @journey:"),
-    # A phase is the heading of a column in the journey's map; naming one the
-    # map does not have is a dangling reference. See specs/changes/0084.
-    ("a workflow naming a phase its journey does not have", TRACE,
-     lambda r: edit(r, "specs/workflows/read-it.feature", "@phase:coming-back", "@phase:going-back"),
-     "fails", "which no journey it names has"),
-    # The two soft limits. Warnings on purpose — small files are the point and a
-    # hard cap is not — and until these two, the one shape check in trace.py
-    # nothing had ever seen speak. See specs/changes/0047.
-    ("a feature holding more rules than the soft limit", TRACE,
-     lambda r: write(r, "specs/features/core/seven.feature", seven_rules()), "warns", "soft limit"),
-    ("a feature longer than the soft limit", TRACE,
-     lambda r: write(r, "specs/features/core/long.feature", long_feature()), "warns", "soft limit"),
-    # The file every session reads first. Seven ways it fails, none of them
-    # about what it says — that is the sitting's and the audit's. See
-    # specs/changes/0048.
-    ("a context file past its ceiling", TRACE,
-     lambda r: write(r, "CLAUDE.md", CONTEXT_FILE + "\nOne more line than the bindings allow.\n"),
-     "fails", "against a ceiling of"),
-    ("a context file with no ceiling row", TRACE,
-     lambda r: edit(r, "specs/setup/README.md", ROW_CEILING + "\n", ""), "fails", "names no context file ceiling"),
-    ("a ceiling above the reader's limit", TRACE,
-     lambda r: edit(r, "specs/setup/README.md", ROW_CEILING,
-                    ROW_CEILING.replace(f"{len(CONTEXT_FILE.splitlines())} lines", "250 lines")),
-     "fails", "above the 200"),
-    ("no context file at the root", TRACE,
-     lambda r: drop(r, "CLAUDE.md"), "fails", "no CLAUDE.md at the root"),
-    ("a context file with no numbered list", TRACE,
-     lambda r: write(r, "CLAUDE.md", CONTEXT_FILE.replace(
-         "1. Step 1 of the loop.\n2. Step 2 of the loop.\n3. Step 3 of the loop.\n", "The loop is described elsewhere.\n")),
-     "fails", "no numbered list"),
-    ("a loop of nine steps", TRACE,
-     lambda r: (write(r, "CLAUDE.md", context_file(9)),
-                edit(r, "specs/setup/README.md", ROW_CEILING,
-                     ROW_CEILING.replace(f"{len(CONTEXT_FILE.splitlines())} lines", f"{len(context_file(9).splitlines())} lines"))),
-     "fails", "at most 8"),
-    ("a context file with no fenced block", TRACE,
-     lambda r: write(r, "CLAUDE.md", CONTEXT_FILE.replace("```sh\npython3 gate.py\npython3 trees.py new <name>   # a tree for the next change\n```\n", "python3 gate.py\n")),
-     "fails", "no fenced block"),
-    ("a context file that does not link to the bindings", TRACE,
-     lambda r: write(r, "CLAUDE.md", CONTEXT_FILE.replace("(specs/setup/README.md)", "(specs/README.md)")),
-     "fails", "does not link to"),
-    # The same ceiling for every part that only grows. See specs/changes/0085.
-    ("a part past its ceiling", TRACE,
-     lambda r: edit(r, "specs/setup/README.md", "`specs/` 1,000 lines", "`specs/` 10 lines"),
-     "fails", "against a ceiling of 10"),
-    ("no Ceilings row", TRACE,
-     lambda r: edit(r, "specs/setup/README.md", ROW_CEILINGS + "\n", ""), "fails", "carries no Ceilings row"),
-    # A rule names what it crosses. The green fixture carries no crossing; these
-    # two introduce one. `boundary:store` is a row the fixture's bindings carry,
-    # so the second warns rather than fails. See specs/changes/0053.
-    ("a rule crossing a boundary the bindings have no row for", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@rule:one\n", "@rule:one @crosses:ghost\n"),
-     "fails", "no row for"),
-    ("a crossing rule with a single example", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@rule:one\n", "@rule:one @crosses:store\n"),
-     "warns", "boundary misbehaving"),
-    # A feature names what it uses. The fixture holds one feature, `core`; a
-    # @uses naming any other id is the reference left behind by a rename, and
-    # one on a Rule: is in the wrong place. See specs/changes/0083.
-    ("a feature using a feature that does not exist", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@feature:core @workflow:read-it\n",
-                    "@feature:core @workflow:read-it\n@uses:card\n"),
-     "fails", "names no feature"),
-    ("a feature's @uses on a rule rather than the feature", TRACE,
-     lambda r: edit(r, "specs/features/core/core.feature", "@rule:one\n", "@rule:one @uses:core\n"),
-     "fails", "goes on the Feature: line"),
     # The record of what was injected is itself something a gate holds. Until these
     # four, checks.py was the one gate here that could never be broken on purpose —
     # it took no root — and so the one never known to fire.
@@ -821,9 +699,6 @@ FAULTS = [
      lambda r: edit(r, "skills/refine-spec/SKILL.md", "description: Turns a request into a spec.",
                     'description: "Turns a request into a spec.'),
      "fails", "never closes"),
-    ("a test claiming a rule that does not exist", TRACE,
-     lambda r: edit(r, "tests/test_thing.py", 'rule("two")', 'rule("nope")'),
-     "fails", "does not exist"),
     ("a test outside any rule", TESTS,
      lambda r: edit(r, "tests/test_thing.py", '    @rule("two")\n', ""),
      "fails", "names no rule"),
@@ -833,11 +708,7 @@ FAULTS = [
     ("a test naming a rule that is still @planned", TESTS,
      lambda r: edit(r, "specs/features/core/core.feature", "@rule:two @refusal", "@rule:two @refusal @planned"),
      "fails", "the tests are red"),
-    # A test that did not run claims nothing. The marker empties the claim in
-    # the traceability gate; the count is the runner's gate's. See specs/changes/0051.
-    ("a skipped rule-bound test claiming a rule", TRACE,
-     lambda r: edit(r, "tests/test_thing.py", '    @rule("two")\n', '    @unittest.skip("not today")\n    @rule("two")\n'),
-     "fails", "claims nothing"),
+    # The marker that empties a claim is gate.py's own fault; the count is the runner's gate's. See 0051.
     ("the runner ran fewer rule-bound tests than the tree holds", TESTS,
      lambda r: write(r, "tests/test_more.py",
                      "import sys\nfrom pathlib import Path\n\n"
@@ -1026,6 +897,8 @@ DOCTOR_FAULTS = [
      lambda r: write(r, "specs/setup/audit.md", "**Audited 2026-02-01 · livespec 1.0.0 · stamp 1.0.0 · HEAD abc1234 · audit 1**\n"), "open"),
     ("a Pi pin on a branch", "check:host-pin-current",
      lambda r: write(r, ".pi/settings.json", '{"packages": ["git:github.com/sargismarkosyan/livespec@main"]}\n'), "open"),
+    ("a copied gate somebody edited", "check:gate-current",
+     lambda r: (write(r, "gate.py", (REPO / "tools" / "gate.py").read_text() + "# edited here\n")), "open"),
     ("a host in use that loads no livespec", "check:host-enabled",
      lambda r: write(r, ".pi/settings.json", '{"packages": []}\n'), "open"),
     ("a change merged with no spec and no issue", "check:loop-followed",
@@ -1197,6 +1070,8 @@ def main() -> int:
             return (f"    {'✔' if ok else '✘'} {name:<48} {expected}",
                     "" if ok else f"{name}: expected it to {expected} naming {phrase!r}; exit {code}\n{output}")
 
+        # The gate repositories copy in breaks itself; this is the same command they run.
+        problems += shipped.prove(REPO)
         side_by_side(gate_fault, FAULTS, problems)
 
         baseline = Path(workspace) / "doctor-control"
@@ -1271,7 +1146,7 @@ def main() -> int:
         for problem in problems:
             print(f"  ✘ {problem}\n", file=sys.stderr)
         return 1
-    total = len(FAULTS) + len(RELEASE_FAULTS) + len(DOCTOR_FAULTS) + len(VALIDATE_FAULTS)
+    total = len(shipped.FAULTS) + len(FAULTS) + len(RELEASE_FAULTS) + len(DOCTOR_FAULTS) + len(VALIDATE_FAULTS)
     print(f"✔ gate fault injection: {total}/{total} faults caught")
     return 0
 

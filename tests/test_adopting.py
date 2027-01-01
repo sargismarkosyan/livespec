@@ -43,7 +43,7 @@ class AdoptTheProcess(unittest.TestCase):
         return self.run_it(inject.DOCTOR, "--plugin", str(self.root))
 
     def gate(self) -> tuple[int, str]:
-        return self.run_it(inject.TRACE, str(self.root))
+        return self.run_it(self.root / "gate.py", "--spec")
 
     @workflow("adopt-the-process")
     def test_from_no_process_to_the_next_change(self):
@@ -56,6 +56,9 @@ class AdoptTheProcess(unittest.TestCase):
         self.assertIn("never had the process set up", out)
 
         bindings.write_text(written)
+        shutil.copy(inject.TRACE, self.root / "gate.py")
+        code, out = self.run_it(self.root / "gate.py", "--prove")
+        self.assertEqual(code, 0, out)
         code, out = self.audit()
         self.assertEqual(code, 0, out)
         self.assertNotIn("| open |", out)

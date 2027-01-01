@@ -4,7 +4,7 @@
 `gates.md` declares this **not a gate**: it runs after both gates have passed,
 it cannot fail a build, and it recomputes nothing. That last one is the reason
 this file is thirty lines of formatting rather than a second traversal of
-`specs/` — the numbers come from `trace.py --json`, which is the only thing here
+`specs/` — the numbers come from `gate.py --json`, which is the only thing here
 that parses the spec layer. A report that re-derived them would be a second copy
 of the gate's logic, correct on the day it was written and drifting after.
 
@@ -13,7 +13,7 @@ reviewer nothing about the change in front of them; "+1" is the whole point.
 
     python3 .github/scripts/report.py <branch.json> [base.json] [run.txt] [body.md]
 
-The first two files are `trace.py --json` output — the branch's, and the base
+The first two files are `gate.py --json` output — the branch's, and the base
 ref's. Without the second it prints the totals and says the comparison was
 unavailable, which is honest and still worth reading. The last two are the pipeline's own verification
 output and the pull request's body: the report prints the last lines of the
@@ -40,7 +40,7 @@ TAIL_LINES = 14
 FOOTER = (
     "<sub>Posted by `.github/scripts/report.py`. Reporting only — it cannot fail "
     "a build, and it recomputes nothing: every number here comes from "
-    "`trace.py --json`, and the run is the `Verify` step's own output.</sub>"
+    "`gate.py --json`, and the run is the `Verify` step's own output.</sub>"
 )
 
 

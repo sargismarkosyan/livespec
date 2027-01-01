@@ -104,7 +104,8 @@ skills/<name>/SKILL.md   the only thing a harness loads. Five of them
 method/                  the portable rules. Names no command or threshold
 harnesses/               a page per harness: install, type a skill, enable, update
 templates/               copied into a consuming repository's specs/
-tools/                   invoked from a skill body, two directories up. doctor.py is the
+tools/                   invoked from a skill body, two directories up. gate.py is the
+                         gate repositories copy in, and this one's own. doctor.py is the
                          audit's script; the only code this repository ships
 tests/                   the tests for that code — standard library, each naming its rule
 specs/                   this repository's own spec layer

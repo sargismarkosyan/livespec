@@ -2,7 +2,7 @@
 
 Each test builds the injector's green fixture in a temporary directory, changes
 its one test the way a change here would, and runs the gate that must notice:
-trace.py for a marker that empties a claim, tests.py for a runner that saw
+gate.py for a marker that empties a claim, tests.py for a runner that saw
 fewer tests than the tree holds. See specs/changes/0051.
 """
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 TESTS = ROOT / ".github" / "scripts" / "tests.py"
 
 PREAMBLE = (
@@ -54,7 +54,7 @@ class TheMarker(Fixture):
         self.mark('@unittest.skip("not today")')
         code, out = run(TRACE, self.root)
         self.assertEqual(code, 1, out)
-        for phrase in ("Thing.test_nothing_happens", "@skip", "@rule:two", "claims nothing"):
+        for phrase in ("tests/test_thing.py:", "@unittest.skip", "@rule:two", "claims nothing"):
             self.assertIn(phrase, out)
 
     @rule("a-test-that-did-not-run-claims-nothing")
@@ -62,7 +62,7 @@ class TheMarker(Fixture):
         self.mark("@unittest.expectedFailure")
         code, out = run(TRACE, self.root)
         self.assertEqual(code, 1, out)
-        self.assertIn("@expectedFailure", out)
+        self.assertIn("@unittest.expectedFailure", out)
         self.assertIn("claims nothing", out)
 
     @rule("a-test-that-did-not-run-claims-nothing")

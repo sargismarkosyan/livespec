@@ -129,6 +129,7 @@ does not name — held to the same states, required by nothing.
 | `check:claim-row` | mechanical | 1.19.0 | record | — | | the bindings name the marker that says an issue is taken, and the commands that put it on and list it | — |
 | `check:claims-in-flight` | judgment | 1.19.0 | record | — | | every open issue carrying the marker has a branch, a tree or a pull request behind it, and none is released by the audit | — |
 | `check:skill-names` | mechanical | 1.0.0 | record | — | | every skill the record instructs by exists in this plugin | — |
+| `check:gate-current` | mechanical | next | wiring | — | | a gate copied from livespec is the file the plugin ships, neither edited nor behind | — |
 | `check:host-enabled` | mechanical | 3.5.0 | wiring | — | | every host in use here — the one running the audit, and each the tree shows — loads the plugin from a committed declaration | — |
 | `check:host-pin-current` | mechanical | 3.10.0 | wiring | — | | where the repository pins livespec for Pi, the ref is a release tag not below the ledger's ceiling, or a non-release ref the bindings say was kept on purpose | — |
 | `check:one-context-file` | mechanical | 1.25.0 | wiring | — | | one instructions file at the root, so the one the gates hold is the one every host reads | — |

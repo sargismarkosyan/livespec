@@ -8,7 +8,7 @@
 This is the repository's own binding for what method/testing.md calls the
 `rule()` helper: it looks the id up in specs/features/ and refuses at import
 time if the id does not exist or is still tagged `@planned`, listing the ids
-that do. trace.py reads the same calls as claims, so a live rule no test claims
+that do. gate.py reads the same calls as claims, so a live rule no test claims
 fails the traceability gate, and a `@planned` rule a test claims fails it too.
 
 `@workflow("<id>")` says the same of a workflow in specs/workflows/ the test

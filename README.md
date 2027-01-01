@@ -66,16 +66,16 @@ rule and check it shallowly. Together they are hard to satisfy dishonestly, whic
 is the only property either one is for.
 
 And **the gates are tested against deliberate violations** rather than assumed to
-work — [gates.md](method/gates.md) lists the faults to inject and what each
-should do. A gate that has never failed is not known to be a gate.
+work — `gate.py --prove` breaks a copy of your repository once per fault and says
+which ones nobody caught. A gate that has never failed is not known to be a gate.
 
 ## What this plugin does not do
 
-- **It does not ship the gate.** Your CI runs your commands; a plugin is
-  available to your agent, not to a build runner. livespec says what
-  verification has to *mean* — the commands, thresholds and tooling live in your
-  repository, in `specs/setup/README.md`, which is the one file every skill reads
-  before it assumes anything.
+- **It does not run in your build.** A plugin is available to your agent, not to
+  a build runner. The gate is one Python file with nothing to install,
+  [`tools/gate.py`](tools/gate.py): `setup` copies it into your repository and
+  your CI runs that copy. The thresholds and the tests stay yours, and so does a
+  gate you already have, where it catches the same faults.
 - **It does not generate code from specs.** That is the arrow this exists to
   reverse.
 - **It does not fix things it finds.** `todo` files. `refine-spec` specs.

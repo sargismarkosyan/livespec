@@ -6,7 +6,7 @@
 
 **The `@retired` tag came off in [`0006`](../changes/0006-adopt-the-process.md)**,
 the change that gave this persona a workflow to be named by. It was on for one
-version and for the one honest reason — `trace.py` fails a live persona nobody
+version and for the one honest reason — `gate.py` fails a live persona nobody
 does anything as — and the transition is finished rather than shelved.
 
 One file per persona, `@persona:<id>` on the first line, and the rules for what

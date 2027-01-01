@@ -63,11 +63,11 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         continue-on-error: true
         run: |
-          python3 .github/scripts/trace.py --json > "$RUNNER_TEMP/head.json"
+          python3 tools/gate.py --json > "$RUNNER_TEMP/head.json"
           # The *current* gate, run against the base tree — so the delta reports
           # what the spec layer did, not what a change to the gate did.
           git worktree add --detach "$RUNNER_TEMP/base" "origin/${{ github.base_ref }}"
-          python3 .github/scripts/trace.py "$RUNNER_TEMP/base" --json > "$RUNNER_TEMP/base.json"
+          python3 tools/gate.py "$RUNNER_TEMP/base" --json > "$RUNNER_TEMP/base.json"
           # The body as the event carries it, so the report can print the run
           # block it holds beside the Verify step's own output. See 0052.
           jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/body.md"

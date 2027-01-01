@@ -17,11 +17,11 @@ headers and the stamp line below, so keep those as they are.
 | **Before the push** | <the local hook, if any — opt-in, bypassable, and given no row anywhere> |
 | **Language** | <language and version> |
 | **Package manager** | <or "none"> |
-| **Traceability gate** | `<command>` |
+| **Traceability gate** | `python3 <path>/gate.py` — livespec's own file, copied in and never edited; its settings are `specs/setup/gate.json`. Or *the repository's own*: its command, and the date `gate.py --prove --with` last found nothing it lets through |
 | **Coverage gate** | `<command>`, or *none — see What has no gate* |
 | **Coverage thresholds** | <lines / branches / functions — the whole of what is in scope, or the figure chosen and why> |
 | **What coverage does not reach** | <named in the tool's own config; pointed at from here, never listed here> |
-| **Fault injection** | `<command>` — <what it breaks, and where the record of that is> |
+| **Fault injection** | `python3 <path>/gate.py --prove`, run by the verification command; <what was broken by hand, a failing test and an uncovered module, and when> |
 | **Required checks** | <the names the platform has, read back from it; and the platform's command that waits on a pull request's checks and says which failed, with the date it was watched> |
 | **Tracker** | <the host, and the command that files there — or "there is no tracker"> |
 | **Where the app runs** | `<command>`, or *nowhere — there is no app* |
@@ -129,8 +129,9 @@ Each row names what would end it; the row comes out when the workaround does.
 
 ## The fault injection record
 
-<the table the sitting produced, dated — or generated from the injector where
-this repository's checks read it back>
+<what `gate.py --prove` cannot break, broken by hand once: a failing test, and a
+module well under the coverage thresholds — what the command said, and the date.
+Everything the gate itself reads is proven on every run and needs no record>
 
 ## Branch protection
 

@@ -203,70 +203,43 @@ run, and the traceability gate cannot tell an empty layer from a broken one.
 The layer READMEs are worth writing now, because they are what stops the layers
 being filled in wrong. Everything else waits for the skill that owns it.
 
-## 4. Wire the gates, in the project's own language
+## 4. Wire the gate, and prove it
 
-[`gates.md`](../../method/gates.md) says what they have to mean. This is where
-that gets turned into commands.
+[`gates.md`](../../method/gates.md) says what the gates have to mean. The
+traceability one ships with this plugin, and nobody writes it again.
 
-**Traceability**, both directions, is the one that has to be built rather than
-configured:
+1. **Copy it in.** `<plugin root>/tools/gate.py` goes into the repository where
+   its scripts live, unchanged. It is one file of Python 3.9 or newer with
+   nothing to install, whatever language the repository is in, and CI runs that
+   copy. **Never edit the copy**: an upgrade replaces it.
+2. **Write `specs/setup/gate.json`**: only what differs from the defaults, which
+   the top of the file lists. Usually `tests`, how a test names its rule
+   (`claim`), what marks a test not to run (`skip`), the command that runs the
+   tests with the count it prints (`run`), and the coverage command. It refuses
+   a pattern that misses its own example.
+3. **Prove it**: `gate.py --prove` breaks a sample in a copy of the repository
+   once per fault and names each fault nobody caught. It takes under a second,
+   so the verification command runs it beside the gate itself.
 
-- read the `.feature` files, collect every `@rule:` id and its `@planned` state;
-- read the test sources and collect every rule id they claim — a function call,
-  a decorator, a docstring tag, whatever suits the language;
-- fail when a live rule has no test, when a test names an id that does not exist,
-  when a behaviour test claims nothing at all;
-- then the layer above: features name workflows, workflows name personas and are
-  walked by a test, journeys name workflows that exist;
-- then the world those tests ran in: the same sources, read for the stand-ins
-  they use, against the boundary rows — *Then make the real thing reachable*,
-  below;
-- then the file that points at all of it: CLAUDE.md within the ceiling the
-  bindings name — failing where there is no row — at the root, with its loop
-  as a numbered list of at most eight steps, a block of commands, and a link
-  to the bindings that resolves. **Nothing about its prose**: a stale pointer
-  or a copied paragraph is section 6's to catch and the audit's to re-read —
-  [`gates.md`](../../method/gates.md#the-file-every-session-reads-first).
-- then the parts that only grow: each against its size in the bindings'
-  **Ceilings** row, failing a part past it and bindings with no such row —
-  [`gates.md`](../../method/gates.md#and-every-part-that-only-grows).
+**A repository with a gate of its own may keep it.** Hold it to the same faults,
+`gate.py --prove --with "<their command>"`, and show what it let through. Keep
+theirs where it lets nothing through, or offer to replace it. Two gates reading
+the same rules is the answer to refuse. Where no Python runs in the pipeline,
+say so and keep or write one in the repository's language, held to the same
+proof on this machine.
 
-**Every failure it prints says where, and what it means** — the reason and the
-fix, in the words of that failure's row in
-[`gates.md`](../../method/gates.md#a-failure-says-why). The agent that breaks a
-rule learns it from the gate, at that moment. A message that says only *what*
-failed is half a gate.
-
-**Write the smallest thing that does that.** One script, no dependencies, in the
-language already in the repo. It is a few hundred lines at most and it belongs in
-the repository rather than in this plugin, because CI has no plugins installed —
-the moment verification depends on something an agent session installs, it stops
-being the thing CI runs.
-
-**The rule binding is part of the gate, not a convenience.** Section 2's fifth
-answer decides its shape; either way the sitting leaves behind the thing a test
-uses to name its rule.
+**The rule binding is what a test uses to name its rule**, and section 2's fifth
+answer decides its shape.
 
 - **An ordinary test suite** gets a helper that wraps the runner's grouping call
-  — `rule('<id>', …)` — looks the id up in `specs/features/`, and **throws where
-  the test is written** if it does not exist or is still `@planned`. Without it,
-  a rule id is a string inside a test name: unchecked, undiscoverable, and
-  impossible to rename from the spec. That failing at authoring time rather than
-  in CI is most of what this binding buys.
-- **Graded cases** get their suite from the tool that already builds one.
-  `claude plugin eval init <name>` writes it, interviewing in a terminal by
-  default, with `--bare` for a blank template; the case-folder layout is the
-  non-interactive path. **Point at the tool and read what it produces — do not
-  describe its output from memory, and do not hand-roll a case format.** A
-  bespoke layout invented in a sitting has one user and no documentation.
-  **And run the tool before the sitting recommends it.** Where it is gated or
-  absent — `plugin eval` is behind early access on some accounts; under Pi there
-  is no `claude` to run — say so in one line, write the cases in the format the
-  tool reads anyway — a folder per case holding `prompt.md`, its `case.yaml`,
-  and `graders/*.md` — and set up a platform that already runs graded suites to
-  run them, so the native runner arriving later is a bonus, not a migration.
-  What is never done is the third thing: a layout, a tag schema and a grader
-  script of this repository's own, which has one user and no documentation.
+  — `rule('<id>', …)`, and `workflow('<id>', …)` for a walkthrough — looks the
+  id up in `specs/`, and **throws where the test is written** if it does not
+  exist or is still `@planned`. The gate says the same in CI; the helper says it
+  while the test is being written.
+- **Graded cases** get their suite from the tool that already builds one:
+  `claude plugin eval init <name>`. **Run the tool before recommending it, and
+  read what it produces.** Never hand-roll a case format: it has one user and no
+  documentation.
 
 **Coverage** is whatever the language already has. Lines, branches and functions
 if the tool reports all three; the demand and the exclusions are the ones agreed
@@ -289,17 +262,9 @@ one figure twice.
 **One command runs both**, and CI runs that same command. Not a longer list in CI
 than a person can run locally.
 
-**The runner reports what it ran, per test, where the gate can count it.** The
-form is the runner's — a per-test line, a machine-readable report — and it is
-a binding, written beside the discovery pattern. The gate compares that count
-with the rule-bound tests it found in the tree and fails when the runner saw
-fewer; and a rule-bound test carrying the runner's skip, focus or
-expected-failure marker claims nothing, which the same gate says naming the
-marker — [`testing.md`](../../method/testing.md#behaviour-tests). Where the
-runner cannot say per test, say so in the bindings and name what that leaves
-open, rather than reading its summary line as the count. Both go into the
-injection table: a skipped rule-bound test, and a run that saw fewer than the
-tree holds.
+**Name the count.** With `run.ran` and `run.test` set, the gate compares what the
+runner says it ran with the tests the tree holds, and fails on fewer. Where the
+runner prints no count, say in the bindings what that leaves open.
 
 ### Then wire the report, and make it unable to fail the build
 
@@ -435,27 +400,18 @@ fixture loader — that is the human's, said in the hand-back, and the row reads
 *unreachable* until it exists. **The suite may gain tooling; the app gains
 nothing.**
 
-Then the gate: the traceability script already reads every rule-bound test
-source for the id it claims. It reads the same sources for the patterns the
-bindings name as doubles, and fails a test that doubles a boundary whose row
-reads *real* — and a *fake* row naming no suite, a *recorded* row past its age,
-and rule-bound tests with no table at all. The patterns are the language's and
-go in the bindings beside the discovery pattern: propose the usual list — the
-mocking, stubbing, fake-timer and interception libraries, and for a terminal
-application the framework's own test harness and the tty, environment and
-subprocess patches — and let the person strike or add. A hand-written stand-in
-the patterns miss is what the report greps for. Add the four rows to the
-injection table and break each.
+Then `doubles` in `gate.json`: for each boundary whose row reads *real*, the
+pattern of a stand-in for it — the mocking, stubbing, fake-timer and interception
+libraries the repository uses, aimed at that boundary. The gate fails a file that
+claims a rule and doubles it. Propose the patterns, and let the person strike or
+add. The other three boundary failures need no setting.
 
-### Then break them, one at a time
+### Then break the two it cannot
 
-A gate that has never failed is not known to be a gate. Walk the
-[injection table](../../method/gates.md#both-gates-are-verified-to-fire): break
-each row in turn, run the gate, read the message it produces, revert. **Record
-the results in `specs/setup/README.md`.**
-
-This is the step that gets skipped, and skipping it is how a repository spends
-six months with a required check that has been passing on an empty glob.
+`--prove` breaks everything the gate reads. It cannot break what the repository's
+own tools decide, so do those by hand, once: a test that fails, and a module well
+under the coverage thresholds. Run the verification command on each, read the
+message, revert, and write both into the bindings with the date.
 
 ### Then make a second tree as ready as the first
 

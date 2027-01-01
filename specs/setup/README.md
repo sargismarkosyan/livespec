@@ -13,25 +13,25 @@ Every skill reads this file before it assumes a command.
 |---|---|
 | **Verification** | `python3 .github/scripts/verify.py` |
 | **What it returns** | 0 green; **1** a gate is broken. Nothing it runs costs money. CI runs the same command as `repository checks` |
-| **What it runs** | `checks.py`, `trace.py`, `tests.py`, `inject.py`, side by side, their output printed in that order |
+| **What it runs** | `checks.py`, `gate.py`, `tests.py`, `inject.py`, side by side, their output printed in that order |
 | **Before the push** | `.githooks/pre-push` — one line, `exec verify.py`, the same command CI runs. **Off by default**: `git config core.hooksPath .githooks` turns it on in a clone, `git config --unset core.hooksPath` turns it off, and `git push --no-verify` walks past it. It has no row anywhere — see *The wiring that must never gate* below. Since [`0056`](../changes/0056-a-fixture-is-a-repository-of-its-own.md) the hook unsets `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` before it runs: git exports them into hooks run from a linked worktree, and the injector's fixture once followed them onto the real branch (#127) |
 | **Language** | Python 3.12, standard library only. **No dependency may be added** — CI installs nothing to run the gates |
 | **Package manager** | none |
-| **Traceability gate** | `.github/scripts/trace.py [root]` |
+| **Traceability gate** | `tools/gate.py [root]` — the file this plugin ships, not a copy; its settings are `specs/setup/gate.json` |
 | **Fault injection** | `.github/scripts/inject.py` — builds a synthetic fixture and breaks every gate in it one fault at a time, side by side, then breaks the release inputs, which are pure and need no fixture. *The fault injection record* below is generated from its lists and checked against them by `checks.py`, so it cannot fall behind. It also holds three **controls**: that the unbroken release inputs release; that `report.py` exits zero on every degenerate input, which is what `always-green` rests on; and, since [`0056`](../changes/0056-a-fixture-is-a-repository-of-its-own.md), that a fixture is a repository of its own — built with `GIT_DIR` pointing at a decoy, nothing lands in the decoy |
 | **Release-input gate** | `.github/scripts/version_gate.py [base]` — CI only, on pull requests. Fails a change to `skills/`, `method/`, `templates/`, `tools/` or `.claude-plugin/` that carries no `patch`/`minor`/`major` label, or two, or no `## Changelog` section in the body. Since [`0042`](../changes/0042-the-release-writes-the-list.md) it also fails a change that ships with no `## Ids` section — on the audit surface only, until [#247](https://github.com/sargismarkosyan/livespec/issues/247) — one that says *unchanged* with no reason or while the id table moved, a new id row with a typed version, or an id deleted rather than retired |
 | **Spec-surface check** | the same gate, asked separately. Fails a change to a `.feature` under `specs/features/` or `specs/workflows/` whose body carries no ` ```gherkin ` block and no link to a `.feature` pinned at a 40-character SHA. A layer README is not a `.feature` and does not trigger it |
 | **Release** | `.github/workflows/release.yml` on push to `main`, running `.github/scripts/release.py`. Bumps `version`, writes the `CHANGELOG.md` entry, stamps every `next` in `method/requirements.md`'s id table with the version — the third file it owns, since [`0042`](../changes/0042-the-release-writes-the-list.md), in `method/gates.md` until [`0088`](../changes/0088-the-list-in-its-own-file.md), which also made a missing file or section end the release — stamps this ledger's *Reconciled against* line with the version and the date — the fourth, since [`0044`](../changes/0044-the-release-stamps-its-own-ledger.md) — runs `verify.py`, commits all four, pushes, tags with `claude plugin tag --push`, opens the GitHub Release |
 | **Release reader** | `.github/scripts/releaselib.py` — the one reader the gate, the release job and the changelog-shape check share, and pure, so `inject.py` can break it |
 | **Repository checks** | `.github/scripts/checks.py [root]` — manifests, skill frontmatter — read as a strict YAML reader reads it, since [`0067`](../changes/0067-a-skill-loads-where-its-frontmatter-is-read-strictly.md), because a lenient read passed a skill Pi dropped — always-on budget, link and payload checks, the two enumerations in this file that restate what another script owns, and — since [`0038`](../changes/0038-the-other-side-of-the-difference.md) — that `CHANGELOG.md` keeps the shape an audit in a consuming repository reads by: at the plugin root, every heading `## <version> — <date>`, the manifest's `version` with an entry. It takes a root so `inject.py` can break it |
-| **Pull-request report** | `.github/scripts/report.py <head.json> <base.json>`, fed by `trace.py --json` run against this tree and against a worktree of the base. Posted by `.github/workflows/checks.yml` as one comment per pull request, `--edit-last --create-if-none`. **Every report step is `continue-on-error`** — it is not a gate and may never fail the build. Since [`0025`](../changes/0025-which-red-it-is.md) each is guarded `!cancelled()` rather than left to stop with the job, so the report is built and posted **on a red build too** — the run where its *Stale* row is the thing worth reading, and the run it was previously skipped on. No coverage section: there is no coverage gate here, and *What has no gate* says why. Since [`0052`](../changes/0052-the-run-beside-the-claim.md) it also prints *The run*: the body's run block beside the last lines of the `Verify` step's own output, handed over as two files. Since [`0082`](../changes/0082-the-point-before-the-proof.md) it also prints *The opening*: how many words the body says before its first heading, code block or `<details>` block — what a reviewer reads before the evidence. No threshold, and nothing fails on it: a count cannot tell a point from padding, so it is printed and the reading is left to the reviewer |
+| **Pull-request report** | `.github/scripts/report.py <head.json> <base.json>`, fed by `gate.py --json` run against this tree and against a worktree of the base. Posted by `.github/workflows/checks.yml` as one comment per pull request, `--edit-last --create-if-none`. **Every report step is `continue-on-error`** — it is not a gate and may never fail the build. Since [`0025`](../changes/0025-which-red-it-is.md) each is guarded `!cancelled()` rather than left to stop with the job, so the report is built and posted **on a red build too** — the run where its *Stale* row is the thing worth reading, and the run it was previously skipped on. No coverage section: there is no coverage gate here, and *What has no gate* says why. Since [`0052`](../changes/0052-the-run-beside-the-claim.md) it also prints *The run*: the body's run block beside the last lines of the `Verify` step's own output, handed over as two files. Since [`0082`](../changes/0082-the-point-before-the-proof.md) it also prints *The opening*: how many words the body says before its first heading, code block or `<details>` block — what a reviewer reads before the evidence. No threshold, and nothing fails on it: a count cannot tell a point from padding, so it is printed and the reading is left to the reviewer |
 | **Audit record** | `specs/setup/audit.md` — written by `tools/doctor.py --validate` on every audit, one line per check with the date it last changed state, replaced each run; git history is the archive. First written by the audit that closed [`0041`](../changes/0041-an-audit-that-cannot-stop-early.md) part three |
 | **Rule claiming** | `@rule("<id>")` and `@workflow("<id>")` on a test under `tests/`, from `tests/rulelib.py` |
 | **Always-on budget** | 5000 chars across model-invocable skills; currently 4465 across 8 — every skill is model-invocable, and `USER_INVOKED_ONLY` in `checks.py` is empty and checked both ways |
 | **Standing decisions** | *none yet*, asked 2026-12-26. What binds every change here is already in [`spec.md`](../spec.md)'s promises and [`CLAUDE.md`](../../CLAUDE.md)'s rules; a decision that is neither goes in `specs/setup/constraints.md`. Since [`2026-12-26-where-decisions-come-from`](../changes/2026-12-26-where-decisions-come-from.md) |
 | **What proves a rule** | **ordinary tests**: standard-library `unittest` under `tests/`, for `tools/`, for the gates, and for the few facts about the shipped prose a script can read (`tests/test_hosts.py`). What a skill asks of a mind has **no rule here**: it is a sentence in the skill, and nothing in this repository proves that a model follows it — since [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md), which retired the rules only graded cases held. What stands in for that proof is the trial before a release, in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#before-a-release-that-changes-a-skill) |
-| **How a test claims its rule** | `@rule("<id>")` from `tests/rulelib.py`, which refuses an id that does not exist or is still `@planned`; `@workflow("<id>")` for the workflow a test walks. `trace.py` reads both as claims, and `.github/scripts/tests.py` refuses a test bound to neither. Since [`0051`](../changes/0051-a-test-that-did-not-run-claims-nothing.md) a test under `unittest`'s `skip`, `skipIf`, `skipUnless` or `expectedFailure` claims nothing, and `tests.py` fails a run that reports fewer tests than the tree holds |
-| **Rule discovery** | `tests/test_*.py`, read by `trace.py` from the syntax |
+| **How a test claims its rule** | `@rule("<id>")` from `tests/rulelib.py`, which refuses an id that does not exist or is still `@planned`; `@workflow("<id>")` for the workflow a test walks. `gate.py` reads both as claims, and `.github/scripts/tests.py` refuses a test bound to neither. Since [`0051`](../changes/0051-a-test-that-did-not-run-claims-nothing.md) a test under `unittest`'s `skip`, `skipIf`, `skipUnless` or `expectedFailure` claims nothing, and `tests.py` fails a run that reports fewer tests than the tree holds |
+| **Rule discovery** | `tests/test_*.py`, read by `gate.py` from the syntax |
 | **Spec-bound coverage** | **not applicable.** It is a split of a coverage run, and there is no coverage gate here to split |
 | **Coverage thresholds** | none — see below |
 | **Coverage gate** | none — see *Gate wiring*, `gate:coverage`: not applicable, decided |
@@ -50,8 +50,8 @@ Every skill reads this file before it assumes a command.
 | **Several merges at once** | **no queue: not available, decided.** GitHub refuses a merge queue on a personal account's repository: a ruleset posted with enforcement *disabled*, aimed at a branch that does not exist, answered `422 Invalid rule 'merge_queue'` on 2026-10-03 and created nothing. The fallback keeps Strict: `gh pr update-branch <n>` updates a branch from `main` on the server, then `gh pr merge <n> --auto --merge` merges it once green — one pull request at a time, in order. Its settings, `allow_update_branch` and `allow_auto_merge`, both **on** since 2026-10-03, read back with `gh api repos/sargismarkosyan/livespec --jq '{allow_update_branch, allow_auto_merge}'`. A rerun of the checks is about 30 seconds and unbilled on a public repository. Since [`0076`](../changes/0076-many-merges-no-hand-rebases.md) |
 | **Context file** | `CLAUDE.md` — the one instructions file here; no `AGENTS.md` beside it. Named since [`0079`](../changes/0079-the-file-the-harness-reads.md), so the gates and the audit read this file by the row, not by a guess |
 | **Where the plugin is enabled** | Claude Code: [`.claude/settings.json`](../../.claude/settings.json) enables `livespec@livespec`; which copy that names is registered per machine, never committed ([`README.md`](../../README.md#working-on-the-method-itself)). Pi: [`.pi/settings.json`](../../.pi/settings.json) declares `".."`, this checkout, resolved from the settings file, so every tree loads its own skills; read only once the folder is trusted. Since [`0092`](../changes/0092-the-plugin-held-to-itself.md) |
-| **Context file ceiling** | **120 lines**, read with `wc -l CLAUDE.md`, the size the file was when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged. Raised only in the change that needs the room, with the reason in that change's spec, and never above the two hundred [`claude-md.md`](../../method/claude-md.md#length) allows. Read by `trace.py`: a file past it fails the build, and so does this table without the row. `check:loop-per-claude-md` still hands the prose to a mind |
-| **Ceilings** | `skills/` 2,516 lines · `method/` 1,715 lines · `templates/` 798 lines · `tools/` 2,497 lines · `extensions/` 33 lines · `.github/scripts/` 4,172 lines · `harnesses/` 142 lines · `specs/features/` 1,374 lines — each set from the size of the part when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged and moved since by the changes that needed it. That change took `.github/scripts/` down from 5,958 lines and `specs/features/` from 3,590. Counted by `trace.py` in the lines of the text files under the part, caches and hidden directories skipped. Lowered when a part shrinks, raised only in the change that needs the room; the reason is in that change's own spec, and the numbers before this one are in this file's history |
+| **Context file ceiling** | **121 lines**, read with `wc -l CLAUDE.md`, the size the file was when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged. Raised only in the change that needs the room, with the reason in that change's spec, and never above the two hundred [`claude-md.md`](../../method/claude-md.md#length) allows. Read by `gate.py`: a file past it fails the build, and so does this table without the row. `check:loop-per-claude-md` still hands the prose to a mind |
+| **Ceilings** | `skills/` 2,472 lines · `method/` 1,718 lines · `templates/` 799 lines · `tools/` 3,377 lines · `extensions/` 33 lines · `.github/scripts/` 3,396 lines · `harnesses/` 142 lines · `specs/features/` 1,418 lines — each set from the size of the part when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged and moved since by the changes that needed it. That change took `.github/scripts/` down from 5,958 lines and `specs/features/` from 3,590. Counted by `gate.py` in the lines of the text files under the part, caches and hidden directories skipped. Lowered when a part shrinks, raised only in the change that needs the room; the reason is in that change's own spec, and the numbers before this one are in this file's history |
 | **Deliverable of a version** | the pull request description. No picture in any form — see *What does not apply* |
 | **Manifest validation** | `.github/scripts/validate-manifest.sh .` and `… ./.claude-plugin/plugin.json` (`claude plugin validate` minus two named warnings), `claude plugin validate ./skills --strict` — offline, no credentials |
 | **Pull request template** | *none*, decided: GitHub fills a new pull request from no template here — `.github/` holds issue templates only, read 2026-11-23. The release copies `## Changelog` from a body verbatim into `CHANGELOG.md` (`releaselib.py`); *What a contributor owes a release* says when it is owed. Since [`2026-11-23-the-template-on-record`](../changes/2026-11-23-the-template-on-record.md) |
@@ -62,8 +62,8 @@ Every skill reads this file before it assumes a command.
 
 | On a test | Means | Enforced by |
 |---|---|---|
-| `@rule("<id>")` | this test is the answer to that Gherkin rule | `trace.py`, both directions; `tests.py` fails a test bound to nothing |
-| `@workflow("<id>")` | this test walks that workflow end to end | `trace.py` — a workflow nothing walks fails, and so does a claim on one that does not exist |
+| `@rule("<id>")` | this test is the answer to that Gherkin rule | `gate.py`, both directions; `tests.py` fails a test bound to nothing |
+| `@workflow("<id>")` | this test walks that workflow end to end | `gate.py` — a workflow nothing walks fails, and so does a claim on one that does not exist |
 
 ## What has no gate, and what that misses
 
@@ -95,7 +95,7 @@ as the method it was reconciled against; anywhere else the two move apart, and
 that gap is the thing a later `setup` run offers to close.
 
 **What the rows leave uncovered, said once for all of them.** Every *automated*
-row runs over the whole of what it names: `trace.py` reads every file under
+row runs over the whole of what it names: `gate.py` reads every file under
 `specs/` and every test under `tests/`, and `checks.py` every skill, manifest and
 markdown file. What no gate here covers: the Python under `tools/` and
 `.github/scripts/` has tests but no coverage measure (`gate:coverage` reads *not
@@ -103,35 +103,35 @@ applicable*), and nothing proves a model follows the skills.
 
 | id | gate | state | evidence | reconciled |
 |---|---|---|---|---|
-| `gate:rule-to-test` | rule → test | automated | `trace.py` — a live rule no test claims fails | 3.23.1 |
-| `gate:test-to-rule` | test → rule | automated | `trace.py` — a test claiming an id that does not exist fails | 3.23.1 |
-| `gate:feature-to-workflow` | feature → workflow | automated | `trace.py` | 3.23.1 |
-| `gate:workflow-to-feature` | workflow → feature | automated | `trace.py` | 3.23.1 |
-| `gate:workflow-walked` | workflow → test (walked end to end) | automated | `trace.py` — `tests/test_adopting.py` walks the one there is | 3.23.1 |
-| `gate:workflow-to-persona` | workflow → persona | automated | `trace.py`, live personas only — a `@retired` one does not count | 3.23.1 |
-| `gate:persona-to-workflow` | persona → workflow | automated | `trace.py` | 3.23.1 |
-| `gate:journey-to-workflow` | journey → workflow | automated | `trace.py` | 3.23.1 |
-| `gate:workflow-to-journey` | workflow → journey | automated | `trace.py`, as a **warning** — where an attempt sits in the arc is a judgment | 3.23.1 |
-| `gate:workflow-to-phase` | a workflow naming a phase that no journey it names has | automated | `trace.py`, since [`0084`](../changes/0084-a-workflow-names-its-phase.md) — reads each journey's phases from the header row of the first table under *The map*, a heading lower-cased and hyphenated, and fails a `@phase:` none of the workflow's journeys has, naming the phases they do; naming none passes silently. Broken by *a workflow naming a phase its journey does not have*, held by `tests/test_journey_phases.py` | 3.23.1 |
-| `gate:structure` | structure — one feature per file, unique ids, every rule with an example, no example outside a rule | automated | `trace.py` — and the soft limits, six rules and 120 lines per file, **warn and do not fail**, broken by two faults since [`0047`](../changes/0047-a-warning-that-has-never-fired.md), each expected to warn | 3.23.1 |
+| `gate:rule-to-test` | rule → test | automated | `gate.py` — a live rule no test claims fails | 3.23.1 |
+| `gate:test-to-rule` | test → rule | automated | `gate.py` — a test claiming an id that does not exist fails | 3.23.1 |
+| `gate:feature-to-workflow` | feature → workflow | automated | `gate.py` | 3.23.1 |
+| `gate:workflow-to-feature` | workflow → feature | automated | `gate.py` | 3.23.1 |
+| `gate:workflow-walked` | workflow → test (walked end to end) | automated | `gate.py` — `tests/test_adopting.py` walks the one there is | 3.23.1 |
+| `gate:workflow-to-persona` | workflow → persona | automated | `gate.py`, live personas only — a `@retired` one does not count | 3.23.1 |
+| `gate:persona-to-workflow` | persona → workflow | automated | `gate.py` | 3.23.1 |
+| `gate:journey-to-workflow` | journey → workflow | automated | `gate.py` | 3.23.1 |
+| `gate:workflow-to-journey` | workflow → journey | automated | `gate.py`, as a **warning** — where an attempt sits in the arc is a judgment | 3.23.1 |
+| `gate:workflow-to-phase` | a workflow naming a phase that no journey it names has | automated | `gate.py`, since [`0084`](../changes/0084-a-workflow-names-its-phase.md) — reads each journey's phases from the header row of the first table under *The map*, a heading lower-cased and hyphenated, and fails a `@phase:` none of the workflow's journeys has, naming the phases they do; naming none passes silently. Broken by *a workflow naming a phase its journey does not have*, held by `tests/test_journey_phases.py` | 3.23.1 |
+| `gate:structure` | structure — one feature per file, unique ids, every rule with an example, no example outside a rule | automated | `gate.py` — and the soft limits, six rules and 120 lines per file, **warn and do not fail**, broken by two faults since [`0047`](../changes/0047-a-warning-that-has-never-fired.md), each expected to warn | 3.23.1 |
 | `gate:verified-to-fire` | both gates verified to fire | automated | `inject.py` — every gate broken in a fixture and the release inputs broken as pure functions, re-run by every `verify.py`. **`checks.py` is in that set only since [`0022`](../changes/0022-nobody-types-the-record.md)**, which is when it first took a root and could be pointed at a fixture at all; before that it was the one gate here never known to fire | 3.23.1 |
 | `local:enumerations-read-back` | the enumerations in this file read back from what owns them | automated | `checks.py`, added by [`0022`](../changes/0022-nobody-types-the-record.md) — *The fault injection record* against `inject.py`, *What it runs* against `verify.py`. Both were typed, and both had drifted | — |
 | `local:record-shape` | the record an audit reads by keeps its shape | automated | `checks.py`, added by [`0038`](../changes/0038-the-other-side-of-the-difference.md) — `CHANGELOG.md` at the plugin root, every heading a release and a date, the manifest's `version` with an entry. Read through `releaselib.py`, which is also what writes it, and broken by two faults in `inject.py`. Every version *reaching* an entry was already held by the release faults; this holds the shape the reading depends on | — |
 | `gate:coverage` | coverage — lines, branches, functions | **not applicable, decided** | the skills are prose; the code (`tools/`, `.github/scripts/`) is held by rule-bound tests and fault injection, but no coverage is measured — a coverage tool is a dependency the gates do not take, and a stdlib `trace` measure is its own change ([`0092`](../changes/0092-the-plugin-held-to-itself.md)). Leaves uncovered: the lines of that code no test reaches — *What has no gate* above | 3.23.1 |
 | `local:journey-freshness` | a journey looked at since the workflows under it moved | **not applicable** | a git question, and CI checks out one commit — it would pass forever while looking enforced | — |
 | `local:features-piled-up` | features piled up under a workflow since its file was last edited | **not applicable** | same, and `gates.md` leaves both out for that reason | — |
-| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | **not applicable** | the tests run the tools and the gates on folders they build, and double nothing *The boundaries* below declares real | 3.23.1 |
-| `gate:planned-unclaimed` | a `@planned` rule or workflow that is claimed | automated | `trace.py` — the tag should have come off in the change that made it true; broken by *@planned rule that has a test* | 3.23.1 |
-| `gate:boundary-fake-suite` | a fake row naming no suite against the real thing | **not applicable** | no row below reads *fake* | 3.23.1 |
-| `gate:boundary-recorded-age` | a recorded row past its age | **not applicable** | no row below reads *recorded* | 3.23.1 |
-| `gate:boundaries-table` | rule-bound tests present and no boundaries table | **not applicable** | the table exists since [`0039`](../changes/0039-the-world-a-test-runs-in.md), and `trace.py` fails a rule crossing a boundary it has no row for | 3.23.1 |
-| `gate:crossing-names-a-boundary` | a rule tagged `@crosses:` a boundary the bindings have no row for | automated | `trace.py`, since [`0053`](../changes/0053-a-rule-names-what-it-crosses.md) — reads each `@crosses:<id>` against the `boundary:<name>` rows in *The boundaries* below, fails one naming a boundary no row declares, and warns a crossing rule with a single example. No live rule here carries one. Broken by *a rule crossing a boundary the bindings have no row for*; the warn by *a crossing rule with a single example* | 3.23.1 |
-| `gate:context-file-ceiling` | the context file past the ceiling the bindings name, or with no ceiling row | automated | `trace.py`, since [`0048`](../changes/0048-the-file-every-session-reads-first.md) — reads *CLAUDE.md ceiling* in *The table* above, in lines, and fails a file past it or a table without the row; broken by *a context file past its ceiling* and *a context file with no ceiling row*. Since [`0049`](../changes/0049-the-readers-own-limit.md) it also fails a ceiling above the two hundred the method allows, broken by *a ceiling above the reader's limit* | 3.23.1 |
-| `gate:part-past-its-ceiling` | a part larger than the ceiling the bindings name, or no Ceilings row | automated | `trace.py`, since [`0085`](../changes/0085-less-is-the-default.md) — reads *Ceilings* in *The table* above, counts the lines of the text files under each part, skipping caches and hidden directories below it, and fails a part past its number or a table without the row; broken by *a part past its ceiling* and *no Ceilings row*, held by `tests/test_ceilings.py` | 3.23.1 |
-| `gate:context-file-shape` | the context file missing, or without its loop, its commands, or its pointer to the bindings | automated | `trace.py`, since [`0048`](../changes/0048-the-file-every-session-reads-first.md) — the root, the longest numbered run outside fenced blocks between one and eight, at least one fenced block, a relative link resolving to this file; broken by five faults. What it leaves unread is the prose, which `check:loop-per-claude-md` hands to a mind | 3.23.1 |
-| `gate:skipped-test-claims-nothing` | a rule-bound test marked skipped or expected to fail claims no rule | automated | `trace.py`, since [`0051`](../changes/0051-a-test-that-did-not-run-claims-nothing.md) — reads the tests by their syntax and empties a claim under `unittest`'s `skip`, `skipIf`, `skipUnless` or `expectedFailure`, on the method or on its class, naming the test, the marker and the rule; broken by *a skipped rule-bound test claiming a rule* | 3.23.1 |
+| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | automated | `gate.py`, with no pattern in `gate.json`: the tests run the tools on folders they build, and double nothing *The boundaries* declares real | 3.23.1 |
+| `gate:planned-unclaimed` | a `@planned` rule or workflow that is claimed | automated | `gate.py` — the tag should have come off in the change that made it true; broken by *@planned rule that has a test* | 3.23.1 |
+| `gate:boundary-fake-suite` | a fake row naming no suite against the real thing | automated | `gate.py`; no row below reads *fake* | 3.23.1 |
+| `gate:boundary-recorded-age` | a recorded row past its age | automated | `gate.py`; no row below reads *recorded* | 3.23.1 |
+| `gate:boundaries-table` | rule-bound tests present and no boundaries table | automated | `gate.py` | 3.23.1 |
+| `gate:crossing-names-a-boundary` | a rule tagged `@crosses:` a boundary the bindings have no row for | automated | `gate.py`, since [`0053`](../changes/0053-a-rule-names-what-it-crosses.md) — reads each `@crosses:<id>` against the `boundary:<name>` rows in *The boundaries* below, fails one naming a boundary no row declares, and warns a crossing rule with a single example. No live rule here carries one. Broken by *a rule crossing a boundary the bindings have no row for*; the warn by *a crossing rule with a single example* | 3.23.1 |
+| `gate:context-file-ceiling` | the context file past the ceiling the bindings name, or with no ceiling row | automated | `gate.py`, since [`0048`](../changes/0048-the-file-every-session-reads-first.md) — reads *CLAUDE.md ceiling* in *The table* above, in lines, and fails a file past it or a table without the row; broken by *a context file past its ceiling* and *a context file with no ceiling row*. Since [`0049`](../changes/0049-the-readers-own-limit.md) it also fails a ceiling above the two hundred the method allows, broken by *a ceiling above the reader's limit* | 3.23.1 |
+| `gate:part-past-its-ceiling` | a part larger than the ceiling the bindings name, or no Ceilings row | automated | `gate.py`, since [`0085`](../changes/0085-less-is-the-default.md) — reads *Ceilings* in *The table* above, counts the lines of the text files under each part, skipping caches and hidden directories below it, and fails a part past its number or a table without the row; broken by *a part past its ceiling* and *no Ceilings row*, held by `tests/test_ceilings.py` | 3.23.1 |
+| `gate:context-file-shape` | the context file missing, or without its loop, its commands, or its pointer to the bindings | automated | `gate.py`, since [`0048`](../changes/0048-the-file-every-session-reads-first.md) — the root, the longest numbered run outside fenced blocks between one and eight, at least one fenced block, a relative link resolving to this file; broken by five faults. What it leaves unread is the prose, which `check:loop-per-claude-md` hands to a mind | 3.23.1 |
+| `gate:skipped-test-claims-nothing` | a rule-bound test marked skipped or expected to fail claims no rule | automated | `gate.py`, since [`0051`](../changes/0051-a-test-that-did-not-run-claims-nothing.md) — reads the tests by their syntax and empties a claim under `unittest`'s `skip`, `skipIf`, `skipUnless` or `expectedFailure`, on the method or on its class, naming the test, the marker and the rule; broken by *a skipped rule-bound test claiming a rule* | 3.23.1 |
 | `gate:fewer-ran-than-exist` | the runner reporting fewer rule-bound tests than the tree holds | automated | `tests.py`, since [`0051`](../changes/0051-a-test-that-did-not-run-claims-nothing.md) — counts the `test_*` methods under `tests/` against the *Ran N* `unittest` prints and fails on fewer with both numbers; more is inheritance and passes; broken by *the runner ran fewer rule-bound tests than the tree holds*. | 3.23.1 |
-| `gate:feature-to-feature` | a feature using a feature that does not exist | automated | `trace.py`, since [`0083`](../changes/0083-a-feature-names-what-it-uses.md) — reads every `@uses:<id>` on the tag lines above a `Feature:` against the `@feature:` ids in the tree and fails one naming none, naming the file and the id; fails a `@uses` on a `Rule:`. A feature with no `@uses` is asked nothing. Broken by *a feature using a feature that does not exist* and *a feature's `@uses` on a rule rather than the feature*, held by `tests/test_uses.py` | 3.23.1 |
+| `gate:feature-to-feature` | a feature using a feature that does not exist | automated | `gate.py`, since [`0083`](../changes/0083-a-feature-names-what-it-uses.md) — reads every `@uses:<id>` on the tag lines above a `Feature:` against the `@feature:` ids in the tree and fails one naming none, naming the file and the id; fails a `@uses` on a `Rule:`. A feature with no `@uses` is asked nothing. Broken by *a feature using a feature that does not exist* and *a feature's `@uses` on a rule rather than the feature*, held by `tests/test_uses.py` | 3.23.1 |
 | `gate:workflow-budget` | a count a workflow walk makes past its budget | **not applicable** | the one walk here runs the audit tool in a temporary folder; it has no screen, no queries and nothing a user waits for. Since [`0089`](../changes/0089-a-workflow-walk-reports-its-cost.md) | 3.23.1 |
 | `gate:workflow-regression-answered` | a walk past its allowance the pull request does not answer | **not applicable** | no walk is compared here, for `gate:workflow-budget`'s reason, so none is ever past its allowance. Since [`0091`](../changes/0091-a-regression-is-acknowledged.md) | 3.23.1 |
 
@@ -160,7 +160,7 @@ both were previously tracked by nothing.
 
 | id | wiring | state | evidence | reconciled |
 |---|---|---|---|---|
-| `wiring:pr-report` | the pull-request report | automated | [`report.py`](../../.github/scripts/report.py), posted by [`checks.yml`](../../.github/workflows/checks.yml). **Watched arriving on [#55](https://github.com/sargismarkosyan/livespec/pull/55)**, read back with `gh pr view 55 --json comments` rather than inferred from the workflow file. It takes its counts from `trace.py --json` and recomputes nothing. **Watched arriving on a *red* build on [#69](https://github.com/sargismarkosyan/livespec/pull/69)**, read back with `gh run view 33245320389 --json jobs`: `Verify` failed with exit 2 and *Build the report* and *Comment it on the pull request* both ran, where run `33140790702` had skipped both. | 3.23.1 |
+| `wiring:pr-report` | the pull-request report | automated | [`report.py`](../../.github/scripts/report.py), posted by [`checks.yml`](../../.github/workflows/checks.yml). **Watched arriving on [#55](https://github.com/sargismarkosyan/livespec/pull/55)**, read back with `gh pr view 55 --json comments` rather than inferred from the workflow file. It takes its counts from `gate.py --json` and recomputes nothing. **Watched arriving on a *red* build on [#69](https://github.com/sargismarkosyan/livespec/pull/69)**, read back with `gh run view 33245320389 --json jobs`: `Verify` failed with exit 2 and *Build the report* and *Comment it on the pull request* both ran, where run `33140790702` had skipped both. | 3.23.1 |
 | `wiring:rule-bound-measure` | the rule-bound measure, beside the gated number | **not applicable** | no coverage is measured here, decided (`gate:coverage`), so there is nothing to split — *What has no gate* above says what stands in its place and what that misses | 3.23.1 |
 | `wiring:run-beside-claim` | the run beside the claim | automated | [`report.py`](../../.github/scripts/report.py) prints the last lines of the `Verify` step's `verify.py` beside the run block the body carries, since [`0052`](../changes/0052-the-run-beside-the-claim.md). **Watched disagreeing on [#118](https://github.com/sargismarkosyan/livespec/pull/118)**, 2026-09-16, read back with `gh pr view 118 --json comments`: under *The run*, the body's block ended *waiting on a measurement run: measurement board* and the pipeline's tail ended *local checks green — 5 of 6 gates*, both on the page and nothing gated. Since [`0087`](../changes/0087-a-measurement-is-optional.md) a person and the pipeline run the one command, so the two no longer differ by design | 3.23.1 |
 | `wiring:workflow-cost` | the cost of each workflow walk, base against branch, on the report | **not applicable** | the same reason. Since [`0089`](../changes/0089-a-workflow-walk-reports-its-cost.md) | 3.23.1 |
@@ -278,24 +278,36 @@ numbers, which is [`0022`](../changes/0022-nobody-types-the-record.md).
 | Injected fault | Expected | Result |
 |---|---|---|
 | live rule with no test | fails | ✔ |
+| a test claiming a rule that does not exist | fails | ✔ |
 | @planned rule that has a test | fails | ✔ |
+| a skipped rule-bound test claiming a rule | fails | ✔ |
 | feature naming no workflow | fails | ✔ |
 | feature naming a workflow that does not exist | fails | ✔ |
+| a feature using a feature that does not exist | fails | ✔ |
+| a feature's @uses on a rule rather than the feature | fails | ✔ |
 | workflow claimed by no feature | fails | ✔ |
 | workflow walked by no test | fails | ✔ |
 | a test walking a workflow that does not exist | fails | ✔ |
+| @planned workflow that a feature claims | fails | ✔ |
 | workflow naming a persona that does not exist | fails | ✔ |
 | workflow naming no persona | fails | ✔ |
 | persona named by no workflow | fails | ✔ |
 | persona retired while a workflow still names them | fails | ✔ |
 | workflow naming a journey that does not exist | fails | ✔ |
+| workflow naming no journey | **warns, does not fail** | ✔ |
+| a workflow naming a phase its journey does not have | fails | ✔ |
 | duplicate rule id | fails | ✔ |
 | rule with no example | fails | ✔ |
 | example outside any rule | fails | ✔ |
-| workflow naming no journey | **warns, does not fail** | ✔ |
-| a workflow naming a phase its journey does not have | fails | ✔ |
+| two features in one file | fails | ✔ |
 | a feature holding more rules than the soft limit | **warns, does not fail** | ✔ |
 | a feature longer than the soft limit | **warns, does not fail** | ✔ |
+| a rule crossing a boundary the bindings have no row for | fails | ✔ |
+| a crossing rule with a single example | **warns, does not fail** | ✔ |
+| a rule-bound test doubling a boundary declared real | fails | ✔ |
+| a fake boundary with no suite against the real thing | fails | ✔ |
+| a recorded boundary past its age | fails | ✔ |
+| rule-bound tests and no boundaries table | fails | ✔ |
 | a context file past its ceiling | fails | ✔ |
 | a context file with no ceiling row | fails | ✔ |
 | a ceiling above the reader's limit | fails | ✔ |
@@ -306,10 +318,6 @@ numbers, which is [`0022`](../changes/0022-nobody-types-the-record.md).
 | a context file that does not link to the bindings | fails | ✔ |
 | a part past its ceiling | fails | ✔ |
 | no Ceilings row | fails | ✔ |
-| a rule crossing a boundary the bindings have no row for | fails | ✔ |
-| a crossing rule with a single example | **warns, does not fail** | ✔ |
-| a feature using a feature that does not exist | fails | ✔ |
-| a feature's @uses on a rule rather than the feature | fails | ✔ |
 | a Pi extension that reaches the model | fails | ✔ |
 | the fault injection record losing a row | fails | ✔ |
 | the record naming a fault nobody injects | fails | ✔ |
@@ -323,11 +331,9 @@ numbers, which is [`0022`](../changes/0022-nobody-types-the-record.md).
 | an id in the table no function answers | fails | ✔ |
 | a skill description with ': ' in it, unquoted | fails | ✔ |
 | a skill description whose quote never closes | fails | ✔ |
-| a test claiming a rule that does not exist | fails | ✔ |
 | a test outside any rule | fails | ✔ |
 | a failing test | fails | ✔ |
 | a test naming a rule that is still @planned | fails | ✔ |
-| a skipped rule-bound test claiming a rule | fails | ✔ |
 | the runner ran fewer rule-bound tests than the tree holds | fails | ✔ |
 | shipping change with no release label | fails | ✔ |
 | two release labels at once | fails | ✔ |
@@ -388,6 +394,7 @@ numbers, which is [`0022`](../changes/0022-nobody-types-the-record.md).
 | a key row the template carries, missing | fails | ✔ |
 | a read-back older than the last audit | fails | ✔ |
 | a Pi pin on a branch | fails | ✔ |
+| a copied gate somebody edited | fails | ✔ |
 | a host in use that loads no livespec | fails | ✔ |
 | a change merged with no spec and no issue | fails | ✔ |
 | a change outside the record in the working tree | fails | ✔ |

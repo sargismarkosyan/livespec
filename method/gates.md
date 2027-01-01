@@ -5,8 +5,10 @@
 Two gates: **traceability** and **coverage**. Coverage alone rewards tests that
 touch code without asserting anything anyone asked for; traceability alone
 rewards tests that name a rule and check it shallowly. Together they are hard to
-satisfy dishonestly. **The commands, thresholds and tool names are bindings**,
-in the repository's `specs/setup/README.md`; this page is what they must mean.
+satisfy dishonestly. This page is what they must mean. The first one ships as one
+file, [`tools/gate.py`](../tools/gate.py), which a repository copies in and never
+edits; **what differs between repositories is a binding**, in `specs/setup/`. A
+repository's own gate may do the same work, held to the same faults.
 
 ## A failure says why
 
@@ -319,14 +321,14 @@ Moved to [`requirements.md`](requirements.md#the-ids); these headings stay so ol
 
 ## Both gates are verified to fire
 
-**Every row in a *Failure* or *Warning* table above is a fault to inject.** Break
-each one in turn, and read what the gate prints: it fails, or warns, and it
-prints the row's meaning. Add a module well under the coverage thresholds, and a
-fully covered one, which must pass.
+**Every row in a *Failure* or *Warning* table above is a fault to inject.**
+`gate.py --prove` breaks a sample in a copy of the repository, once per fault, and
+reads what comes back: it fails, or warns, and it prints the row's meaning. It
+runs with the verification, so there is no record to keep and no count to type.
+`--with "<command>"` holds any other gate to the same faults.
 
-The record of what was tried lives in the repository's bindings and is **read back
-from the injector, never typed**: whatever holds the faults owns their names, and
-the gates check the record against it, so a fault added without a row fails the
-build. Any count of them is derived the same way, or deleted.
+What the repository's own tools decide is broken by hand, once, and dated in the
+bindings: a failing test, a module well under the coverage thresholds, and a fully
+covered one, which must pass.
 
 **A gate that has never failed is not known to be a gate.**

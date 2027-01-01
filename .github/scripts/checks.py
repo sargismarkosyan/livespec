@@ -17,7 +17,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 
-# The root is an argument, the way trace.py and tests.py already
+# The root is an argument, the way gate.py and tests.py already
 # take one. Without it this gate could only ever be pointed at the repository it
 # lives in, which is why it was the one gate inject.py could not break — and so
 # the one gate never known to fire. See inject.py.
