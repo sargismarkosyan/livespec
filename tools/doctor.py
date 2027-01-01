@@ -137,7 +137,7 @@ GATES = [
     ("gate:workflow-to-phase", "wiring", "", "a workflow naming a phase that no journey it names has fails; naming none passes"),
     ("gate:structure", "wiring", "structure", "one feature per file, unique ids, every rule with an example, no example outside a rule"),
     ("gate:coverage", "wiring", "coverage · coverage — lines, branches, functions", "a module under the thresholds fails"),
-    ("gate:rule-bound-coverage", "wiring", "", "code a change adds that no rule-bound test reaches fails, and so does a product the rules reach less of than the settings ask, or a settings number that went down"),
+    ("gate:rule-bound-coverage", "wiring", "", "code a change adds that no rule-bound test reaches fails, a one-line function nothing calls included, and so does a product the rules reach less of than the settings ask, or a settings number that went down"),
     ("gate:boundary-double", "boundary", "a rule-bound test doubling a boundary declared real", "a rule-bound test standing a double in for a boundary reading real fails"),
     ("gate:boundary-fake-suite", "boundary", "", "a fake row naming no suite against the real thing fails"),
     ("gate:boundary-recorded-age", "boundary", "", "a recorded row past the age the bindings set fails"),
@@ -928,6 +928,9 @@ def c_one_context_file(ctx: dict) -> tuple[str, str]:
         return "n/a", f"no instructions file at the root — looked for {', '.join(CONTEXT_FILE_NAMES)}"
     if len(present) == 1:
         return "clear", f"one instructions file at the root: {present[0]}"
+    # Claude Code reads CLAUDE.md and never AGENTS.md; one line importing the other keeps one copy for both.
+    if present == ["AGENTS.md", "CLAUDE.md"] and ctx["context_name"] != "CLAUDE.md" and (read(ctx["root"] / "CLAUDE.md") or "").strip() == "@AGENTS.md":
+        return "clear", "one instructions file at the root: AGENTS.md, which CLAUDE.md imports in its only line"
     held = ctx["context_name"] or present[0]
     return "open", (
         f"{' and '.join(present)} are all at the root — Pi reads {present[0]} and never reads {', '.join(present[1:])}; "

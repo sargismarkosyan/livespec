@@ -828,19 +828,28 @@ def added_since(root: Path, base: str) -> dict[str, set[int]]:
 
 
 def reached_in(root: Path, reports: list[Path]) -> dict[str, dict]:
-    """What lcov reports say of each file: a line's hits, and a line's branches taken and not. Reports add up."""
+    """What lcov reports say of each file: a line's hits, its branches taken and not, its functions called and not.
+
+    Reports add up. Tools number anonymous functions by what ran, so a function is its line and its place on that line.
+    """
     seen: dict[str, dict] = {}
     for report in reports:
-        entry = None
-        for line in report.read_text(encoding="utf-8", errors="replace").splitlines():
+        entry, starts, calls = None, [], {}
+        for line in [*report.read_text(encoding="utf-8", errors="replace").splitlines(), "end_of_record"]:
             kind, _, rest = line.partition(":")
+            if kind in ("SF", "end_of_record"):
+                for place, (number, name) in enumerate(starts):
+                    if calls.get(name):
+                        key = (number, sum(1 for n, _ in starts[:place] if n == number))
+                        entry["functions"][key] = entry["functions"].get(key, 0) + calls[name].pop(0)
+                starts, calls = [], {}
             if kind == "SF":
                 # A package of a larger repository names its files from its own folder.
                 entry = None
                 for folder in [root, *(p for p in report.resolve().parents if p.is_relative_to(root.resolve()))]:
                     path = (folder / rest.strip()).resolve()
                     if path.is_file() and path.is_relative_to(root.resolve()):
-                        entry = seen.setdefault(path.relative_to(root.resolve()).as_posix(), {"lines": {}, "branches": {}})
+                        entry = seen.setdefault(path.relative_to(root.resolve()).as_posix(), {"lines": {}, "branches": {}, "functions": {}})
                         break
             elif entry is not None and kind == "DA":
                 number, hits = rest.split(",")[:2]
@@ -850,6 +859,12 @@ def reached_in(root: Path, reports: list[Path]) -> dict[str, dict]:
                 branch, taken = rest.rsplit(",", 1)
                 key = (int(number), branch)
                 entry["branches"][key] = entry["branches"].get(key, 0) + (0 if taken.strip() == "-" else int(float(taken)))
+            elif entry is not None and kind == "FN":
+                number, _, name = rest.partition(",")
+                starts.append((int(number), re.sub(r"^\d+,", "", name)))
+            elif entry is not None and kind == "FNDA":
+                hits, _, name = rest.partition(",")
+                calls.setdefault(name, []).append(int(float(hits)))
     return seen
 
 
@@ -889,11 +904,12 @@ def check_promised(root: Path, settings: dict) -> list[str]:
     if unmeasured:
         print(f"    changed here and not in the report, so not asked about: {', '.join(unmeasured)}")
     for path, lines in sorted(added.items()):
-        entry = seen.get(path, {"lines": {}, "branches": {}})
+        entry = seen.get(path, {"lines": {}, "branches": {}, "functions": {}})
         unreached = {n for n, hit in entry["lines"].items() if not hit and n in lines}
-        half = {n for (n, _), taken in entry["branches"].items() if not taken and n in lines} - unreached
+        # Written on one line, a function nobody calls has its line run as the file loads. Not in the share, which may only rise.
+        half = {n for part in ("branches", "functions") for (n, _), hit in entry[part].items() if not hit and n in lines} - unreached
         said = [f"on line {spans(list(unreached))}"] if unreached else []
-        said += [f"in a branch on line {spans(list(half))}"] if half else []
+        said += [f"in a branch or function on line {spans(list(half))}"] if half else []
         if said:
             problems.append(f"{path}: new code {' and '.join(said)} that no test naming a rule reaches. Write the rule it keeps, in words the person using this would recognise, and its test — or delete the code")
     share = int(1000 * sum(1 for n in hits if n) / len(hits)) / 10

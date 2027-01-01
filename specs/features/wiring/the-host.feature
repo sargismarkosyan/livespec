@@ -48,7 +48,7 @@ Feature: The audit reads a repository the same under either host
       Then it says to start livespec's setup skill, and guesses no command
 
   @rule:a-second-instructions-file-is-open
-  Rule: Where more than one of AGENTS.override.md, AGENTS.md and CLAUDE.md sits at the root, the audit reports it open as wiring, naming the file a host reading AGENTS.md first reads and the one it never reads
+  Rule: Where more than one of AGENTS.override.md, AGENTS.md and CLAUDE.md sits at the root, the audit reports it open as wiring, naming the file a host reading AGENTS.md first reads and the one it never reads, unless CLAUDE.md is the one line that imports AGENTS.md
 
     Example: AGENTS.md beside the CLAUDE.md the gates hold
       Given a consuming repository with AGENTS.md and CLAUDE.md at its root
@@ -59,6 +59,11 @@ Feature: The audit reads a repository the same under either host
 
     Example: one file
       Given a consuming repository whose only instructions file is AGENTS.md
+      When the wiring is audited
+      Then that line reads clear
+
+    Example: one text for two hosts
+      Given a CLAUDE.md whose only line imports the AGENTS.md beside it
       When the wiring is audited
       Then that line reads clear
 

@@ -84,11 +84,11 @@ says CLAUDE.md because that is where it started. **The bindings name the file**,
 so the gates and the audit read the one meant; where they name none, the first in
 the harnesses' own order is read, and every line says which.
 
-**One file, never two** — not even a second file pointing at the first. A harness
-that reads one file per directory reads the first in its order and never the rest:
-Pi reads `AGENTS.md` before `CLAUDE.md`, so a `CLAUDE.md` beside an `AGENTS.md` is
-never read there, while the gates holding it pass. The audit reports two files as
-open, and the sitting brings them to the one every harness in use reads.
+**One text, never two.** A harness that reads one file per directory reads the first
+in its order and never the rest: Pi reads `AGENTS.md` before `CLAUDE.md`, so text in a
+`CLAUDE.md` beside an `AGENTS.md` is never read there, while the gates holding it pass.
+Claude Code reads only `CLAUDE.md`. Where both are in use, the text is `AGENTS.md`, and
+`CLAUDE.md` is the one line `@AGENTS.md`. The audit reports any other second file as open.
 
 ## Where it goes
 
