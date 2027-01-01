@@ -1,7 +1,7 @@
 # Spec 2027-01-01: show who decided what
 
 - **Status:** approved, by the maintainer, 2027-01-01 ("I agree with your recommendation")
-- **Issue:** [#287 The change spec does not show who decided what](https://github.com/sargismarkosyan/livespec/issues/287), a child of [#286 Keep the person in control, and let the work flow](https://github.com/sargismarkosyan/livespec/issues/286)
+- **Issue:** [#287 A change spec does not say which decisions were the person's and which were the agent's](https://github.com/sargismarkosyan/livespec/issues/287), a child of [#286 Keep the person in control, and let the work flow: eight changes to livespec](https://github.com/sargismarkosyan/livespec/issues/286)
 - **Sketch:** not drawn: approval given in advance
 
 ## Why
@@ -36,7 +36,7 @@ No rule is added or changed: all of this is asked of a mind, and no script here 
 
 ## What we are not doing
 
-- **No check that the agent's list is honest.** A script can see that it is there, not that it is complete. The fresh review in [#288](https://github.com/sargismarkosyan/livespec/issues/288) asks that.
+- **No check that the agent's list is honest.** A script can see that it is there, not that it is complete. The fresh review in [#288 The loop stops at its own steps, not only at the person's decisions](https://github.com/sargismarkosyan/livespec/issues/288) asks that.
 - **No merge of spec and pull request.** They have different readers.
 
 ## How it is checked

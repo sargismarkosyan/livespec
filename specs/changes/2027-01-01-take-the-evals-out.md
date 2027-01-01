@@ -1,7 +1,7 @@
 # Spec 2027-01-01: take the evals out
 
 - **Status:** approved, by the maintainer, 2027-01-01 ("I agree with your recommendation")
-- **Issue:** [#196 Should livespec keep its eval suite?](https://github.com/sargismarkosyan/livespec/issues/196), a child of [#286 Keep the person in control, and let the work flow](https://github.com/sargismarkosyan/livespec/issues/286)
+- **Issue:** [#196 Cuts need a paid measurement while additions need none, and 10 of 43 measured cases show no gain from the prose they hold](https://github.com/sargismarkosyan/livespec/issues/196), a child of [#286 Keep the person in control, and let the work flow: eight changes to livespec](https://github.com/sargismarkosyan/livespec/issues/286)
 - **Sketch:** not drawn: approval given in advance, on a plan that showed this change
 - **Decisions:** none apply
 

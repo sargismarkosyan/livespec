@@ -1,7 +1,7 @@
 # Spec 2027-01-01: any harness
 
 - **Status:** approved, by the maintainer, 2027-01-01 ("I agree with your recommendation")
-- **Issue:** [#290 livespec names two harnesses and promises no other](https://github.com/sargismarkosyan/livespec/issues/290), a child of [#286 Keep the person in control, and let the work flow](https://github.com/sargismarkosyan/livespec/issues/286). Also answers [#191 Nothing tells the person a livespec upgrade is pending](https://github.com/sargismarkosyan/livespec/issues/191)
+- **Issue:** [#290 livespec promises two harnesses and no other; GitHub Copilot is missing](https://github.com/sargismarkosyan/livespec/issues/290), a child of [#286 Keep the person in control, and let the work flow: eight changes to livespec](https://github.com/sargismarkosyan/livespec/issues/286). Also answers [#191 Nothing tells the person a livespec upgrade is pending: no hint until somebody happens to run doctor](https://github.com/sargismarkosyan/livespec/issues/191)
 - **Sketch:** not drawn: approval given in advance
 
 ## Why

@@ -1,7 +1,7 @@
 # Spec 2027-01-01: let the work flow
 
 - **Status:** approved, by the maintainer, 2027-01-01 ("I agree with your recommendation")
-- **Issue:** [#288 The loop stops where nobody has to decide anything](https://github.com/sargismarkosyan/livespec/issues/288), a child of [#286 Keep the person in control, and let the work flow](https://github.com/sargismarkosyan/livespec/issues/286)
+- **Issue:** [#288 The loop stops at its own steps, not only at the person's decisions](https://github.com/sargismarkosyan/livespec/issues/288), a child of [#286 Keep the person in control, and let the work flow: eight changes to livespec](https://github.com/sargismarkosyan/livespec/issues/286)
 - **Sketch:** not drawn: approval given in advance
 
 ## Why
