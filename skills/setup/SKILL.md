@@ -159,7 +159,8 @@ the id is missing from `specs/` or still `@planned`.
   `promised` in `gate.json` names the command, the lcov report it writes and `at_least`.
   Ask which they want: **100 from the first day**, recommended for a new product, or
   today's figure, which only goes up. CI needs the history of the main branch to see what
-  is new. Where the tool cannot split the run or write lcov, the row says so. Break it once
+  is new. Measure branches too: some tools call a one-line function reached when its file
+  loads. Where the tool cannot split the run or write lcov, the row says so. Break it once
   by hand, with a line no rule reaches.
 
 **One command runs every gate, and CI runs that same command.**
@@ -280,8 +281,9 @@ root>/tools/doctor.py --adopt`, which fills in the versions and the stamp.
 **One file.** The instructions file the harnesses here read first, named in the
 bindings' **Context file** row. Where there is none, ask which name, recommending
 `AGENTS.md` when more than one harness is in use. Where both `AGENTS.md` and `CLAUDE.md`
-exist, one harness reads only one of them: propose the one every harness in use reads,
-carry over what only the other knew, show it, and wait. A no leaves both, and the audit
+exist, one harness reads only one of them: propose one text, in `AGENTS.md`, with
+`CLAUDE.md` as the one line `@AGENTS.md` where Claude Code is in use, carry over what only
+the other knew, name `AGENTS.md` in the row, show it, and wait. A no leaves both, and the audit
 keeps reporting it.
 
 [`claude-md.md`](../../method/claude-md.md) lists what must be in it. **It is a list of
@@ -348,6 +350,9 @@ wiring**: what is missing is the sitting's, in a pass of its own.
 ```sh
 python3 <plugin root>/tools/doctor.py specs/setup/README.md
 ```
+
+Keep what you write along the way in a folder from `mktemp -d`: another session may be
+running this skill on the same machine, and a fixed name in `/tmp` is then its file too.
 
 It prints **the record**: one line per check in
 [`requirements.md`](../../method/requirements.md#the-ids), each `clear`, `open`, `n/a` or

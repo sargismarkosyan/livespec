@@ -83,7 +83,23 @@ class Promised(unittest.TestCase):
         inject.write(self.root, "src/app.py", "a\nb\nc\nd\ne\n")
         code, out = self.gate(OLD.replace("end", "DA:5,4\nBRDA:5,0,0,4\nBRDA:5,0,1,-\nend"))
         self.assertEqual(code, 1, out)
-        self.assertIn("new code in a branch on line 5", out)
+        self.assertIn("new code in a branch or function on line 5", out)
+
+    @rule("new-code-keeps-a-rule")
+    def test_a_function_on_one_line_that_nothing_calls_fails(self):
+        inject.write(self.root, "src/app.py", "a\nb\nc\nd\ne\n")
+        called = OLD.replace("end", "FN:5,f\nFNDA:1,f\nDA:5,1\nend")
+        self.assertEqual(self.gate(called)[0], 0)
+        not_called = called.replace("FNDA:1", "FNDA:0")
+        self.assertIn("rules reach 80% of the product", self.gate(not_called)[1], "the share is as it was before functions were read")
+        two_of_a_name = called.replace("FN:5,f\nFNDA:1,f", "FN:5,f\nFN:5,f\nFNDA:1,f\nFNDA:0,f")
+        for report in (not_called, not_called.replace("FN:5,f", "FN:5,5,f"), not_called.replace("FN:5,f\nFNDA:0,f", "FNDA:0,f\nFN:5,f"), two_of_a_name):
+            code, out = self.gate(report)
+            self.assertEqual(code, 1, out)
+            self.assertIn("function on line 5", out)
+        # Two runs, and the tool numbered the same nameless function differently in each.
+        code, out = self.gate(called.replace(",f", ",anonymous_2") + not_called.replace(",f", ",anonymous_3"))
+        self.assertEqual(code, 0, out)
 
     @rule("new-code-keeps-a-rule")
     def test_it_runs_alone_beside_another_gate(self):

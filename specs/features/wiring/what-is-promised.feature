@@ -2,13 +2,18 @@
 Feature: Code the specs never asked for
 
   @rule:new-code-keeps-a-rule
-  Rule: A line or branch a change adds that no test naming a rule reaches fails the gate, by file and line, whatever the unit tests reach
+  Rule: A line, branch or function a change adds that no test naming a rule reaches fails the gate, by file and line, whatever the unit tests reach
 
     Example: a new line only a unit test reaches
       Given a change that adds two lines, and a run of the rule-naming tests that reaches neither
       When the gate runs
       Then it fails naming the file and both lines
       And it says to write the rule the code keeps, or to delete the code
+
+    Example: a function on one line that only a unit test calls
+      Given a change that adds it, and a line that runs when its file loads
+      When the gate runs
+      Then it fails naming the line
 
     Example: old code nobody promised
       Given code that was there before the change and that no rule reaches

@@ -140,8 +140,8 @@ Measure coverage a second time, over the **behaviour and workflow tests alone**.
 says how much of the product the *specification* reaches. Unit tests raise the first
 number and not this one.
 
-- **New code must be reached by a test that names a rule.** Every line and branch a
-  change adds, or the gate fails and says which. Two ways out: the rule it keeps, with
+- **New code must be reached by a test that names a rule.** Every line, branch and
+  function a change adds, or the gate fails and says which. Two ways out: the rule it keeps, with
   its test, or deletion. A unit test keeps internals honest and does not answer this.
 - **Old code is counted, not blocked.** The share the rules reach is a number in the
   gate's settings. It goes up and never down, so the rest shrinks as it is touched. A

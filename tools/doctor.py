@@ -928,6 +928,9 @@ def c_one_context_file(ctx: dict) -> tuple[str, str]:
         return "n/a", f"no instructions file at the root — looked for {', '.join(CONTEXT_FILE_NAMES)}"
     if len(present) == 1:
         return "clear", f"one instructions file at the root: {present[0]}"
+    # Claude Code reads CLAUDE.md and never AGENTS.md; one line importing the other keeps one copy for both.
+    if present == ["AGENTS.md", "CLAUDE.md"] and ctx["context_name"] != "CLAUDE.md" and (read(ctx["root"] / "CLAUDE.md") or "").strip() == "@AGENTS.md":
+        return "clear", "one instructions file at the root: AGENTS.md, which CLAUDE.md imports in its only line"
     held = ctx["context_name"] or present[0]
     return "open", (
         f"{' and '.join(present)} are all at the root — Pi reads {present[0]} and never reads {', '.join(present[1:])}; "
