@@ -61,9 +61,3 @@ Feature: The shape a ledger has, so that one tool can read every repository's
       When the wiring is audited
       Then the table is found and its rows are read
       And nothing reports the table as missing
-
-    Example: a second-table row labelled in its own words
-      Given a wiring table whose row for the rule-bound measure calls it the rule-bound coverage measure
-      When the wiring is audited
-      Then the row is found
-      And it is not reported as absent

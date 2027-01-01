@@ -202,7 +202,9 @@ the repository's. A walk too costly to repeat is a reason written down, not a ga
 
 ## What is wired, and what is not
 
-The bindings carry a **ledger**: one row per gate named here, by its id in
+The bindings carry a **ledger**. The gate copied from livespec answers for what it
+decides by itself, so a repository on it has a row only for the rest; one with a gate
+of its own has a row per gate named here. Each goes by its id in
 [requirements.md](#the-ids), and anything else only under the `local:` prefix.
 
 | A row reads | And means |

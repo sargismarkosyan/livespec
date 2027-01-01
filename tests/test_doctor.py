@@ -96,8 +96,10 @@ class TheList(unittest.TestCase):
 
     @rule("the-table-and-the-tool-agree")
     def test_the_registry_and_the_table_hold_the_same_ids(self):
-        table = {row["id"] for row in doctor.id_rows((ROOT / "method" / "requirements.md").read_text())}
-        self.assertEqual({row["id"] for row in doctor.registry()}, table)
+        rows = doctor.id_rows((ROOT / "method" / "requirements.md").read_text())
+        tool = {row["id"] for row in doctor.registry()}
+        self.assertLessEqual(tool, {row["id"] for row in rows})
+        self.assertEqual({row["id"] for row in rows if row["retired"] in doctor.UNRETIRED} - tool, set())
 
     @rule("the-table-and-the-tool-agree")
     def test_a_check_the_tool_has_and_the_table_lacks_is_red_here(self):
@@ -119,7 +121,7 @@ class TheList(unittest.TestCase):
         lines = audit(repo(text))
         self.assertEqual(lines["check:row-per-gate"]["state"], "clear")
         self.assertIn("1 local: row", lines["check:row-per-gate"]["evidence"])
-        self.assertEqual(lines["check:row-state-legal"]["state"], "clear")
+        self.assertEqual(lines["check:ledger-shape"]["state"], "clear")
 
     @rule("a-repository-may-add-rows-of-its-own")
     def test_a_row_with_no_prefix_is_reported_with_candidates(self):
@@ -150,7 +152,7 @@ class TheShape(unittest.TestCase):
         self.assertEqual(lines["check:ledger-shape"]["state"], "open")
         self.assertEqual(lines["check:row-per-gate"]["state"], "n/a")
         self.assertIn("ledger-shape", lines["check:row-per-gate"]["evidence"])
-        self.assertEqual(lines["check:stamp-present"]["state"], "clear")
+        self.assertNotIn("no stamp line", lines["check:ledger-shape"]["evidence"])
         self.assertEqual(lines["check:skill-names"]["state"], "clear")
 
     @rule("old-rows-are-matched-by-alias")
@@ -210,7 +212,7 @@ class TheTool(unittest.TestCase):
         lines = audit(root)
         subprocess.run([sys.executable, str(ROOT / "tools" / "doctor.py"), "specs/setup/README.md"], cwd=root, capture_output=True, text=True)
         self.assertFalse(mark.exists(), "the tool ran a command it read from the bindings")
-        self.assertEqual(lines["check:real-not-doubled"]["state"], "unanswered", "the line is handed to a mind, not answered by running anything")
+        self.assertEqual(lines["check:real-starts-here"]["state"], "unanswered", "the line is handed to a mind, not answered by running anything")
 
     @rule("the-tool-runs-nothing-it-read")
     def test_an_option_planted_in_the_records_head_leaves_no_mark(self):
@@ -252,6 +254,25 @@ class WhenThingsMove(unittest.TestCase):
         self.assertIn("gate:boundary-double", lines["check:stamp-range"]["evidence"])
         self.assertEqual(lines["check:row-per-gate"]["state"], "open")
         self.assertIn("no row for gate:boundary-double", lines["check:row-per-gate"]["evidence"])
+
+    @rule("a-copied-gate-answers-for-its-own-rows")
+    def test_the_copied_gate_needs_no_row_for_what_it_holds(self):
+        text = inject.green_bindings(INSTALLED)
+        bare = "\n".join(line for line in text.splitlines() if "gate:boundary-fake-suite" not in line) + "\n"
+        self.assertEqual(audit(repo(bare))["check:row-per-gate"]["state"], "open")
+        root = repo(bare)
+        shutil.copyfile(ROOT / "tools" / "gate.py", root / "gate.py")
+        self.assertEqual(audit(root)["check:row-per-gate"]["state"], "clear")
+
+    @rule("a-copied-gate-answers-for-its-own-rows")
+    def test_what_the_copied_gate_cannot_decide_still_needs_its_row(self):
+        text = inject.green_bindings(INSTALLED)
+        bare = "\n".join(line for line in text.splitlines() if "gate:coverage" not in line and "wiring:pr-report" not in line) + "\n"
+        root = repo(bare)
+        shutil.copyfile(ROOT / "tools" / "gate.py", root / "gate.py")
+        line = audit(root)["check:row-per-gate"]
+        self.assertEqual(line["state"], "open")
+        self.assertIn("gate:coverage", line["evidence"]); self.assertIn("wiring:pr-report", line["evidence"])
 
     @rule("a-check-newer-than-the-stamp-is-reported-until-the-wiring-catches-up")
     def test_the_stamp_is_left_where_it_was(self):
@@ -308,7 +329,7 @@ class ThePlan(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="plan-"))
         row = lambda i, at: {"id": i, "label": i, "reconciled": at, "evidence": "`npm run trace --changes` — numbers"}
         ctx = {
-            "root": root, "keys": {}, "stamp": "1.0.0",
+            "root": root, "keys": {}, "text": "", "stamp": "1.0.0",
             "gates": [row("gate:level", "1.1.0"), row("gate:behind", "1.0.0"), row("gate:old", "1.0.0")],
             "wiring": [row("wiring:moved", "1.0.0")],
             "ids": [
@@ -402,7 +423,7 @@ class TheTransaction(unittest.TestCase):
         root, ctx = self.sitting(self.IDS)
         doctor.open_transaction(ctx)
         self.answer(root, "gate:structure@since:1.1.0", "wired", "fault fired")
-        self.record(root, ctx, [("check:new-one", "open", "not yet"), ("check:row-evidence", "open", "gate:structure names no command")])
+        self.record(root, ctx, [("check:new-one", "open", "not yet"), ("check:ledger-shape", "open", "gate:structure names no command")])
         self.assertEqual(doctor.finalize(self.ctx(root, self.IDS))[0], 0)
         self.assertRegex((root / "specs" / "setup" / "README.md").read_text(), r"\| `gate:structure` \|[^\n]*\| 1\.0\.0 \|")
         ledger = doctor.parse_ledger((root / "specs" / "setup" / "upgrade.md").read_text())
@@ -546,11 +567,11 @@ class TheRecord(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertTrue(record.exists())
         old_date = "2025-01-01"
-        record.write_text(record.read_text().replace(f"| `check:stamp-present` | clear | {date.today().isoformat()} |", f"| `check:stamp-present` | clear | {old_date} |"), encoding="utf-8")
+        record.write_text(record.read_text().replace(f"| `check:ledger-shape` | clear | {date.today().isoformat()} |", f"| `check:ledger-shape` | clear | {old_date} |"), encoding="utf-8")
         second = finished(root, answer="not-read", why="no network today")
         problems, text, answer = validate(root, second)
         self.assertEqual(problems, [])
-        self.assertIn(f"| `check:stamp-present` | clear | {old_date} |", text, "an unchanged line lost its date")
+        self.assertIn(f"| `check:ledger-shape` | clear | {old_date} |", text, "an unchanged line lost its date")
         self.assertIn(f"| `check:merge-blocked` | not-read | {date.today().isoformat()} |", text, "a changed line kept an old date")
         self.assertIn("· audit 2**", text)
         self.assertIn("Since ", answer)
@@ -732,9 +753,8 @@ class BindingsSomebodyElseTyped(unittest.TestCase):
     @rule("the-record-is-read-as-typed-not-as-templated")
     def test_toil_trackers_bold_stamp_with_a_parenthetical_is_read(self):
         lines = audit(fixture_repo("toil-tracker-3cd5b19.md"))
-        self.assertEqual(lines["check:stamp-present"]["state"], "clear", lines["check:stamp-present"]["evidence"])
-        self.assertIn("1.3.0 on 2026-09-08", lines["check:stamp-present"]["evidence"])
         self.assertEqual(lines["check:stamp-range"]["state"], "open", "1.3.0 is behind the plugin installed")
+        self.assertIn("1.3.0 → ", lines["check:stamp-range"]["evidence"])
 
     @rule("the-record-is-read-as-typed-not-as-templated")
     def test_toil_trackers_longer_heading_still_finds_the_table(self):
@@ -745,18 +765,12 @@ class BindingsSomebodyElseTyped(unittest.TestCase):
         self.assertGreaterEqual(matched, 10, evidence)
 
     @rule("the-record-is-read-as-typed-not-as-templated")
-    def test_toil_trackers_second_table_rows_are_found_in_their_own_words(self):
-        lines = audit(fixture_repo("toil-tracker-3cd5b19.md"))
-        self.assertEqual(lines["check:rule-bound-row"]["state"], "clear", lines["check:rule-bound-row"]["evidence"])
-        self.assertEqual(lines["check:pr-report-row"]["state"], "clear", lines["check:pr-report-row"]["evidence"])
-
-    @rule("the-record-is-read-as-typed-not-as-templated")
     def test_the_reference_repository_reads_without_a_crash_and_truthfully(self):
         lines = audit(fixture_repo("todo-change-c89e9dc.md"))
         self.assertEqual(len(lines), len(doctor.CHECKS), "one line per check the method has, however many that is today")
         self.assertIn("gates: missing", lines["check:ledger-shape"]["evidence"])
-        self.assertEqual(lines["check:stamp-present"]["state"], "open")
-        self.assertEqual(lines["check:second-table"]["state"], "open")
+        self.assertIn("wiring: missing", lines["check:ledger-shape"]["evidence"])
+        self.assertIn("no stamp line", lines["check:ledger-shape"]["evidence"])
 
     @rule("the-record-is-read-as-typed-not-as-templated")
     def test_this_repository_at_1_3_0_is_matched_by_alias(self):
@@ -805,7 +819,6 @@ class BindingsSomebodyElseTyped(unittest.TestCase):
         prose = repo(files={"CLAUDE.md": "# loop\n\nThe `feedback` skill was renamed to `todo` in 0.19.0.\n"})
         lines = audit(prose)
         self.assertEqual(lines["check:skill-names"]["state"], "clear", lines["check:skill-names"]["evidence"])
-        self.assertIn("dated account", lines["check:word-not-a-skill"]["evidence"])
         instruction = repo(files={"CLAUDE.md": "# loop\n\nReport what you found with `/livespec:feedback`.\n"})
         line = audit(instruction)["check:skill-names"]
         self.assertEqual(line["state"], "open")
@@ -820,7 +833,6 @@ class TheHost(unittest.TestCase):
         lines = audit(repo(files={"CLAUDE.md": "# loop\n\nType `/skill:refine-spec` to write the spec.\n"}))
         self.assertEqual(lines["check:skill-names"]["state"], "clear", lines["check:skill-names"]["evidence"])
         self.assertIn("refine-spec", lines["check:skill-names"]["evidence"])
-        self.assertNotIn("refine-spec", lines["check:word-not-a-skill"]["evidence"], "an instruction read as prose")
 
     @rule("an-instruction-in-either-hosts-form-is-read")
     def test_an_old_name_in_pis_form_is_answered_in_pis_form(self):
@@ -967,76 +979,17 @@ class Trees(unittest.TestCase):
     @rule("the-trees-row-is-there")
     def test_bindings_with_no_trees_row_read_open_and_name_the_sitting(self):
         lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_TREES + "\n", "")))
-        self.assertEqual(lines["check:trees-row"]["state"], "open")
-        self.assertIn("setup sitting", lines["check:trees-row"]["evidence"])
+        self.assertEqual(lines["check:key-table-shape"]["state"], "open")
+        self.assertIn("trees", lines["check:key-table-shape"]["evidence"])
         self.assertEqual(lines["check:fresh-tree-green"]["state"], "n/a")
 
     @rule("the-trees-row-is-there")
     def test_a_row_the_context_file_carries_reads_clear_and_hands_the_command_on(self):
         lines = audit(repo())
-        self.assertEqual(lines["check:trees-row"]["state"], "clear", lines["check:trees-row"]["evidence"])
+        self.assertEqual(lines["check:key-table-shape"]["state"], "clear", lines["check:key-table-shape"]["evidence"])
         self.assertEqual(lines["check:fresh-tree-green"]["state"], "unanswered")
         self.assertIn("python3 trees.py new <throwaway>", lines["check:fresh-tree-green"]["evidence"])
         self.assertIn("clean", lines["check:fresh-tree-green"]["evidence"])
-
-    @rule("the-trees-row-is-there")
-    def test_a_context_file_that_never_learned_the_command_reads_open(self):
-        lines = audit(repo(files={"CLAUDE.md": "# The loop\n\n`/livespec:refine-spec` writes the spec.\n"}))
-        self.assertEqual(lines["check:trees-row"]["state"], "open")
-        self.assertIn("CLAUDE.md", lines["check:trees-row"]["evidence"])
-
-
-class Claims(unittest.TestCase):
-    """The marker that says an issue is taken, read back by the tool. See specs/changes/0074."""
-
-    @rule("the-claim-row-is-there")
-    def test_bindings_with_no_claim_row_read_open_and_name_the_sitting(self):
-        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM + "\n", "")))
-        self.assertEqual(lines["check:claim-row"]["state"], "open")
-        self.assertIn("setup sitting", lines["check:claim-row"]["evidence"])
-        self.assertEqual(lines["check:claims-in-flight"]["state"], "n/a")
-
-    @rule("the-claim-row-is-there")
-    def test_a_row_naming_a_label_reads_clear_and_hands_the_label_on(self):
-        lines = audit(repo())
-        self.assertEqual(lines["check:claim-row"]["state"], "clear", lines["check:claim-row"]["evidence"])
-        self.assertIn("`in-progress`", lines["check:claim-row"]["evidence"])
-        self.assertEqual(lines["check:claims-in-flight"]["state"], "unanswered")
-        self.assertIn("gh issue list --label in-progress", lines["check:claims-in-flight"]["evidence"])
-        self.assertIn("release none", lines["check:claims-in-flight"]["evidence"])
-
-    @rule("the-claim-row-is-there")
-    def test_a_label_with_a_space_is_the_marker_and_the_commands_are_not(self):
-        spaced = (
-            "| **Claiming an issue** | the GitLab label `in progress`, which already existed: "
-            "`glab issue update <n> --label \"in progress\"` puts it on, `--unlabel \"in progress\"` takes it off, "
-            "`glab issue list --label \"in progress\"` lists the claims |"
-        )
-        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, spaced)))
-        self.assertEqual(lines["check:claim-row"]["state"], "clear", lines["check:claim-row"]["evidence"])
-        self.assertIn("`in progress`", lines["check:claim-row"]["evidence"])
-        self.assertIn("carrying `in progress`", lines["check:claims-in-flight"]["evidence"])
-        self.assertIn('glab issue list --label "in progress"', lines["check:claims-in-flight"]["evidence"])
-
-    @rule("the-claim-row-is-there")
-    def test_a_row_naming_only_commands_and_flags_names_no_marker(self):
-        commands = "| **Claiming an issue** | `gh issue edit <n> --add-label x` puts it on, `--remove-label x` takes it off |"
-        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, commands)))
-        self.assertEqual(lines["check:claim-row"]["state"], "open")
-
-    @rule("the-claim-row-is-there")
-    def test_a_repository_with_no_tracker_decides_the_row_and_reads_nothing(self):
-        decided = "| **Claiming an issue** | not applicable, decided: there is no tracker |"
-        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, decided)))
-        self.assertEqual(lines["check:claim-row"]["state"], "clear")
-        self.assertEqual(lines["check:claims-in-flight"]["state"], "n/a")
-
-    @rule("the-claim-row-is-there")
-    def test_a_row_naming_no_marker_reads_open(self):
-        vague = "| **Claiming an issue** | we put a label on it |"
-        lines = audit(repo(inject.green_bindings(INSTALLED).replace(inject.ROW_CLAIM, vague)))
-        self.assertEqual(lines["check:claim-row"]["state"], "open")
-
 
 class Stacks(unittest.TestCase):
     """Where a stacked pull request lands, read back by the audit. See specs/changes/0075."""
@@ -1106,29 +1059,6 @@ class TheWholeContextFile(unittest.TestCase):
         root = repo()
         inject.as_git_history(root, [("fix the thing", {"src/app.js": "// fixed\n"})])
         self.assertIn("carry spec before code", audit(root)["check:loop-per-claude-md"]["evidence"])
-
-
-class ReadBackAge(unittest.TestCase):
-    """A read-back dated before the last audit was not read again by it. See specs/changes/0103."""
-
-    def aged(self, audited):
-        root = repo(inject.green_bindings(INSTALLED) + "\nBranch protection: **last read back on 2026-01-01**.\n")
-        (root / "specs" / "setup" / "audit.md").write_text(f"**Audited {audited} · livespec 1.0.0 · stamp 1.0.0 · HEAD abc1234 · audit 2**\n")
-        return audit(root)["check:read-back-age"]
-
-    @rule("a-read-back-ages-from-the-last-audit")
-    def test_older_than_the_last_audit_is_open(self):
-        line = self.aged("2026-04-01")
-        self.assertEqual(line["state"], "open")
-        self.assertIn("L", line["evidence"]); self.assertIn("2026-01-01", line["evidence"])
-
-    @rule("a-read-back-ages-from-the-last-audit")
-    def test_moved_by_the_last_audit_is_clear(self):
-        self.assertEqual(self.aged("2026-01-01")["state"], "clear")
-
-    @rule("a-read-back-ages-from-the-last-audit")
-    def test_no_audit_yet_is_not_applicable(self):
-        self.assertEqual(audit(repo())["check:read-back-age"]["state"], "n/a")
 
 
 class KeyTable(unittest.TestCase):

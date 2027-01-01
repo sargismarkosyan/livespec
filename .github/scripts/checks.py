@@ -593,7 +593,7 @@ if doctor is not None and ids_page.exists():
     tool = {row["id"]: row for row in doctor.registry()}
     for missing in sorted(set(tool) - set(table)):
         fail(rel(ids_page), f"the tool performs {missing} and the id table does not name it; the list is one list")
-    for extra in sorted(set(table) - set(tool)):
+    for extra in sorted(i for i in set(table) - set(tool) if table[i]["retired"] in releaselib.UNRETIRED):
         fail(rel(ids_page), f"names {extra} and no function in tools/doctor.py answers it")
     for row_id in sorted(set(tool) & set(table)):
         for column in ("kind", "severity", "aliases", "meaning"):

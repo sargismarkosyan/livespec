@@ -52,11 +52,12 @@ headers and the stamp line below, so keep those as they are.
 
 ## Gate wiring
 
-**Reconciled against livespec <version> on <date>.** One row per gate the
-method names — including the ones not wired, which is the half a repository
-otherwise forgets. A gate this repository has that the method does not name
-gets a row too, with the `local:` prefix: held to the same states, required by
-nothing.
+**Reconciled against livespec <version> on <date>.** The gate copied from
+livespec needs no row for what it decides by itself, so these are the rows it
+cannot answer. **A repository with a gate of its own** has a row for every gate
+the method names, wired or not: `doctor.py --reshape` prints them. A gate the
+method does not name gets the `local:` prefix: held to the same states,
+required by nothing.
 
 A row reads *automated* (and names the command), *unobserved* (wired, and
 nothing has yet watched it refuse a change), *not applicable* (with the reason
@@ -70,33 +71,12 @@ reads `—`. The stamp line above reads the oldest of them.
 
 | id | gate | state | evidence | reconciled |
 |---|---|---|---|---|
-| `gate:rule-to-test` | a live rule no test claims | <state> | <command, or why not> | <version> |
-| `gate:test-to-rule` | a test claiming a rule that does not exist | | | <version> |
-| `gate:planned-unclaimed` | a `@planned` rule or workflow that is claimed | | | <version> |
-| `gate:feature-to-workflow` | a feature naming no workflow, or one that does not exist | | | <version> |
-| `gate:workflow-to-feature` | a workflow claimed by no feature | | | <version> |
-| `gate:workflow-walked` | a workflow walked by no test | | | <version> |
-| `gate:workflow-to-persona` | a workflow naming no live persona | | | <version> |
-| `gate:persona-to-workflow` | a persona named by no workflow | | | <version> |
-| `gate:journey-to-workflow` | a journey naming a workflow that does not exist | | | <version> |
-| `gate:workflow-to-journey` | a workflow naming no journey — warns, does not fail | | | <version> |
-| `gate:workflow-to-phase` | a workflow naming a phase that no journey it names has | | | <version> |
-| `gate:structure` | one feature per file, unique ids, every rule with an example, no example outside a rule | | | <version> |
 | `gate:coverage` | lines, branches, functions | | | <version> |
-| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | | | <version> |
-| `gate:boundary-fake-suite` | a fake row naming no suite against the real thing | | | <version> |
-| `gate:boundary-recorded-age` | a recorded row past its age | | | <version> |
-| `gate:boundaries-table` | rule-bound tests present and no boundaries table | | | <version> |
-| `gate:crossing-names-a-boundary` | a rule tagged `@crosses:` a boundary the bindings have no row for | | | <version> |
-| `gate:feature-to-feature` | a feature using a feature that does not exist | | | <version> |
+| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | | <`doubles` in `gate.json`: a pattern for each boundary below reading real> | <version> |
 | `gate:workflow-budget` | a count a workflow walk makes past its budget | | | <version> |
 | `gate:workflow-regression-answered` | a walk past its allowance the pull request does not answer | | | <version> |
-| `gate:context-file-ceiling` | the context file past the ceiling the bindings name, or with no ceiling row | | | <version> |
-| `gate:part-past-its-ceiling` | a part larger than the ceiling the bindings name, or no Ceilings row | | | <version> |
-| `gate:context-file-shape` | the context file missing, or without its loop, its commands, or its pointer to the bindings | | | <version> |
-| `gate:skipped-test-claims-nothing` | a rule-bound test marked skipped, focused or expected to fail claims no rule | | | <version> |
 | `gate:fewer-ran-than-exist` | the runner reporting fewer rule-bound tests than the tree holds | | | <version> |
-| `gate:verified-to-fire` | every gate broken on purpose and seen to fire | | | <version> |
+| `gate:verified-to-fire` | every gate broken on purpose and seen to fire | <state> | <`gate.py --prove` in the verification command, and the pipeline running it — unobserved until it has refused a change here> | <version> |
 
 ### The wiring that must never gate
 

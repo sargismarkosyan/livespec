@@ -674,11 +674,11 @@ FAULTS = [
     # that does not exist; the same id twice is two rows for one promise. See
     # specs/changes/0041.
     ("an id whose since names a release the changelog does not have", CHECKS,
-     lambda r: edit(r, "method/requirements.md", "| `check:stamp-present` | mechanical | 0.0.0 |",
-                    "| `check:stamp-present` | mechanical | 0.0.9 |"),
+     lambda r: edit(r, "method/requirements.md", "| `check:stamp-range` | mechanical | 0.0.0 |",
+                    "| `check:stamp-range` | mechanical | 0.0.9 |"),
      "fails", "has no CHANGELOG.md entry; an audit would report"),
     ("the same id twice in the id table", CHECKS,
-     lambda r: duplicate_row(r, "method/requirements.md", "| `check:stamp-present` |"),
+     lambda r: duplicate_row(r, "method/requirements.md", "| `check:stamp-range` |"),
      "fails", "appears twice"),
     # The tool and the table are one list, and the tests are bound to rules.
     # See specs/changes/0041, part two.
@@ -686,7 +686,7 @@ FAULTS = [
      lambda r: drop_row(r, "method/requirements.md", "| `check:ledger-shape` |"),
      "fails", "the tool performs check:ledger-shape and the id table does not name it"),
     ("an id in the table no function answers", CHECKS,
-     lambda r: edit(r, "method/requirements.md", "| `check:stamp-present` |", "| `check:ghost` | mechanical | 0.0.0 | record | — | | nobody answers this |\n| `check:stamp-present` |"),
+     lambda r: edit(r, "method/requirements.md", "| `check:stamp-range` |", "| `check:ghost` | mechanical | 0.0.0 | record | — | | nobody answers this |\n| `check:stamp-range` |"),
      "fails", "names check:ghost and no function"),
     # A skill a strict YAML reader refuses is dropped whole, and Pi says nothing
     # when it does; refine-workflows was invisible there for eleven versions
@@ -837,51 +837,29 @@ DOCTOR_FAULTS = [
      lambda r: edit(r, "specs/setup/README.md", "| id | gate | state | evidence | reconciled |\n|---|---|---|---|---|", "| Gate | State | Wired by, or why not |\n|---|---|---|"), "open"),
     ("a ledger with no reconciled column", "check:ledger-shape",
      lambda r: edit(r, "specs/setup/README.md", "| id | gate | state | evidence | reconciled |", "| id | gate | state | evidence |"), "open"),
-    ("a stamp line that is not its oldest row", "check:stamp-derived",
+    ("a stamp line that is not its oldest row", "check:ledger-shape",
      lambda r: edit(r, "specs/setup/README.md", "livespec 0.0.0 on", "livespec 9.9.9 on"), "open"),
-    ("a ledger with no stamp line", "check:stamp-present",
+    ("a ledger with no stamp line", "check:ledger-shape",
      lambda r: edit(r, "specs/setup/README.md", "**Reconciled against livespec 0.0.0 on 2026-01-01.**", ""), "open"),
     ("a stamp behind the plugin installed", "check:stamp-range",
      lambda r: (edit(r, ".claude-plugin/plugin.json", '"version": "0.0.0"', '"version": "0.0.1"'),
                 edit(r, "CHANGELOG.md", "## 0.0.0 — 2026-01-01", "## 0.0.1 — 2026-01-02\n\nA later release.\n\n## 0.0.0 — 2026-01-01")), "open"),
-    ("a stamp ahead of the plugin installed", "check:stamp-ahead",
+    ("a stamp ahead of the plugin installed", "check:stamp-range",
      lambda r: edit(r, "specs/setup/README.md", "livespec 0.0.0 on", "livespec 9.9.9 on"), "open"),
-    ("a stamp that is not at the plugin installed", "check:range-empty-said",
-     lambda r: edit(r, "specs/setup/README.md", "livespec 0.0.0 on", "livespec 9.9.9 on"), "n/a"),
-    ("a changelog the tool cannot read", "check:changelog-reachable",
+    ("a changelog the tool cannot read", "check:stamp-range",
      lambda r: edit(r, "CHANGELOG.md", "## 0.0.0 — 2026-01-01", "## 0.0.0"), "open"),
-    ("a row in a state of somebody's own", "check:row-state-legal",
+    ("a row in a state of somebody's own", "check:ledger-shape",
      lambda r: edit(r, "specs/setup/README.md", ROW_STRUCTURE, ROW_STRUCTURE.replace("| automated |", "| maybe |")), "open"),
-    ("an automated row naming no command", "check:row-evidence",
+    ("an automated row naming no command", "check:ledger-shape",
      lambda r: edit(r, "specs/setup/README.md", ROW_STRUCTURE, ROW_STRUCTURE.replace("`python3 gate.py`", "the gate")), "open"),
     ("a not-applicable reason the tree contradicts", "check:na-vs-tree",
      lambda r: edit(r, "specs/setup/README.md", ROW_COVERAGE, ROW_COVERAGE.replace("no coverage here", "no personas exist")), "open"),
     ("a gate with no row", "check:row-per-gate",
      lambda r: edit(r, "specs/setup/README.md", ROW_STRUCTURE + " 0.0.0 |\n", ""), "open"),
-    ("a recording past its age", "check:recorded-age",
-     lambda r: edit(r, "specs/setup/README.md", ROW_CLOCK, "| `boundary:clock` | the clock | recorded | 0001 | recordings from 2020-01-01, allowed 30 days |"), "open"),
     ("a mocked row two changes old", "check:mocked-clock",
      lambda r: write(r, "specs/changes/0003-later.md", "# Spec 0003\n"), "open"),
-    ("no table for the wiring that must never gate", "check:second-table",
-     lambda r: edit(r, "specs/setup/README.md", WIRING_HEADING, "### Two rows that used to be a table"), "open"),
-    ("the second table losing the report's row", "check:pr-report-row",
+    ("the second table losing the report's row", "check:row-per-gate",
      lambda r: edit(r, "specs/setup/README.md", ROW_PR_REPORT + " 0.0.0 |\n", ""), "open"),
-    ("the second table losing the measure's row", "check:rule-bound-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_RULE_BOUND + " 0.0.0 |\n", ""), "open"),
-    ("the second table losing the run's row", "check:run-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_RUN + " 0.0.0 |\n", ""), "open"),
-    ("the second table losing the walk's row", "check:walk-cost-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_WALK + " 0.0.0 |\n", ""), "open"),
-    ("no row saying a sketch is owed", "check:sketch-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_SKETCH + "\n", ""), "open"),
-    ("the sketch row and the picture row saying one thing", "check:picture-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_SKETCH, "| **A sketch is owed** | a screenshot of the list, on docs/screenshots/ |"), "open"),
-    ("no row saying where trees live", "check:trees-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_TREES + "\n", ""), "open"),
-    ("a trees command the context file does not carry", "check:trees-row",
-     lambda r: write(r, "CLAUDE.md", CONTEXT_FILE.replace("python3 trees.py new <name>   # a tree for the next change\n", "")), "open"),
-    ("no row saying how an issue is claimed", "check:claim-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_CLAIM + "\n", ""), "open"),
     ("a record instructing by a skill this plugin no longer has", "check:skill-names",
      lambda r: write(r, "CLAUDE.md", "# The loop\n\nReport what you found with `/livespec:feedback`.\n"), "open"),
     ("an AGENTS.md beside the CLAUDE.md the gates hold", "check:one-context-file",
@@ -889,12 +867,8 @@ DOCTOR_FAULTS = [
     ("a row deferred across two changes", "check:deferred-clock",
      lambda r: (edit(r, "specs/setup/README.md", ROW_STRUCTURE, "| `gate:structure` | structure | deferred | since 0001 — later |"),
                 write(r, "specs/changes/0003-later.md", "# Spec 0003\n")), "open"),
-    ("a local hook given a row", "check:hook-no-row",
-     lambda r: edit(r, "specs/setup/README.md", ROW_STRUCTURE, ROW_STRUCTURE + "\n| `local:hook` | the pre-push hook | automated | `.githooks/pre-push` |"), "open"),
     ("a key row the template carries, missing", "check:key-table-shape",
      lambda r: edit(r, "specs/setup/README.md", "| **Before the push** | none |\n", ""), "open"),
-    ("a read-back older than the last audit", "check:read-back-age",
-     lambda r: write(r, "specs/setup/audit.md", "**Audited 2026-02-01 · livespec 1.0.0 · stamp 1.0.0 · HEAD abc1234 · audit 1**\n"), "open"),
     ("a Pi pin on a branch", "check:host-pin-current",
      lambda r: write(r, ".pi/settings.json", '{"packages": ["git:github.com/sargismarkosyan/livespec@main"]}\n'), "open"),
     ("a copied gate somebody edited", "check:gate-current",
@@ -903,8 +877,6 @@ DOCTOR_FAULTS = [
      lambda r: write(r, ".pi/settings.json", '{"packages": []}\n'), "open"),
     ("a change merged with no spec and no issue", "check:loop-followed",
      lambda r: as_git_history(r, [("fix the thing", {"src/app.js": "// fixed\n"})]), "open"),
-    ("a change outside the record in the working tree", "check:record-only",
-     as_git_repo_with_a_stray_change, "open"),
 ]
 
 
@@ -986,7 +958,6 @@ def validate_control(root: Path) -> None:
     assert code == 0, f"the finished fixture record was refused:\n{output}"
     record = root / "specs" / "setup" / "audit.md"
     assert record.exists(), "the record was not written where the bindings say"
-    assert "| `check:read-back-or-not` | clear |" in record.read_text(), "the generated line was not answered"
     assert output.startswith("# Audit — "), "the reply is not generated from the record"
     assert "## Decided — " in output and "## Open — 0" in output, "the reply's sections are missing"
     assert "/livespec:setup" not in output, "the green fixture was sent to a sitting"
@@ -1024,7 +995,7 @@ def doctor_control(root: Path) -> None:
     edit(root, "specs/setup/README.md", "`python3 gate.py trace`", f"`touch {mark}`")
     states = audit_fixture(root)
     assert not mark.exists(), "the tool ran a command it read from the bindings"
-    assert "unanswered" == states.get("check:real-not-doubled"), "the planted command was not handed to a mind"
+    assert "unanswered" == states.get("check:real-starts-here"), "the planted command was not handed to a mind"
 
 
 

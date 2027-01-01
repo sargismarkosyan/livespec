@@ -51,7 +51,7 @@ Every skill reads this file before it assumes a command.
 | **Context file** | `CLAUDE.md` — the one instructions file here; no `AGENTS.md` beside it. Named since [`0079`](../changes/0079-the-file-the-harness-reads.md), so the gates and the audit read this file by the row, not by a guess |
 | **Where the plugin is enabled** | Claude Code: [`.claude/settings.json`](../../.claude/settings.json) enables `livespec@livespec`; which copy that names is registered per machine, never committed ([`README.md`](../../README.md#working-on-the-method-itself)). Pi: [`.pi/settings.json`](../../.pi/settings.json) declares `".."`, this checkout, resolved from the settings file, so every tree loads its own skills; read only once the folder is trusted. Since [`0092`](../changes/0092-the-plugin-held-to-itself.md) |
 | **Context file ceiling** | **121 lines**, read with `wc -l CLAUDE.md`, the size the file was when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged. Raised only in the change that needs the room, with the reason in that change's spec, and never above the two hundred [`claude-md.md`](../../method/claude-md.md#length) allows. Read by `gate.py`: a file past it fails the build, and so does this table without the row. `check:loop-per-claude-md` still hands the prose to a mind |
-| **Ceilings** | `skills/` 2,472 lines · `method/` 1,718 lines · `templates/` 799 lines · `tools/` 3,377 lines · `extensions/` 33 lines · `.github/scripts/` 3,396 lines · `harnesses/` 142 lines · `specs/features/` 1,418 lines — each set from the size of the part when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged and moved since by the changes that needed it. That change took `.github/scripts/` down from 5,958 lines and `specs/features/` from 3,590. Counted by `gate.py` in the lines of the text files under the part, caches and hidden directories skipped. Lowered when a part shrinks, raised only in the change that needs the room; the reason is in that change's own spec, and the numbers before this one are in this file's history |
+| **Ceilings** | `skills/` 1,673 lines · `method/` 1,720 lines · `templates/` 779 lines · `tools/` 3,074 lines · `extensions/` 33 lines · `.github/scripts/` 3,367 lines · `harnesses/` 156 lines · `specs/features/` 1,389 lines — each set from the size of the part when [`2027-01-01-take-the-evals-out`](../changes/2027-01-01-take-the-evals-out.md) merged and moved since by the changes that needed it. That change took `.github/scripts/` down from 5,958 lines and `specs/features/` from 3,590. Counted by `gate.py` in the lines of the text files under the part, caches and hidden directories skipped. Lowered when a part shrinks, raised only in the change that needs the room; the reason is in that change's own spec, and the numbers before this one are in this file's history |
 | **Deliverable of a version** | the pull request description. No picture in any form — see *What does not apply* |
 | **Manifest validation** | `.github/scripts/validate-manifest.sh .` and `… ./.claude-plugin/plugin.json` (`claude plugin validate` minus two named warnings), `claude plugin validate ./skills --strict` — offline, no credentials |
 | **Pull request template** | *none*, decided: GitHub fills a new pull request from no template here — `.github/` holds issue templates only, read 2026-11-23. The release copies `## Changelog` from a body verbatim into `CHANGELOG.md` (`releaselib.py`); *What a contributor owes a release* says when it is owed. Since [`2026-11-23-the-template-on-record`](../changes/2026-11-23-the-template-on-record.md) |
@@ -369,35 +369,21 @@ numbers, which is [`0022`](../changes/0022-nobody-types-the-record.md).
 | a ledger with no stamp line | fails | ✔ |
 | a stamp behind the plugin installed | fails | ✔ |
 | a stamp ahead of the plugin installed | fails | ✔ |
-| a stamp that is not at the plugin installed | fails | ✔ |
 | a changelog the tool cannot read | fails | ✔ |
 | a row in a state of somebody's own | fails | ✔ |
 | an automated row naming no command | fails | ✔ |
 | a not-applicable reason the tree contradicts | fails | ✔ |
 | a gate with no row | fails | ✔ |
-| a recording past its age | fails | ✔ |
 | a mocked row two changes old | fails | ✔ |
-| no table for the wiring that must never gate | fails | ✔ |
 | the second table losing the report's row | fails | ✔ |
-| the second table losing the measure's row | fails | ✔ |
-| the second table losing the run's row | fails | ✔ |
-| the second table losing the walk's row | fails | ✔ |
-| no row saying a sketch is owed | fails | ✔ |
-| the sketch row and the picture row saying one thing | fails | ✔ |
-| no row saying where trees live | fails | ✔ |
-| a trees command the context file does not carry | fails | ✔ |
-| no row saying how an issue is claimed | fails | ✔ |
 | a record instructing by a skill this plugin no longer has | fails | ✔ |
 | an AGENTS.md beside the CLAUDE.md the gates hold | fails | ✔ |
 | a row deferred across two changes | fails | ✔ |
-| a local hook given a row | fails | ✔ |
 | a key row the template carries, missing | fails | ✔ |
-| a read-back older than the last audit | fails | ✔ |
 | a Pi pin on a branch | fails | ✔ |
 | a copied gate somebody edited | fails | ✔ |
 | a host in use that loads no livespec | fails | ✔ |
 | a change merged with no spec and no issue | fails | ✔ |
-| a change outside the record in the working tree | fails | ✔ |
 | a record one line short | fails | ✔ |
 | a judgment nobody made | fails | ✔ |
 | a state of somebody's own | fails | ✔ |

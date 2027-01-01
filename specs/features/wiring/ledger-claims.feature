@@ -1,19 +1,6 @@
 @feature:wiring-ledger-claims @workflow:adopt-the-process
 Feature: What a gate wiring ledger is allowed to claim
 
-  @rule:a-read-back-ages-from-the-last-audit
-  Rule: A date the bindings say something outside the tree was read back on is no older than the last audit, which reads it again and moves the date
-
-    Example: a read-back no audit read again
-      Given bindings saying branch protection was read back months before the last audit
-      When the wiring is audited
-      Then the read-back is reported open, with its line and its date
-
-    Example: every read-back moved by the last audit
-      Given bindings whose read-back dates are the day of the last audit
-      When the wiring is audited
-      Then nothing about their age is reported
-
   @rule:the-key-table-is-held-to-the-template
   Rule: Every row of the template's key table is in the bindings, by its own name or, where graded cases prove the rules, by the graded-case form the template names beside it
 
