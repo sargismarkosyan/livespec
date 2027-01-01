@@ -117,11 +117,9 @@ serves the job better is the most valuable thing this skill produces.
   live workflow, every workflow must be claimed by a feature and walked by a
   test, every persona must be named by a workflow or tagged `@retired`. The
   command that runs it is in `specs/setup/README.md`.
-- **Did that just change `specs/workflows/` or `specs/personas/`?** Then stop treating it
-  as part of this spec. Those two say what the product *is* and who it is *for*;
-  a button is downstream of them, and the edit you just made is the larger of the
-  two changes on the table however small the diff looks. It gets confirmed on its
-  own, before the spec is — see the hand-back.
+- **Did that just change `specs/workflows/` or `specs/personas/`?** Those two say what the
+  product *is* and who it is *for*, so the edit is the larger of the two changes on the
+  table however small the diff looks. The brief opens with it — see the hand-back.
 
   **If it is bigger than a line, it is not this skill's work at all.** Re-cutting
   the workflows, adding, amending or retiring a persona, a journey that no
@@ -295,8 +293,9 @@ from implementations.
 
 ### Hand over a brief they can decide from
 
-About ten lines in the chat, in plain words, that somebody can say yes to without
-opening a file:
+**At most ten lines** in the chat, in plain words, that somebody can say yes to without
+opening a file. A line an item, two where they must choose; branches, commits, claims and
+what the gate says are not the decision, and stay out:
 
 1. what goes wrong, and for whom;
 2. what will be different;
@@ -410,28 +409,16 @@ address — the same link, or the same file path rewritten where it stands — s
 reader is never holding two. That address is the whole reason this is a page and
 not a summary typed into the terminal.
 
-### If `specs/workflows/` or `specs/personas/` changed, confirm that first
+### If `specs/workflows/` or `specs/personas/` changed, that comes first in the brief
 
-**Separately, and before the spec's own approval.** These edits never arrive on
-their own — they ride inside a spec nominally about something else, and a single
-"approved" covers both, with the larger half being the one nobody was looking at.
+These edits ride inside a spec nominally about something else, and a yes to the brief
+covers them too, so the brief **opens with them**: the line as it reads now beside how it
+would, and what that newly allows or rules out.
 
-Show it by itself:
-
-- the diff, or the paragraph as it now reads;
-- one line on what it changes about who this is for, or what they do;
-- what that newly allows in the product, or newly rules out.
-
-Then ask for that alone — one plain line, same as below, never a multiple choice.
-Only once it is confirmed does the spec's own approval get asked for. **If the
-reader reviews one thing in this round, it is this**, and the two questions must
-not be merged into one for tidiness.
-
-A rewrite is not the only way this fires. Adding a workflow, retiring one,
-adding a persona, amending `spec.md`'s always-list, or amending a
-persona boundary all count. Adding a `@workflow:` tag to a feature does not — the
-gate checks that one, and it is a claim about the feature rather than about the
-workflow.
+**Only what changes who the product is for, or what it refuses, is asked alone**, before
+the brief: a persona added or redrawn, a workflow added or retired, `spec.md`'s always-list.
+Show it by itself and wait. A workflow's wording that follows from the request is not that.
+Adding a `@workflow:` tag to a feature is neither; the gate checks that one.
 
 ### Ask for approval in one plain line
 

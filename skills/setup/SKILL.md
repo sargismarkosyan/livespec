@@ -137,7 +137,12 @@ waits for the skill that owns it.
 **A repository with a gate of its own may keep it**, held to the same faults:
 `gate.py --prove --with "<their command>"`. Show what it let through. Keep theirs
 where that is nothing, or offer to replace it; never run two over the same rules.
-Where the pipeline has no Python, say so and do the same.
+Where that command refuses the sample itself, it prints the faults instead: compare them
+with the ones their own fault run breaks, and show what is missing. Where the pipeline has
+no Python, say so and do the same.
+
+**Their gate staying does not rule out the file.** `gate.py --page` and `gate.py --promised`
+read what it does not, and check no rule twice. Copy it in for those, with a `gate.json`.
 
 **Give tests a way to name their rule**: a helper around the runner's grouping call,
 `rule('<id>', …)` and `workflow('<id>', …)`, that throws where the test is written if
@@ -188,9 +193,9 @@ the questions below: what sits after a question is lost first.
 
 `gate.py --page <file>` writes one HTML page from the specs and the tests: every rule,
 the change it came with, the tests that hold it, the agent's decisions nobody has looked
-at, and what is known to be unchecked. Have the pipeline write it on every merge to main
-and keep it where the person already opens things: the platform's pages, or a build
-artifact. It holds what the specs say, so **it is never more public than the repository**;
+at, and what is known to be unchecked. Have the pipeline write it on every merge to main,
+or wherever it already runs where nothing runs on main, and keep it where the person
+already opens things: the platform's pages, or a build artifact. It holds what the specs say, so **it is never more public than the repository**;
 publishing it anywhere new is theirs to say yes to. It fails nothing.
 
 ### The cost of each workflow walk
@@ -434,10 +439,25 @@ Look for an open one first, here and in each tree, and **resume it**.
    asks of this ledger, from the id table and not from the changelog. `--plan --write` opens
    the transaction, or extends an open one; commit it. Wiring the report left open is owed
    the same way.
-3. **Each item, one at a time.** Show the change and wait for a yes. Wire it, break it on
-   purpose and watch it fire, run the verification command, write the outcome and its
-   evidence on the item's line, and commit both, green. Outcomes: *wired*, *reproven*,
-   *built*, *deferred*, *decided*, *retired*, *failed*.
+3. **One brief, one yes.** In one message of at most fifteen lines: what changes for the
+   person, then only the questions that are theirs, each with what you recommend and why.
+   Theirs is what changes how they work, costs them something, or touches a setting or the
+   outside. The rest you decide, and list in the pull request as the agent's; what you ran,
+   filed and committed goes there too. **The brief waits for no slow check**: start it, such
+   as the fresh tree, in the background, and answer its line before step 5. A yes takes every
+   recommendation. **Then go on to a green pull request without stopping**, except for an answer
+   that turns out wrong.
+4. **Each item.** Wire it, break it on purpose and watch it fire, write the outcome and its
+   evidence on the item's line, and commit both, green. Outcomes: *wired*, *reproven*, *built*,
+   *deferred*, *decided*, *retired*, *failed*.
+   - **Their own copy of the loop comes first**, item or not. The context file and the process
+     notes restate the method, and an agent reads them before it: a step that still asks for
+     what [the loop](../../method/process.md) no longer does wins every time. Go
+     through them sentence by sentence, the rules under the loop included, and look hardest
+     where theirs asks for a yes, orders a spec, or ends the session. Correct the copy, or
+     replace it with the link. **A skill of theirs that a step names is read too**, and not
+     changed: where it waits for a yes of its own, such as before filing an issue, the brief
+     asks whether the request may count as that yes.
    - *Retired*: drop the row, with what it named here — its command, its fault, the prose
      about it.
    - **A newer gate** (`gate-current`): replace the copied file whole, and run `--prove`.
@@ -448,10 +468,10 @@ Look for an open one first, here and in each tree, and **resume it**.
      row is asked for, as in section 2.
    - **A repository with a gate of its own** is offered the shipped one. With a yes, prove it,
      then drop the rows it answers for.
-4. **Report again**, `--validate` it, then `python3 <plugin root>/tools/doctor.py --finalize`:
+5. **Report again**, `--validate` it, then `python3 <plugin root>/tools/doctor.py --finalize`:
    it raises what was answered, returns to *pending* what the record still finds, and closes
    the transaction when nothing is. Report once more and commit: *livespec audit after A → B*.
-5. **Open one pull request**, *livespec A → B*, naming both audits, each item with its outcome,
+6. **Open one pull request**, *livespec A → B*, naming both audits, each item with its outcome,
    and what is still pending. Merging is the person's.
 
 **Where the repository pins livespec for Pi**, the pin bounds the ledger: no row is raised

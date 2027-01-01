@@ -328,8 +328,9 @@ Closes #12
 
 - Spec commits use the same prefix and land **before** their implementation.
 - Setup and tooling commits have no change spec; describe them plainly.
-- **Never commit a state that fails verification.** Every commit is a picture
-  candidate, and finding out locally is cheaper than on the pull request.
+- **Never commit a state that fails the tests it touches or the quick checks.**
+  Every commit is a picture candidate. The whole verification
+  [runs once, before the push](testing.md#and-again-before-it-leaves-this-machine).
 
 ## Issues
 

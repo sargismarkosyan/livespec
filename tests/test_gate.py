@@ -108,8 +108,20 @@ class Elsewhere(unittest.TestCase):
     @rule("a-gate-is-held-to-the-same-faults")
     def test_a_gate_that_is_red_already_proves_nothing(self):
         code, out = self.gate("--prove", "--with", "false")
+        self.assertEqual(code, 2, out)
+        self.assertIn("refuses the sample before anything in it is broken", out)
+        self.assertIn("• live rule with no test", out)
+        self.assertNotIn("missed", out)
+
+    @rule("a-gate-is-held-to-the-same-faults")
+    def test_another_reader_gets_one_tag_a_line_and_the_installed_packages(self):
+        (self.root / "node_modules").mkdir()
+        (self.root / "node_modules" / "there").write_text("")
+        # Red on a line with two tags, or without the packages; otherwise green, so the faults are what it misses.
+        (self.root / "theirs.sh").write_text("test -e node_modules/there && ! grep -Eq '@[a-z].* @' specs/features/gate-sample.feature\n")
+        code, out = self.gate("--prove", "--with", "sh theirs.sh")
         self.assertEqual(code, 1, out)
-        self.assertIn("red before anything is broken", out)
+        self.assertIn("✘ live rule with no test", out)
 
     @rule("a-setting-that-reads-nothing-is-refused")
     def test_a_pattern_that_misses_its_own_example_is_refused(self):

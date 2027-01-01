@@ -5,6 +5,7 @@
     python3 gate.py --spec              # only the reading: fast, runs nothing
     python3 gate.py --json              # the counts, for a report
     python3 gate.py --page product.html # what is built, and why, as one page to read
+    python3 gate.py --promised          # only `promised` below, beside a gate of your own
     python3 gate.py --prove             # break a copy of this repository on purpose, once per fault
     python3 gate.py --prove --with "npm run trace"   # the same faults, against a gate of your own
 
@@ -659,6 +660,7 @@ th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:
 th{font-size:14px;color:var(--soft);font-weight:600}th:first-child{width:52%}
 code{font:.88em ui-monospace,monospace;background:var(--wash);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 li{margin:6px 0;max-width:80ch}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer}summary h2{display:inline;margin:0 8px 0 4px;font-size:20px}
 """
 
 
@@ -685,7 +687,7 @@ def change_specs(root: Path) -> list[dict]:
     specs = []
     for path in sorted((root / "specs" / "changes").glob("*.md")):
         text = path.read_text(encoding="utf-8")
-        title = re.search(r"^# (?:Spec )?(?:[\d-]+:?\s*(?:—\s*)?)?(.+)$", text, re.M)
+        title = re.search(r"^# (?:(?:Spec|Change) )?(?:[\d-]+:?\s*(?:—\s*)?)?(.+)$", text, re.M)
         decided = [b for part in DECIDED_BY_AGENT.findall(text) for b in BULLET.findall(part)]
         unchecked = NOT_CHECKED.search(text)
         specs.append({
@@ -695,7 +697,7 @@ def change_specs(root: Path) -> list[dict]:
             "decided": [b for b in decided if not b.startswith("<") and not LOOKED_AT.search(b.strip())],
             "unchecked": unchecked[1] if unchecked and not unchecked[1].startswith("<") else "",
         })
-    return [s for s in specs if not s["path"].endswith("/README.md")]
+    return [s for s in specs if not re.search(r"/[A-Z_]+\.md$", s["path"])]  # README, TEMPLATE
 
 
 def page(root: Path, got: dict) -> str:
@@ -723,18 +725,19 @@ def page(root: Path, got: dict) -> str:
         return (f"<h3>{link(where, doc['name'])}</h3><div class=wide><table><tr><th>What it promises</th><th>Came with</th><th>Held by</th></tr>"
                 + "".join(rows) + "</table></div>")
 
+    count = lambda n, one: f"{n} {one if n == 1 else one + 's'}"
     body, shown = [], set()
     for value, entry in got["workflows"].items():
         doc = entry["doc"]
-        body.append(f"<h2>{prose(doc['name'])}</h2><p class=soft>For {html.escape(', '.join(entry['personas']) or 'nobody')}."
-                    + (" Planned, not built yet." if entry["planned"] else "") + "</p>")
-        for feature in got["features"]:
-            if value in feature["ids"].get("workflow", []) and feature["path"] not in shown:
-                shown.add(feature["path"])
-                body.append(rules(feature))
+        mine = [f for f in got["features"] if value in f["ids"].get("workflow", [])]
+        shown.update(f["path"] for f in mine)
+        # Closed where there are several, so the first screen is the list of them. The browser's search opens the right one.
+        body.append(f"<details{' open' if len(got['workflows']) == 1 else ''}><summary><h2>{prose(doc['name'])}</h2> <small>{count(sum(len(f['rules']) for f in mine), 'rule')}</small></summary>"
+                    f"<p class=soft>For {html.escape(', '.join(entry['personas']) or 'nobody')}." + (" Planned, not built yet." if entry["planned"] else "") + "</p>"
+                    + "".join(rules(f) for f in mine) + "</details>")
     rest = [f for f in got["features"] if f["path"] not in shown]
     if rest:
-        body.append("<h2>Serving no workflow</h2>" + "".join(rules(f) for f in rest))
+        body.append(f"<details><summary><h2>Serving no workflow</h2> <small>{count(sum(len(f['rules']) for f in rest), 'rule')}</small></summary>" + "".join(rules(f) for f in rest) + "</details>")
 
     def by_change(key: str) -> str:
         return "".join(f"<h3>{link(s['path'], s['title'])}</h3><ul>" + "".join(f"<li>{prose(b)}</li>" for b in ([s[key]] if isinstance(s[key], str) else s[key])) + "</ul>"
@@ -742,7 +745,6 @@ def page(root: Path, got: dict) -> str:
 
     decided, unchecked = sum(len(s["decided"]) for s in specs), sum(bool(s["unchecked"]) for s in specs)
     outside = [(n, state, why) for n, (state, why) in sorted(got["boundaries"].items()) if not state.startswith("real")]
-    count = lambda n, one, many="": f"{n} {one if n == 1 else many or one + 's'}"
     body += [f"<h2 id=decided>Decided by the agent, not looked at</h2><p class=soft>Newest first. In the spec, a line ending <code>looked at, &lt;date&gt;</code> leaves this list.</p>{by_change('decided')}",
              f"<h2 id=unchecked>Known to be unchecked</h2>{by_change('unchecked')}"]
     if outside:
@@ -1054,15 +1056,27 @@ def prove(root: Path, command: str | None = None) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="gate-prove-") as folder:
         copy = Copy(root, Path(folder), settings, whole=command is not None)
 
+        if command and (root / "node_modules").is_dir() and not (copy.root / "node_modules").exists():
+            (copy.root / "node_modules").symlink_to(root / "node_modules")
+
         def verdict() -> tuple[bool, str]:
             if command:
+                # One tag a line: another gate's reader may take no other form, and every reader takes this one.
+                sample = {p: p.read_text(encoding="utf-8") for p in (copy.root / "specs" / "features").glob("gate-*.feature")}
+                for path, text in sample.items():
+                    path.write_text(re.sub(r"^( *)(@\S+(?: +@\S+)+)$", lambda m: "\n".join(m[1] + tag for tag in m[2].split()), text, flags=re.M), encoding="utf-8")
                 result = subprocess.run(command, shell=True, cwd=copy.root, capture_output=True, text=True, errors="replace")
+                for path, text in sample.items():
+                    path.write_text(text, encoding="utf-8")
                 return result.returncode != 0, result.stdout + result.stderr
             got = read(copy.root, settings_of(copy.root))
             return bool(got["failures"]), "\n".join(got["failures"] + got["warnings"])
 
         red, output = verdict()
         if red:
+            if command:
+                raise Unreadable(f"`{command}` refuses the sample before anything in it is broken, so it cannot be judged this way: it asks for more than the sample holds, or the repository is red. "
+                                 "Hold its own fault run to these instead:\n" + "\n".join(f"    • {name}" for name, _, expected, _ in FAULTS if expected == "fails" and name not in OWN_SETTINGS) + f"\n\n{output}")
             return [f"the repository is red before anything is broken, so a fault proves nothing. Make it green first:\n{output}"]
         missed = []
         for name, breaks, expected, words in FAULTS:
@@ -1092,6 +1106,13 @@ def main(argv: list[str]) -> int:
             print(f"{'✘' if missed else '✔'} {len(FAULTS)} faults, {len(missed) or 'none'} missed")
             return 1 if missed else 0
         settings = settings_of(root)
+        if "--promised" in argv:
+            if "promised" not in settings:
+                raise Unreadable(f"{SETTINGS}: --promised needs a promised entry")
+            problems = check_promised(root, settings)
+            for problem in problems:
+                print(f"  ✘ {problem}", file=sys.stderr)
+            return 1 if problems else 0
         got = read(root, settings)
         if "--json" in argv:
             print(json.dumps(counts(got), indent=2))
@@ -1099,7 +1120,7 @@ def main(argv: list[str]) -> int:
         if wanted:
             Path(wanted).write_text(page(root, got), encoding="utf-8")
             print(f"✔ {wanted}: {len(got['live'])} rule(s), {len(got['failures'])} problem(s) in the specs")
-            return 1 if got["failures"] else 0
+            return 0
         show(root, got)
         for warning in got["warnings"]:
             print(f"  ⚠ {warning}")

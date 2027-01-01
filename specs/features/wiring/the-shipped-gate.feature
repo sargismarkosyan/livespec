@@ -25,7 +25,7 @@ Feature: One gate, copied in and proven where it runs
     Example: a gate that is red before anything is broken
       Given a command that already fails
       When it is given to the proof
-      Then the proof says so, and counts no fault as caught
+      Then the proof says it cannot judge that gate, and lists the faults to hold its own proof to
 
   @rule:a-setting-that-reads-nothing-is-refused
   Rule: A setting the gate cannot act on is refused by name — a pattern that misses its own example, or a key that does not exist — because a gate that reads nothing passes

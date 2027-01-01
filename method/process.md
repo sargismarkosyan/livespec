@@ -28,21 +28,24 @@ commit must therefore leave the product in a state worth looking at.
    the job behind the request, checked against the persona and the workflows,
    as Gherkin rules tagged `@planned` and a dated change spec. It does not
    implement.
-4. **The person approves** from a brief of about ten lines — what changes, what
+4. **The person approves** from a brief of at most ten lines — what changes, what
    they decided, what the agent decided — with the spec and its sketch a link
    away, or asks for changes. A yes to the brief approves the spec.
    **A clear bug skips 3 and 4** ([below](#a-clear-bug-needs-no-new-spec)).
 5. **The agent implements** the smallest change that makes the rules true:
    removes the `@planned` tags, writes the tests that claim them, deletes what
-   the change made dead, gets verification green, compares the result with what
-   the spec names, writes down what was not checked, commits.
+   the change made dead, gets the tests it touches green, compares the result
+   with what the spec names, writes down what was not checked, commits.
 6. **Somebody who did not write it reads it**: a fresh session or a subagent,
    given the spec and the change and nothing else
-   ([below](#the-author-is-not-the-only-reader)). Then the agent records the
-   version with [`record-clip`](../skills/record-clip/SKILL.md)
+   ([below](#the-author-is-not-the-only-reader)). Then the agent runs the whole
+   verification, [once](testing.md#and-again-before-it-leaves-this-machine),
+   records the version with [`record-clip`](../skills/record-clip/SKILL.md)
    and opens the pull request with the picture in it, reading back what it will
    close ([repository.md](repository.md#closing-an-issue)), and hands it back
-   once its required checks pass.
+   once its required checks pass, in at most ten lines: what is different now,
+   what was not checked, what is theirs to decide. The rest is in the pull
+   request.
 7. **The person merges** and uses the new version.
 8. **The agent closes the issue**: what was asked, what shipped, and why they
    differ. A child also moves its parent, and the session goes on to the brief
@@ -92,11 +95,12 @@ somebody holding only the request can tell whether they got it; the person
   Exploring a validation is not implementing: nothing it writes is merged.
 - **Specs commit before their implementation.** `spec 2026-03-14-<slug>: <title>` lands
   first; the implementation follows in its own commit.
-- **A change to who the product is for, or what they do, is confirmed on its
-  own.** An edit to the personas or the workflows rides inside a spec about
-  something else, and one "approved" then covers both. Show that diff by
-  itself, say in one line what it changes, and get it confirmed before the spec
-  is approved. If only one thing is reviewed in a round, it is this one.
+- **A change to who the product is for, or what it refuses, is confirmed on its
+  own.** A persona or a workflow added, redrawn or retired rides inside a spec
+  about something else, and one "approved" then covers both. Show that diff by
+  itself and get it confirmed first. A workflow's wording that only follows
+  from the request opens the brief instead, now beside after, under the same
+  yes.
 - **A reading is played back before anything is written.** A skill that
   interviews somebody draws a conclusion from their answers; it says that
   conclusion back as a paragraph and waits until it is confirmed or corrected.

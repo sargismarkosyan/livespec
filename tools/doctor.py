@@ -192,7 +192,7 @@ CHECKS = [
     ("check:gate-current", "mechanical", "wiring", "a gate copied from livespec is the file the plugin ships, neither edited nor behind"),
     ("check:host-enabled", "mechanical", "wiring", "every host in use here — the one running the audit, and each the tree shows — loads the plugin from a committed declaration"),
     ("check:one-context-file", "mechanical", "wiring", "one instructions file at the root, so the one the gates hold is the one every host reads"),
-    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true — its loop naming the brief, the path of a clear bug and the reader who did not write the change, its step that opens a pull request waiting for the required checks and handing back green — and its rules list carries each rule broken here since the last audit"),
+    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true — its loop naming the brief, the path of a clear bug and the reader who did not write the change, the whole verification run once after them, its step that opens a pull request waiting for the required checks and handing back green in ten lines — and its rules list carries each rule broken here since the last audit"),
     ("check:deferred-clock", "mechanical", "wiring", "no row is deferred across two changes"),
     ("check:loop-followed", "mechanical", "record", "every change merged since the last audit has a change spec whose `spec <change>:` commit came first and whose header says what became of its sketch, or takes the light path with an issue"),
 ]

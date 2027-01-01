@@ -15,6 +15,11 @@ Feature: Code the specs never asked for
       When the gate runs
       Then it does not fail for it, and prints how much of the product the rules reach
 
+    Example: beside a gate the repository wrote itself
+      Given a repository that keeps its own gate
+      When only this check is asked for
+      Then it runs, and the rules and tests are not read a second time
+
     Example: a changed file the measure leaves out
       Given a changed source file the coverage report does not mention
       When the gate runs

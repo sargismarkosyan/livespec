@@ -47,10 +47,10 @@ class Promised(unittest.TestCase):
         given = json.loads(path.read_text()) if path.exists() else {}
         inject.write(self.root, "specs/setup/gate.json", json.dumps({**given, "promised": {"command": command, "report": "lcov.info", **more}}))
 
-    def gate(self, report: str) -> tuple[int, str]:
+    def gate(self, report: str, *args: str) -> tuple[int, str]:
         (self.root / "report.txt").write_text(report)
         env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_BASE_REF", "CI_MERGE_REQUEST_TARGET_BRANCH_NAME")}
-        result = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), str(self.root)], capture_output=True, text=True, env=env)
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), str(self.root), *args], capture_output=True, text=True, env=env)
         return result.returncode, result.stdout + result.stderr
 
     @rule("new-code-keeps-a-rule")
@@ -84,6 +84,15 @@ class Promised(unittest.TestCase):
         code, out = self.gate(OLD.replace("end", "DA:5,4\nBRDA:5,0,0,4\nBRDA:5,0,1,-\nend"))
         self.assertEqual(code, 1, out)
         self.assertIn("new code in a branch on line 5", out)
+
+    @rule("new-code-keeps-a-rule")
+    def test_it_runs_alone_beside_another_gate(self):
+        shutil.rmtree(self.root / "tests")
+        self.assertEqual(self.gate(OLD, "--promised")[0], 0)
+        inject.write(self.root, "src/app.py", "a\nb\nc\nd\ne\n")
+        code, out = self.gate(OLD.replace("end", "DA:5,0\nend"), "--promised")
+        self.assertEqual(code, 1, out)
+        self.assertIn("new code on line 5", out)
 
     @rule("new-code-keeps-a-rule")
     def test_a_changed_file_the_report_leaves_out_is_named(self):

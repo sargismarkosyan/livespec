@@ -173,14 +173,20 @@ code.
 
 ## Before committing
 
-Run the repository's verification — the same command CI runs, named in
-`specs/setup/README.md`. What each failure means is in [gates.md](gates.md).
+Run the tests the change touches, and the checks that take seconds: the spec
+gate, the types, the size. What each failure means is in [gates.md](gates.md).
 
 ## And again before it leaves this machine
 
-The run that has to happen is **the one before the push**, not one per commit: a
-branch that runs verification ten times to learn one thing teaches everybody the
-rule is too expensive to keep. A repository may make it automatic — a `pre-push`
+The repository's whole verification — the same command CI runs, named in
+`specs/setup/README.md` — has to run **once, before the push**, not once per
+commit: a branch that runs it ten times to learn one thing teaches everybody the
+rule is too expensive to keep. So it comes **last**, after
+[the reader](process.md#the-author-is-not-the-only-reader) has answered and what
+they found is fixed. Keep its whole output in a file, so that a failure is read
+there and not run again to be seen; fix everything it names, check each fix with
+its own test, and only then run it again. Where the push runs it, the push is
+that run. A repository may make it automatic — a `pre-push`
 hook is the usual shape — running the one command the bindings name.
 
 - **Offered, never installed unannounced.** It is proposed, in words, and
