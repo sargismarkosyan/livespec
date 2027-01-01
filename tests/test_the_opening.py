@@ -21,7 +21,7 @@ from rulelib import rule  # noqa: E402
 
 HEAD = {
     "personas": {"live": 1, "retired": 0}, "journeys": 1, "workflows": {"total": 1, "planned": 0},
-    "features": 1, "rules": {"live": 1, "planned": 0}, "cases": {"total": 1, "claiming": 1, "negative": 0},
+    "features": 1, "rules": {"live": 1, "planned": 0}, "tests": 1,
     "failures": 0, "warnings": 0,
 }
 POINT_FIRST = (

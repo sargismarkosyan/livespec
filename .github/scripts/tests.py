@@ -4,13 +4,12 @@
     python3 .github/scripts/tests.py [root]
 
 `tests/` holds the ordinary tests this repository has — standard library
-`unittest`, for the code it ships under `tools/`. The graded cases under
-`evals/` hold the skills' judgment; this holds the code, the way method/testing.md
-asks of any repository with a function to call. See specs/changes/0041.
+`unittest`, for the code it ships under `tools/` and the gates beside this one.
+See specs/changes/0041.
 
 Two things, in order. First the structural gate: every `test_*` method under
-`tests/` is bound to a rule through `rulelib.rule()` — on the method, or on the
-class it sits in — because a test outside a rule is an untraced test, and the
+`tests/` is bound to a rule through `rulelib.rule()`, or to the workflow it
+walks through `rulelib.workflow()` — on the method, or on the class it sits in — because a test outside a rule is an untraced test, and the
 traceability gate reads those calls as claims. Then the tests themselves.
 
 A root with no `tests/` directory is not a failure: the gates run on a fixture
@@ -32,7 +31,7 @@ TESTS = ROOT / "tests"
 def bound(decorators: list[ast.expr]) -> bool:
     for node in decorators:
         call = node if isinstance(node, ast.Call) else None
-        if call is not None and getattr(call.func, "id", getattr(call.func, "attr", "")) == "rule":
+        if call is not None and getattr(call.func, "id", getattr(call.func, "attr", "")) in ("rule", "workflow"):
             return True
     return False
 

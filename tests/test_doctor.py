@@ -679,9 +679,9 @@ class TheReply(unittest.TestCase):
     @rule("a-decided-exception-is-reported-once-and-never-relitigated")
     def test_no_code_beside_code_in_the_tree_is_open(self):
         text = inject.green_bindings(INSTALLED).replace("| not applicable | no coverage here |", "| not applicable | there is no application code to measure |", 1)
-        line = audit(repo(text, files={"tools/doctor.py": "print(1)\n", "tests/test_x.py": "", "evals/a/run.py": ""}))["check:na-vs-tree"]
+        line = audit(repo(text, files={"tools/doctor.py": "print(1)\n", "tests/test_x.py": "", "app/a/run.py": ""}))["check:na-vs-tree"]
         self.assertEqual(line["state"], "open")
-        self.assertIn("2 source file(s), in evals, tools", line["evidence"])
+        self.assertIn("2 source file(s), in app, tools", line["evidence"])
 
     @rule("a-decided-exception-is-reported-once-and-never-relitigated")
     def test_a_reason_it_cannot_read_is_named(self):

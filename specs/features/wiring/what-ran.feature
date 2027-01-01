@@ -39,19 +39,3 @@ Feature: What the build refuses about a test that did not run
       Given a runner that reports more tests than the tree's count, because tests are inherited or generated
       When verification runs
       Then the count is not what fails it
-
-  @rule:the-sitting-wires-what-ran
-  Rule: The sitting wires the gate to read the runner's own per-test report and compare it with the tree, records how that report is read in the bindings, and says so where the runner cannot report per test
-
-    Example: the runner can say what it ran
-      Given a consuming repository whose runner can report per test
-      When the process is set up in it
-      Then the gate the sitting writes counts the rule-bound tests in the tree against the runner's report
-      And the bindings name the form of that report beside the discovery pattern
-      And the fault record it leaves carries a skipped test and a short count, each expected to fail
-
-    Example: the runner cannot say what it ran
-      Given a consuming repository whose runner reports only a summary line
-      When the process is set up in it
-      Then the bindings say so and name what that leaves open
-      And the summary line is not read as the count

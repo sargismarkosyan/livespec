@@ -52,7 +52,7 @@ short:
   `method/repository.md`'s description section or to `templates/pull-request.md`
   revises `check:pr-body-rules`.
 - **When a `.feature` moved:** the Gherkin it moved, quoted or pinned.
-- **When `tests/`, `evals/` or `.github/scripts/` moved:** the run, a fenced
+- **When `tests/` or `.github/scripts/` moved:** the run, a fenced
   block opening with `python3 .github/scripts/verify.py` and its output.
 - **No picture:** nothing here runs on a screen. The sketch is drawn before
   approval, not carried here.

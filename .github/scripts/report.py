@@ -11,13 +11,11 @@ of the gate's logic, correct on the day it was written and drifting after.
 What it reports is **what moved**, not what exists. "12 live rules" tells a
 reviewer nothing about the change in front of them; "+1" is the whole point.
 
-    python3 .github/scripts/report.py <branch.json> [base.json] [branch-board.json] [base-board.json] [run.txt] [body.md]
+    python3 .github/scripts/report.py <branch.json> [base.json] [run.txt] [body.md]
 
 The first two files are `trace.py --json` output — the branch's, and the base
 ref's. Without the second it prints the totals and says the comparison was
-unavailable, which is honest and still worth reading. The next two are
-`board.py --json` — the eval board's counts; missing, the board section is
-skipped rather than guessed. The last two are the pipeline's own verification
+unavailable, which is honest and still worth reading. The last two are the pipeline's own verification
 output and the pull request's body: the report prints the last lines of the
 one beside the run block in the other, and gates on nothing there, the two
 disagreeing included. See specs/changes/0052. Since 0082 it also counts the
@@ -42,7 +40,7 @@ TAIL_LINES = 14
 FOOTER = (
     "<sub>Posted by `.github/scripts/report.py`. Reporting only — it cannot fail "
     "a build, and it recomputes nothing: every number here comes from "
-    "`trace.py --json` and `board.py --json`, and the run is the `Verify` step's own output.</sub>"
+    "`trace.py --json`, and the run is the `Verify` step's own output.</sub>"
 )
 
 
@@ -147,11 +145,7 @@ SECTIONS = [
         ("Feature files", ("features",)),
         ("Live rules", ("rules", "live")),
         ("Planned rules", ("rules", "planned")),
-    ]),
-    ("The eval suite", [
-        ("Cases", ("cases", "total")),
-        ("Cases claiming a rule or workflow", ("cases", "claiming")),
-        ("Should-not-fire cases", ("cases", "negative")),
+        ("Tests claiming a rule or workflow", ("tests",)),
     ]),
 ]
 
@@ -180,50 +174,13 @@ def table(rows: list[tuple[str, tuple[str, ...]]], base: dict | None, head: dict
     return out
 
 
-BOARD_ROWS = [
-    ("Tier rows, still fresh", ("measured",)),
-    ("Tier rows stale — owed a run of cents", ("stale",)),
-    ("Tier rows never measured", ("never",)),
-    ("Canary sittings, fresh", ("canary", "measured")),
-    ("Canary sittings stale — shown, not counted, not owed", ("canary", "stale")),
-    ("Canary below the floor — a pilot, not a measurement", ("canary", "below")),
-]
-
-
-def _mean_line(label: str, head: dict, base: dict | None, where: tuple[str, ...]) -> list[str]:
-    here, there = head, base
-    for key in where:
-        here = here.get(key) if isinstance(here, dict) else None
-        there = there.get(key) if isinstance(there, dict) else None
-    if not isinstance(here, dict) or not isinstance(here.get("mean_delta"), (int, float)):
-        return [f"No fresh {label} to average yet.", ""]
-    mean = here["mean_delta"]
-    dated = f" (as of {here['as_of']})" if here.get("as_of") else ""
-    was = there.get("mean_delta") if isinstance(there, dict) else None
-    versus = f", was {was:+.2f} on `main`" if isinstance(was, (int, float)) else ""
-    return [f"Mean Δ over the fresh {label}: **{mean:+.2f}**{dated}{versus}.", ""]
-
-
-def board_section(head: dict | None, base: dict | None) -> list[str]:
-    # The eval board's counts. A measurement is rarely re-run on a pull
-    # request, so each mean is dated rather than dressed up as current. The
-    # tiers carry freshness (0072); the canary is shown and never owed.
-    if not isinstance(head, dict):
-        return []
-    lines = ["## The eval board", ""] + table(BOARD_ROWS, base, head) + [""]
-    lines += _mean_line("first moves", head, base, ())
-    lines += _mean_line("canary sittings", head, base, ("canary",))
-    return lines
-
-
 def build(
-    head: dict, base: dict | None, board_head: dict | None = None, board_base: dict | None = None,
+    head: dict, base: dict | None,
     run_text: str | None = None, body_text: str | None = None, command: str | None = None,
 ) -> str:
     lines: list[str] = []
     for heading, rows in SECTIONS:
         lines += [f"## {heading}", ""] + table(rows, base, head) + [""]
-    lines += board_section(board_head, board_base)
     try:
         lines += opening_section(body_text)
     except Exception:  # noqa: BLE001 — a body the count cannot read is a missing section, not a failure
@@ -236,7 +193,7 @@ def build(
         lines += [f"**{planned} rule(s) still tagged `@planned`** — specced and not built yet.", ""]
     else:
         lines += ["Nothing is left tagged `@planned` — every written rule is built "
-                  "and claimed by a case.", ""]
+                  "and claimed by a test.", ""]
 
     if base is None:
         lines += ["The `main` column could not be read, so the change column is "
@@ -251,15 +208,12 @@ def main() -> int:
     except Exception as error:  # noqa: BLE001 — see the module docstring
         print(f"<!-- report: no numbers for this branch ({error}) -->")
         return 0
-    optional = []
-    for index in (2, 3, 4):
-        try:
-            optional.append(json.loads(Path(sys.argv[index]).read_text()))
-        except Exception:  # noqa: BLE001 — a missing input is a blank column, not a failure
-            optional.append(None)
-    base, board_head, board_base = optional
+    try:
+        base = json.loads(Path(sys.argv[2]).read_text())
+    except Exception:  # noqa: BLE001 — a missing input is a blank column, not a failure
+        base = None
     texts = []
-    for index in (5, 6):
+    for index in (3, 4):
         try:
             texts.append(Path(sys.argv[index]).read_text(encoding="utf-8", errors="replace"))
         except Exception:  # noqa: BLE001 — no run or no body is a line in the section, not a failure
@@ -275,7 +229,7 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             command = None
     try:
-        print(build(head, base, board_head, board_base, run_text, body_text, command))
+        print(build(head, base, run_text, body_text, command))
     except Exception as error:  # noqa: BLE001
         print(f"<!-- report: could not be built ({error}) -->")
     return 0

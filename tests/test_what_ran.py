@@ -96,7 +96,7 @@ class TheCount(Fixture):
         )
         code, out = run(TESTS, self.root)
         self.assertEqual(code, 1, out)
-        self.assertIn("the tree holds 2 test(s) and the runner ran 1", out)
+        self.assertIn("the tree holds 4 test(s) and the runner ran 3", out)
 
     @rule("fewer-ran-than-exist-is-a-failure")
     def test_a_green_summary_line_does_not_stand_in_for_the_count(self):
@@ -125,7 +125,7 @@ class TheCount(Fixture):
         )
         code, out = run(TESTS, self.root)
         self.assertEqual(code, 0, out)
-        self.assertIn("3 run of 2 held", out)
+        self.assertIn("5 run of 4 held", out)
 
 
 if __name__ == "__main__":

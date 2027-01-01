@@ -28,7 +28,7 @@ BODY = (
 )
 HEAD = {
     "personas": {"live": 1, "retired": 0}, "journeys": 1, "workflows": {"total": 1, "planned": 0},
-    "features": 1, "rules": {"live": 1, "planned": 0}, "cases": {"total": 1, "claiming": 1, "negative": 0},
+    "features": 1, "rules": {"live": 1, "planned": 0}, "tests": 1,
     "failures": 0, "warnings": 0,
 }
 PIPELINE = "── traceability ──\n✔ traceability: 3 live rule(s) traced\n✔ local checks green — 5 of 6 gates\n"
@@ -68,10 +68,10 @@ class TheBlock(unittest.TestCase):
 
     @rule("a-claim-of-green-carries-the-run")
     def test_a_change_that_touches_no_test_owes_none(self):
-        self.assertEqual(touches_the_run(["method/gates.md", "specs/changes/0001-x.md", "evals/README.md"]), [])
+        self.assertEqual(touches_the_run(["method/gates.md", "specs/changes/0001-x.md"]), [])
         self.assertEqual(
-            touches_the_run(["tests/test_a.py", "evals/01-x/prompt.md", ".github/scripts/trace.py"]),
-            ["tests/test_a.py", "evals/01-x/prompt.md", ".github/scripts/trace.py"],
+            touches_the_run(["tests/test_a.py", ".github/scripts/trace.py"]),
+            ["tests/test_a.py", ".github/scripts/trace.py"],
         )
 
     @rule("a-claim-of-green-carries-the-run")
@@ -84,7 +84,7 @@ class TheBlock(unittest.TestCase):
 class TheReport(unittest.TestCase):
     @rule("the-report-prints-its-own-run-beside-the-claim")
     def test_the_body_block_and_the_pipeline_tail_sit_side_by_side(self):
-        out = report.build(HEAD, None, None, None, run_text=PIPELINE, body_text=BODY, command=COMMAND)
+        out = report.build(HEAD, None, run_text=PIPELINE, body_text=BODY, command=COMMAND)
         self.assertIn("## The run", out)
         self.assertIn("$ python3 gate.py", out)
         self.assertIn("verification green — 5 gates", out)
@@ -92,7 +92,7 @@ class TheReport(unittest.TestCase):
 
     @rule("the-report-prints-its-own-run-beside-the-claim")
     def test_the_two_disagreeing_is_printed_and_never_judged(self):
-        out = report.build(HEAD, None, None, None, run_text=PIPELINE, body_text=BODY, command=COMMAND)
+        out = report.build(HEAD, None, run_text=PIPELINE, body_text=BODY, command=COMMAND)
         self.assertIn("verification green — 5 gates", out)
         self.assertIn("5 of 6 gates", out)
         for verdict in ("mismatch", "FAIL", "does not match", "fabricat"):
@@ -100,20 +100,20 @@ class TheReport(unittest.TestCase):
 
     @rule("the-report-prints-its-own-run-beside-the-claim")
     def test_a_body_with_no_block_is_said_and_fails_nothing(self):
-        out = report.build(HEAD, None, None, None, run_text=PIPELINE, body_text="## Changelog\n\nno block", command=COMMAND)
+        out = report.build(HEAD, None, run_text=PIPELINE, body_text="## Changelog\n\nno block", command=COMMAND)
         self.assertIn("no run block", out)
         self.assertIn("gate's to say", out)
         self.assertIn("local checks green", out)
 
     @rule("the-report-prints-its-own-run-beside-the-claim")
     def test_a_missing_pipeline_run_is_said(self):
-        out = report.build(HEAD, None, None, None, run_text=None, body_text=BODY, command=COMMAND)
+        out = report.build(HEAD, None, run_text=None, body_text=BODY, command=COMMAND)
         self.assertIn("not available", out)
         self.assertIn("$ python3 gate.py", out)
 
     @rule("the-report-prints-its-own-run-beside-the-claim")
     def test_a_report_handed_neither_prints_no_run_section(self):
-        out = report.build(HEAD, None, None, None)
+        out = report.build(HEAD, None)
         self.assertNotIn("## The run", out)
 
 

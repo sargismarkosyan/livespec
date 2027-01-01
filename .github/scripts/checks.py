@@ -17,7 +17,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 
-# The root is an argument, the way trace.py, evalsuite.py and board.py already
+# The root is an argument, the way trace.py and tests.py already
 # take one. Without it this gate could only ever be pointed at the repository it
 # lives in, which is why it was the one gate inject.py could not break — and so
 # the one gate never known to fire. See inject.py.
@@ -38,7 +38,7 @@ ALWAYS_ON_BUDGET_CHARS = 5000
 # because a repo looked ready for it — by a mechanism that was not: a skill
 # nothing can see is a skill nothing can offer, so in the one repository setup
 # exists for, the agent invented a process rather than naming the command. The
-# restraint moved into the skill body, where it can be graded.
+# restraint moved into the skill body.
 #
 # The list stays, and the check below runs **both ways**, so the flag cannot come
 # back — and the always-on arithmetic cannot change under it — without a
@@ -174,12 +174,8 @@ def markdown_files() -> list[Path]:
     """Every markdown file that is part of this repository.
 
     Git decides what that means, because git is what decides it everywhere else.
-    `evals/results/` holds whole fixture repositories a scaffold laid down, whose
-    internal links point at files the fixture never had — reading those failed the
-    link check on the machine of whoever had just paid for a run, and only there,
-    because a fresh checkout has no such directory. `evals/README.md` already
-    promised a run's evidence stays under an ignored directory; this is the gate
-    keeping that promise. See issue #68.
+An ignored directory may hold whole repositories of its own, whose links
+    point at files that are not here. See issue #68.
 
     Where git cannot answer — `inject.py` points this at a plain temporary
     directory — every file is read, which is what the injected faults need.
@@ -338,6 +334,23 @@ LINK = re.compile(r"\[[^\]]*\]\((?!https?:|#|mailto:)([^)\s]+)\)")
 
 linked: set[Path] = set()
 
+
+def once_here() -> set[str]:
+    """Every path git has held here, and every folder above one. A change spec
+    is a record of its day, so its links to what a later change deleted stand."""
+    held: set[str] = set()
+    for command in (["git", "log", "--diff-filter=DR", "--no-renames", "--name-only", "--format="], ["git", "ls-tree", "-r", "HEAD", "--name-only"]):
+        try:
+            names = subprocess.run(command, capture_output=True, text=True, cwd=ROOT, timeout=60).stdout.splitlines()
+        except (OSError, subprocess.SubprocessError):
+            continue
+        for name in filter(None, names):
+            held.update([name, *(str(parent) for parent in Path(name).parents)])
+    return held
+
+
+gone_since = once_here() if (ROOT / ".git").exists() else set()
+
 for path in markdown_files():
     text = path.read_text()
     for target in LINK.findall(text):
@@ -348,6 +361,8 @@ for path in markdown_files():
         if path.is_relative_to(ROOT / "templates"):
             continue
         if not resolved.exists():
+            if path.is_relative_to(ROOT / "specs" / "changes") and resolved.is_relative_to(ROOT) and rel(resolved) in gone_since:
+                continue
             fail(rel(path), f"link {target!r} points at nothing")
         else:
             linked.add(resolved)

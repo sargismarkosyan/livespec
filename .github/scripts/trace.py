@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """Gate 1 — traceability, both directions.
 
-    rule      ->  eval case     every live rule is claimed by a case
-    case      ->  rule          every case names what it exists for, and a
-                                should-not-fire case claims only @refusal rules
+    rule      ->  test          every live rule is claimed by a test
+    test      ->  rule          every claim names a rule or a workflow that exists
     feature   ->  workflow      every feature says what it serves
     feature   ->  feature       every @uses names a feature that exists
-    workflow  ->  feature/case/persona/journey/phase
+    workflow  ->  feature/test/persona/journey/phase
 
-The tests in this repository are eval cases: the product is judgment, and the
-only way to hold judgment is to run it against a prompt and grade what comes
-back. So `tags: [rule:<id>]` on a case is what `rule('<id>', ...)` is in a repo
-that ships code. See specs/setup/README.md.
-
-What this gate cannot prove is that a case *passes* — running the suite costs
-money per session and is a maintainer step (evals/runner/run.py), never CI's.
-This proves the case exists, claims a live rule, and meets the floor. The
-judging half is that runner, and the bindings say so rather than implying this
-covers it.
+A test under `tests/` claims with `@rule("<id>")`, and walks a workflow with
+`@workflow("<id>")`, both from tests/rulelib.py. What the skills ask of a mind is
+prose, and has no rule here: a rule is a promise a script can break on purpose.
+See specs/changes/2027-01-01-take-the-evals-out.md.
 
 Run: python3 .github/scripts/trace.py [root] [--json]
 
@@ -35,15 +28,12 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from caselib import cases  # noqa: E402
-
 arguments = [a for a in sys.argv[1:] if a != "--json"]
 AS_JSON = "--json" in sys.argv
 ROOT = Path(arguments[0]).resolve() if arguments else Path(__file__).resolve().parents[2]
 
 NS_TAG = re.compile(r"@(feature|rule|workflow|persona|journey|phase|crosses):([A-Za-z0-9][A-Za-z0-9._-]*)")
-FLAG = re.compile(r"@(planned|retired|refusal)\b")
+FLAG = re.compile(r"@(planned|retired)\b")
 
 # A feature names another feature it builds on with @uses:<feature-id>, on its
 # Feature: line beside @workflow:, and may repeat it. It is opt-in and one-way:
@@ -145,7 +135,6 @@ def parse_gherkin(path: Path) -> dict:
                 "id": (ids.get("rule") or [None])[0],
                 "name": name,
                 "planned": "planned" in flags,
-                "refusal": "refusal" in flags,
                 "crosses": ids.get("crosses", []),
                 "uses": uses_of(pending),
                 "examples": 0,
@@ -182,7 +171,6 @@ journey_files = sorted(p for p in (ROOT / "specs" / "journeys").glob("*.md") if 
 
 features = [parse_gherkin(p) for p in feature_files]
 workflows = [parse_gherkin(p) for p in workflow_files]
-suite = cases(ROOT)
 
 seen_ids: dict[str, str] = {}
 
@@ -305,22 +293,15 @@ for doc in workflows:
         "walked_by": [],
     }
 
-# --- direction 1: rule -> case, feature -> workflow -------------------------
+# --- direction 1: rule -> test, feature -> workflow -------------------------
 
+# A test under tests/ names its rule through rulelib.rule("<id>") and the
+# workflow it walks through rulelib.workflow("<id>"). The call is the claim —
+# read off the syntax, so that a marker beside it can empty it: a test the
+# runner skips, or expects to fail, did not run, and a test that did not run
+# claims nothing. The markers are this repository's binding, unittest's own.
+# See specs/changes/0041 and 0051.
 claimed_rules: dict[str, list[str]] = {}
-claimed_workflows: dict[str, list[str]] = {}
-for case in suite:
-    for value in case["claims"]["rules"]:
-        claimed_rules.setdefault(value, []).append(case["name"])
-    for value in case["claims"]["workflows"]:
-        claimed_workflows.setdefault(value, []).append(case["name"])
-
-# The second kind of claim: a test under tests/ names its rule through
-# rulelib.rule("<id>"), the method's ordinary shape, for the code this
-# repository ships. The call is the claim — read off the syntax, so that a
-# marker beside it can empty it: a test the runner skips, or expects to fail,
-# did not run, and a test that did not run claims nothing. The markers are
-# this repository's binding, unittest's own. See specs/changes/0041 and 0051.
 SKIP_MARKERS = {"skip", "skipIf", "skipUnless", "expectedFailure"}
 
 
@@ -329,11 +310,14 @@ def decorator_name(node: ast.expr) -> str:
     return getattr(target, "attr", getattr(target, "id", ""))
 
 
-def rule_of(decorators: list[ast.expr]) -> str | None:
-    for node in decorators:
-        if isinstance(node, ast.Call) and decorator_name(node) == "rule" and node.args and isinstance(node.args[0], ast.Constant):
-            return str(node.args[0].value)
-    return None
+def claims_of(decorators: list[ast.expr]) -> list[tuple[str, str]]:
+    """Every (kind, id) the decorators claim: a rule, a workflow, or both."""
+    return [
+        (decorator_name(node), str(node.args[0].value))
+        for node in decorators
+        if isinstance(node, ast.Call) and decorator_name(node) in ("rule", "workflow")
+        and node.args and isinstance(node.args[0], ast.Constant)
+    ]
 
 
 def marker_of(decorators: list[ast.expr]) -> str | None:
@@ -343,47 +327,49 @@ def marker_of(decorators: list[ast.expr]) -> str | None:
     return None
 
 
-def test_claims(path: Path) -> list[tuple[str, str, str | None]]:
-    """(test, rule id, marker) for every rule-bound test in a file. A rule or a
-    marker on the class applies to every test method in it."""
+def test_claims(path: Path) -> list[tuple[str, str, str, str | None]]:
+    """(test, kind, id, marker) for every claim in a file. A claim or a marker
+    on the class applies to every test method in it; a method's own rule wins."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    found: list[tuple[str, str, str | None]] = []
+    found: list[tuple[str, str, str, str | None]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
-            class_rule, class_marker = rule_of(node.decorator_list), marker_of(node.decorator_list)
             for item in node.body:
                 if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
-                    value = rule_of(item.decorator_list) or class_rule
-                    if value:
-                        found.append((f"{node.name}.{item.name}", value, marker_of(item.decorator_list) or class_marker))
+                    marker = marker_of(item.decorator_list) or marker_of(node.decorator_list)
+                    for kind, value in claims_of(item.decorator_list) or claims_of(node.decorator_list):
+                        found.append((f"{node.name}.{item.name}", kind, value, marker))
         elif isinstance(node, ast.FunctionDef) and node.col_offset == 0 and node.name.startswith("test_"):
-            value = rule_of(node.decorator_list)
-            if value:
-                found.append((node.name, value, marker_of(node.decorator_list)))
+            for kind, value in claims_of(node.decorator_list):
+                found.append((node.name, kind, value, marker_of(node.decorator_list)))
     return found
 
 
-tests_claiming = 0
+claiming: set[tuple[str, str]] = set()
 for path in (sorted((ROOT / "tests").rglob("test_*.py")) if (ROOT / "tests").exists() else []):
     where = rel(path)
-    for name, value, marker in test_claims(path):
+    for name, kind, value, marker in test_claims(path):
         if marker:
             fail(
                 where,
-                f"{name} is marked @{marker} and claims @rule:{value}; a test that did not run claims nothing, "
-                "and the rule is untested until the marker comes off",
+                f"{name} is marked @{marker} and claims @{kind}:{value}; a test that did not run claims nothing, "
+                f"and the {kind} is untested until the marker comes off",
             )
             continue
-        tests_claiming += 1
-        claimed_rules.setdefault(value, []).append(where)
-        if value not in live_rules and value not in planned_rules:
-            fail(where, f"claims @rule:{value}, which does not exist. Rule ids are permanent; this is usually a typo or a rename.")
+        claiming.add((where, name))
+        if kind == "workflow":
+            if value in workflow_index:
+                workflow_index[value]["walked_by"].append(where)
+        else:
+            claimed_rules.setdefault(value, []).append(where)
+        if value not in (workflow_index if kind == "workflow" else {**live_rules, **planned_rules}):
+            fail(where, f"claims @{kind}:{value}, which does not exist. Ids are permanent; this is usually a typo or a rename.")
 
 for value, entry in sorted(live_rules.items()):
     if value not in claimed_rules:
         fail(
             rel(entry["doc"]["path"]),
-            f"@rule:{value} is live and no eval case claims it. Write the case, or tag the rule @planned if it is not built yet.",
+            f"@rule:{value} is live and no test claims it. Write the test, or tag the rule @planned if it is not built yet.",
         )
 
 for value, entry in sorted(planned_rules.items()):
@@ -404,39 +390,7 @@ for doc in features:
         else:
             workflow_index[value]["features"].append(where)
 
-# --- direction 2: case -> rule, workflow -> everything ----------------------
-
-for case in suite:
-    where = f"evals/{case['name']}"
-    if case["negative"]:
-        # A case asserting nothing fires cannot verify a rule that promises a
-        # behaviour — but a rule whose whole promise is that nothing happens is
-        # verified by exactly this and nothing else. `@refusal` is what tells
-        # them apart, and without it the only honest options were a permanent
-        # warning or a @planned tag on built behaviour.
-        for value in case["claims"]["rules"]:
-            entry = live_rules.get(value) or planned_rules.get(value)
-            if entry is None:
-                fail(where, f"claims @rule:{value}, which does not exist. Rule ids are permanent; this is usually a typo or a rename.")
-            elif not entry["rule"]["refusal"]:
-                warn(
-                    where,
-                    f"is a should-not-fire case and claims @rule:{value}, which promises a behaviour; "
-                    "a case asserting nothing fires cannot verify one. Tag the rule @refusal if its "
-                    "promise is that nothing happens.",
-                )
-        continue
-    # A case that claims nothing is not a failure. `rule -> case` already fails a
-    # rule nothing verifies, and that direction needs no list of exempt names to
-    # work while the spec layer is still empty.
-    for value in case["claims"]["rules"]:
-        if value not in live_rules and value not in planned_rules:
-            fail(where, f"claims @rule:{value}, which does not exist. Rule ids are permanent; this is usually a typo or a rename.")
-    for value in case["claims"]["workflows"]:
-        if value not in workflow_index:
-            fail(where, f"claims @workflow:{value}, which does not exist — a typo, or a renamed id; name one that exists")
-        else:
-            workflow_index[value]["walked_by"].append(case["name"])
+# --- direction 2: workflow -> everything ------------------------------------
 
 for value, entry in sorted(workflow_index.items()):
     where = rel(entry["doc"]["path"])
@@ -445,7 +399,7 @@ for value, entry in sorted(workflow_index.items()):
     if entry["features"] and entry["planned"]:
         fail(where, f"@workflow:{value} is @planned but {', '.join(entry['features'])} claims it; the tag should have come off")
     if not entry["walked_by"] and not entry["planned"]:
-        fail(where, f"@workflow:{value} is walked by no eval case; its Example: blocks are a costume until one walks it")
+        fail(where, f"@workflow:{value} is walked by no test; its Example: blocks are a costume until one walks it")
     live_personas = [p for p in entry["personas"] if p in personas and not personas[p]["retired"]]
     for named in entry["personas"]:
         if named not in personas:
@@ -648,7 +602,7 @@ else:
         total = len(doc["rules"])
         print(f"    {rel(doc['path']):<52} {traced}/{total} traced, {planned} planned")
     print(f"    {len(live_rules)} live rule(s), {len(planned_rules)} planned, "
-          f"{len(claimed_rules)} claimed by {len(suite)} eval case(s)")
+          f"{len(claimed_rules)} claimed by {len(claiming)} test(s)")
 
 if workflow_index and not AS_JSON:
     print("\n  the map — every workflow, who it is for, what serves it")
@@ -672,8 +626,7 @@ if journeys and not AS_JSON:
         if unplaced:
             print(f"      not yet placed in a phase: {', '.join(unplaced)}")
 
-cases_claiming = sum(1 for c in suite if c["claims"]["rules"] or c["claims"]["workflows"])
-notes.append(f"{len(suite)} eval case(s), {cases_claiming} claiming a rule or a workflow")
+notes.append(f"{len(claiming)} test(s) claiming a rule or a workflow")
 
 if AS_JSON:
     # One code path produces both readings. A second traversal for the report
@@ -691,11 +644,7 @@ if AS_JSON:
         },
         "features": len(features),
         "rules": {"live": len(live_rules), "planned": len(planned_rules)},
-        "cases": {
-            "total": len(suite),
-            "claiming": cases_claiming,
-            "negative": sum(1 for c in suite if c["negative"]),
-        },
+        "tests": len(claiming),
         "failures": len(failures),
         "warnings": len(warnings),
     }, indent=2))

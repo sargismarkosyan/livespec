@@ -259,11 +259,10 @@ uses to name its rule.
   describe its output from memory, and do not hand-roll a case format.** A
   bespoke layout invented in a sitting has one user and no documentation.
   **And run the tool before the sitting recommends it.** Where it is gated or
-  absent — `plugin eval` is behind early access on some accounts, and livespec's
-  own suite hit exactly this; under Pi there is no `claude` to run — say so in
-  one line, write the cases in the format the tool reads anyway — a folder per case holding `prompt.md`, its
-  `case.yaml`, and `graders/*.md`, which is the format this plugin's own
-  `evals/` is in — and set up a platform that already runs graded suites to
+  absent — `plugin eval` is behind early access on some accounts; under Pi there
+  is no `claude` to run — say so in one line, write the cases in the format the
+  tool reads anyway — a folder per case holding `prompt.md`, its `case.yaml`,
+  and `graders/*.md` — and set up a platform that already runs graded suites to
   run them, so the native runner arriving later is a bonus, not a migration.
   What is never done is the third thing: a layout, a tag schema and a grader
   script of this repository's own, which has one user and no documentation.

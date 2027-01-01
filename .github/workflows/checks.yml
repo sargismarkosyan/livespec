@@ -68,9 +68,6 @@ jobs:
           # what the spec layer did, not what a change to the gate did.
           git worktree add --detach "$RUNNER_TEMP/base" "origin/${{ github.base_ref }}"
           python3 .github/scripts/trace.py "$RUNNER_TEMP/base" --json > "$RUNNER_TEMP/base.json"
-          # Same shape for the eval board, which reports and never gates.
-          python3 .github/scripts/board.py --json > "$RUNNER_TEMP/head-board.json"
-          python3 .github/scripts/board.py "$RUNNER_TEMP/base" --json > "$RUNNER_TEMP/base-board.json"
           # The body as the event carries it, so the report can print the run
           # block it holds beside the Verify step's own output. See 0052.
           jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/body.md"
@@ -80,7 +77,6 @@ jobs:
         continue-on-error: true
         run: |
           python3 .github/scripts/report.py "$RUNNER_TEMP/head.json" "$RUNNER_TEMP/base.json" \
-              "$RUNNER_TEMP/head-board.json" "$RUNNER_TEMP/base-board.json" \
               "$RUNNER_TEMP/run.txt" "$RUNNER_TEMP/body.md" \
             | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
 
