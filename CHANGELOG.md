@@ -12,6 +12,18 @@ label. Editing this file in a feature branch fights that job; the place to write
 a version's entry is the pull request description, which is what this repository
 ships as a version's deliverable anyway.
 
+## 3.24.0 — 2027-01-01
+
+- LiveSpec no longer ships its own eval suite, so an install is 809 files smaller. Graded cases stay in the method for repositories whose product is prose.
+- A change spec is half as long and shows who decided what: your decisions, and the agent's with the way it did not take. You approve from a brief of at most ten lines, which also says what the result is compared with.
+- A bug that a live rule already describes needs no new spec: issue, failing test, fix. After one part of a big request, the session writes the next brief itself. Before you get a pull request, somebody who did not write it has read it.
+- livespec works on any harness that reads skill files and runs a shell. GitHub Copilot CLI has a page beside Claude Code and Pi, and a repository wired for Claude Code is already wired for it. Skills tell you once when an upgrade is waiting.
+- The traceability gate ships as one Python file. `setup` copies `tools/gate.py` into your repository and writes `specs/setup/gate.json`. A gate you already have may stay: `gate.py --prove --with "<your command>"` shows what it lets through.
+- The update check asks 30 questions where it asked 59, and a repository on the copied gate keeps far fewer ledger rows. `setup` is a third of its size. When you update, rows the copied gate answers for can go.
+- `gate.py --page <file>` writes one page that says what is built and why: every rule, the change it came with, the tests that hold it, the agent's decisions you have not looked at, and what is unchecked. The bindings gain a **Product page** row.
+- New code must be reached by a test that names a rule. Put `promised` in `specs/setup/gate.json`: the command that runs those tests, its lcov report, and the percent asked of the whole product, which only goes up. 100 asks it of everything from the first day.
+- An upgrade asks once: one brief, one yes, then a green pull request. It corrects your repository's own copy of the loop first. The whole verification runs once, before the push. `gate.py --page` and `gate.py --promised` work beside a gate of your own.
+
 ## 3.23.1 — 2026-12-27
 
 The audit now reads a claim label with a space in it, such as GitLab's `in progress`, so a repository keeps the label it already had instead of the upgrade staying open.
