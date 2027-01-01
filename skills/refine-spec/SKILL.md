@@ -62,6 +62,14 @@ hand-back names the row as missing.
 - **Turned down, or stopped,** take the marker off, with a comment saying
   why. A pull request that closes the issue ends the claim on its own.
 
+**If it is a clear bug, stop here.** Where a live rule already says what is
+right, no spec is owed: the issue, a test that names the rule and fails, the fix,
+the pull request, per
+[`process.md`](../../method/process.md#a-clear-bug-needs-no-new-spec). Say in a
+line which rule, quoted, and leave this skill for that work. Where no rule covers
+it, or the fix has to choose between two things somebody could notice, it is a
+request like any other: go on.
+
 ## 1. Find the job
 
 Separate what was asked from what is wanted.
@@ -197,7 +205,9 @@ The step must be small enough to be one screenshot's worth of change.
      *Parent and child issues* command, saying first which repository they go
      into. Each child names the parent, what it waits on and what it unblocks.
   3. **Spec the first leaf, and only it.** A validation owes no spec: hand
-     back naming it instead.
+     back naming it instead. Once a leaf is built and handed back, write the
+     next one's brief in the same session and wait for its yes; do not wait to
+     be told to go on, and do not build two at once.
 
 ## 6. Write the spec
 

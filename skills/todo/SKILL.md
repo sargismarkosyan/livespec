@@ -257,7 +257,7 @@ pasted underneath. See *Reproduce it* above.>
 
 - **Where:** `src/<file>:42` — `<function>`
 - **Introduced by:** spec 2026-03-14-<slug>
-- **Spec conformance:** violates spec / matches spec (the spec is wrong) / unspecced
+- **Spec conformance:** violates `@rule:<id>`, quoted — a clear bug, no new spec owed / matches spec (the spec is wrong) / unspecced
 - **Stored state:** `<storage key>` = `<value at time of report>`
 - **Suspected cause:** <hypothesis, with confidence>
 

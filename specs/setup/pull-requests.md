@@ -15,9 +15,11 @@ after every release. Linked from [`CLAUDE.md`](../../CLAUDE.md)'s step 6.
 1. `**Reviewed:**` — when and how the maintainer approved, quoted.
 2. The point, with no heading.
 3. The closing line.
-4. `**No spec:**` and why, on the lighter path only.
+4. `**No spec:**` and why, on the lighter path and for a clear bug, which links its rule.
 5. `**Decide:**` — a line each, only what the maintainer has to decide.
-6. `**Testing:**` — the tests added, by name, apart from what ran.
+6. `**Testing:**` — the tests added, by name, apart from what ran; what the
+   reader who did not write the change found, or that nobody else has read it;
+   and for a change to a skill, which harnesses it was tried in.
 7. `## Changelog`, then `## Ids`.
 8. Folded: the Gherkin, then the run.
 

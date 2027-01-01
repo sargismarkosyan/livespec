@@ -268,7 +268,8 @@ problem goes there.
 - **Decisions**: the choice, the alternative rejected, and its cost when known.
   One not settled is an open question.
 - **Testing**: what was checked; the tests added, by name, apart from what ran;
-  the exact names a tester needs; every gap that bears on this change. A run
+  the exact names a tester needs; what the reader who did not write it found and
+  what became of it; every gap that bears on this change. A run
   that is owed carries its real price, this change's share apart.
 - **Risk and rollout**: flag states, approvals the platform does not enforce,
   steps before or after deploy, and rollback.

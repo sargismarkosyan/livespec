@@ -30,8 +30,10 @@ and journey layers, and how the spec layers fit — one line each on what a read
 goes there *for*. It is a map, not a summary, and most of the file's value.
 
 **6. The loop, numbered** — eight steps at most, one line each, here rather than
-a link away. **The approval step says what the person is holding**: the spec and
-the sketch drawn from it. **The step that opens the pull request links the
+a link away. **The approval step says what the person is holding**: a brief of
+about ten lines, with the spec and its sketch a link away. **It says what a clear
+bug skips** ([process.md](process.md#a-clear-bug-needs-no-new-spec)) and who reads
+a change before it is handed back. **The step that opens the pull request links the
 description rules the bindings name, and reads back what it will close**, with
 the bindings' command, and fixes a closing line the platform did not register
 before handing it back ([repository.md](repository.md#closing-an-issue)).

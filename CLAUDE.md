@@ -40,9 +40,12 @@ Getting this wrong is how two copies of a method start disagreeing.
 1. The human uses the plugin somewhere else and reports what they found.
 2. `todo` files researched GitHub issues. It does not fix.
 3. `refine-spec` writes the Gherkin rules and a dated change spec.
-4. The human approves the spec, holding the sketch drawn from it, or asks for changes.
+4. The human approves from a ten-line brief, the spec and its sketch a link away,
+   or asks for changes. A clear bug — a live rule already says what is right —
+   skips 3 and 4: issue, failing test, fix.
 5. Implement the smallest change: drop `@planned`, claim the rule with a
    test, delete what it made dead, get `verify.py` green, commit.
+   Then a fresh session or subagent reads the spec and the change for what is wrong.
 6. Open the pull request, its body written to
    [`specs/setup/pull-requests.md`](specs/setup/pull-requests.md): the label,
    `## Changelog`, Gherkin, `## Ids` and run it owes are there. Read back what it
