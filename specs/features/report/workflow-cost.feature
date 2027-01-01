@@ -1,20 +1,5 @@
-@feature:workflow-cost @workflow:adopt-the-process @uses:report-wiring
+@feature:workflow-cost @workflow:adopt-the-process
 Feature: What a change costs each workflow walk
-
-  @rule:setup-wires-the-cost-of-a-walk
-  Rule: A repository comes out of the sitting with the comparison copied in, a policy file, and a job that walks every workflow on the base and the branch in turns and reports the cost, or with a reason it cannot
-
-    Example: a web application whose walkthroughs drive a browser
-      Given a consuming repository whose workflow walkthroughs already drive a headless browser
-      When the sitting wires the cost of a walk
-      Then the comparison is copied into the repository at the version installed
-      And a job walks the base and the branch in turns on one runner, the rounds the policy file names
-      And the report it posts cannot fail the build
-
-    Example: nothing walks a workflow for free here
-      Given a consuming repository whose walkthroughs are graded cases that bill whoever runs them
-      When the sitting wires the cost of a walk
-      Then the bindings read not applicable, with that reason
 
   @rule:the-cost-is-the-branch-against-its-base
   Rule: Each measure of each walk is reported as what moved between the base and the branch, and a difference inside the noise the policy names reads as no change, with no number

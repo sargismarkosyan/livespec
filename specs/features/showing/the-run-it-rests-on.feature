@@ -45,16 +45,3 @@ Feature: What a pull request carries about the run its claim of green rests on
       Given a report built with no run to print
       When it is built
       Then it says the pipeline's run was not available and prints the rest
-
-  @rule:the-picture-names-its-world
-  Rule: The hand-back that delivers a version's picture says which boundary rows the app was served over when it was taken, in the same breath as the form the picture took
-
-    Example: a clip over the real store and a seeded session
-      Given a version recorded with the store the bindings call real and a sign-in the bindings call a stand-in
-      When the picture is handed over
-      Then the hand-back names both, beside whether the picture moves or stands still
-
-    Example: a picture over a stand-in is a picture of the stand-in
-      Given a version recorded with every boundary doubled
-      When the picture is handed over
-      Then the hand-back says so before it says anything about the frames

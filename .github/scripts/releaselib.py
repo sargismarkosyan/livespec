@@ -27,10 +27,10 @@ INCREMENTS = ("major", "minor", "patch")
 
 HEADING = "## Changelog"
 
-# What a user actually receives. `evals/`, `specs/` and `.github/` ship too, but
+# What a user actually receives. `specs/` and `.github/` ship too, but
 # nothing in them changes what an agent does, and demanding a release for a typo
 # in a rubric is how a rule gets switched off.
-SHIPPING = ("skills/", "method/", "templates/", "tools/", ".claude-plugin/")
+SHIPPING = ("skills/", "method/", "templates/", "tools/", "harnesses/", ".claude-plugin/")
 
 # What the repository promises. A change here moves the contract rather than the
 # code, and the contract is the thing a reviewer is actually deciding about — so
@@ -116,14 +116,14 @@ def extract_gherkin(body: str | None) -> str:
 # beneath — not a summary of it. Owed by a change that touches the tests or
 # what runs them, the way the Gherkin block is owed by a change that touches a
 # .feature. See specs/changes/0052.
-RUN_SURFACE = ("tests/", "evals/", ".github/scripts/")
+RUN_SURFACE = ("tests/", ".github/scripts/")
 ANY_FENCE = re.compile(r"```+[^\n]*\r?\n(.*?)```", re.DOTALL)
 VERIFICATION_ROW = re.compile(r"^\|\s*\*\*Verification\*\*\s*\|\s*`([^`]+)`", re.MULTILINE)
 
 
 def touches_the_run(paths: Iterable[str]) -> list[str]:
     """The subset of `paths` that changes the tests, or what runs them."""
-    return [path for path in paths if path.startswith(RUN_SURFACE) and path != "evals/README.md"]
+    return [path for path in paths if path.startswith(RUN_SURFACE)]
 
 
 def verification_command(bindings: str | None) -> str:

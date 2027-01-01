@@ -30,7 +30,7 @@ Feature: The audit reads a repository the same under either host
       Then it is reported as no such skill, because livespec has none by that name
 
   @rule:the-sitting-is-named-as-the-host-types-it
-  Rule: Where the audit leaves wiring for the sitting, the command it ends on is the one the host it runs under takes — /skill:setup under Pi, and /livespec:setup under Claude Code as before
+  Rule: Where the audit leaves wiring for the sitting, the command it ends on is the one the host it runs under takes — /skill:setup under Pi, /livespec:setup under Claude Code, /setup under Copilot CLI, and the skill by its name under a harness that has no page
 
     Example: an audit run under Pi
       Given an audit whose record leaves a row reading open for the sitting
@@ -41,6 +41,11 @@ Feature: The audit reads a repository the same under either host
       Given the same record
       When it hands back from a Claude Code session
       Then its last block starts with /livespec:setup, as it always has
+
+    Example: an audit run under a harness with no page
+      Given the same record
+      When it hands back there
+      Then it says to start livespec's setup skill, and guesses no command
 
   @rule:a-second-instructions-file-is-open
   Rule: Where more than one of AGENTS.override.md, AGENTS.md and CLAUDE.md sits at the root, the audit reports it open as wiring, naming the file a host reading AGENTS.md first reads and the one it never reads
@@ -69,6 +74,11 @@ Feature: The audit reads a repository the same under either host
       Given a repository declaring livespec for Claude Code only
       When the wiring is audited from a Pi session
       Then Pi is reported open
+
+    Example: two harnesses that read one file
+      Given a repository enabling livespec in Claude Code's settings file
+      When the wiring is audited from a Copilot CLI session
+      Then that file is read as loading livespec for both
 
     Example: the plugin's own repository loads its checkout
       Given the plugin's repository declaring its own checkout to Pi by a relative path

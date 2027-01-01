@@ -2,7 +2,7 @@
 
 Each test builds the injector's green fixture, whose bindings carry boundary
 rows for the store and the clock, adds a @crosses: tag to one of its rules, and
-reads what trace.py says. See specs/changes/0053.
+reads what gate.py says. See specs/changes/0053.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 SECOND_EXAMPLE = (
     "\n    Example: the store refusing\n"
     "      Given the store rejecting the write\n"

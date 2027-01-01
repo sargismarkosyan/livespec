@@ -268,7 +268,8 @@ problem goes there.
 - **Decisions**: the choice, the alternative rejected, and its cost when known.
   One not settled is an open question.
 - **Testing**: what was checked; the tests added, by name, apart from what ran;
-  the exact names a tester needs; every gap that bears on this change. A run
+  the exact names a tester needs; what the reader who did not write it found and
+  what became of it; every gap that bears on this change. A run
   that is owed carries its real price, this change's share apart.
 - **Risk and rollout**: flag states, approvals the platform does not enforce,
   steps before or after deploy, and rollback.
@@ -327,8 +328,9 @@ Closes #12
 
 - Spec commits use the same prefix and land **before** their implementation.
 - Setup and tooling commits have no change spec; describe them plainly.
-- **Never commit a state that fails verification.** Every commit is a picture
-  candidate, and finding out locally is cheaper than on the pull request.
+- **Never commit a state that fails the tests it touches or the quick checks.**
+  Every commit is a picture candidate. The whole verification
+  [runs once, before the push](testing.md#and-again-before-it-leaves-this-machine).
 
 ## Issues
 

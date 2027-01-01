@@ -17,7 +17,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 
-# The root is an argument, the way trace.py, evalsuite.py and board.py already
+# The root is an argument, the way gate.py and tests.py already
 # take one. Without it this gate could only ever be pointed at the repository it
 # lives in, which is why it was the one gate inject.py could not break — and so
 # the one gate never known to fire. See inject.py.
@@ -38,7 +38,7 @@ ALWAYS_ON_BUDGET_CHARS = 5000
 # because a repo looked ready for it — by a mechanism that was not: a skill
 # nothing can see is a skill nothing can offer, so in the one repository setup
 # exists for, the agent invented a process rather than naming the command. The
-# restraint moved into the skill body, where it can be graded.
+# restraint moved into the skill body.
 #
 # The list stays, and the check below runs **both ways**, so the flag cannot come
 # back — and the always-on arithmetic cannot change under it — without a
@@ -174,12 +174,8 @@ def markdown_files() -> list[Path]:
     """Every markdown file that is part of this repository.
 
     Git decides what that means, because git is what decides it everywhere else.
-    `evals/results/` holds whole fixture repositories a scaffold laid down, whose
-    internal links point at files the fixture never had — reading those failed the
-    link check on the machine of whoever had just paid for a run, and only there,
-    because a fresh checkout has no such directory. `evals/README.md` already
-    promised a run's evidence stays under an ignored directory; this is the gate
-    keeping that promise. See issue #68.
+An ignored directory may hold whole repositories of its own, whose links
+    point at files that are not here. See issue #68.
 
     Where git cannot answer — `inject.py` points this at a plain temporary
     directory — every file is read, which is what the injected faults need.
@@ -338,6 +334,23 @@ LINK = re.compile(r"\[[^\]]*\]\((?!https?:|#|mailto:)([^)\s]+)\)")
 
 linked: set[Path] = set()
 
+
+def once_here() -> set[str]:
+    """Every path git has held here, and every folder above one. A change spec
+    is a record of its day, so its links to what a later change deleted stand."""
+    held: set[str] = set()
+    for command in (["git", "log", "--diff-filter=DR", "--no-renames", "--name-only", "--format="], ["git", "ls-tree", "-r", "HEAD", "--name-only"]):
+        try:
+            names = subprocess.run(command, capture_output=True, text=True, cwd=ROOT, timeout=60).stdout.splitlines()
+        except (OSError, subprocess.SubprocessError):
+            continue
+        for name in filter(None, names):
+            held.update([name, *(str(parent) for parent in Path(name).parents)])
+    return held
+
+
+gone_since = once_here() if (ROOT / ".git").exists() else set()
+
 for path in markdown_files():
     text = path.read_text()
     for target in LINK.findall(text):
@@ -348,6 +361,8 @@ for path in markdown_files():
         if path.is_relative_to(ROOT / "templates"):
             continue
         if not resolved.exists():
+            if path.is_relative_to(ROOT / "specs" / "changes") and resolved.is_relative_to(ROOT) and rel(resolved) in gone_since:
+                continue
             fail(rel(path), f"link {target!r} points at nothing")
         else:
             linked.add(resolved)
@@ -361,7 +376,7 @@ for path in markdown_files():
 # (tools/clip.py is invoked, not linked).
 corpus = "\n".join(p.read_text() for p in markdown_files())
 
-for directory in ("method", "templates", "tools"):
+for directory in ("method", "templates", "tools", "harnesses"):
     for payload in sorted((ROOT / directory).rglob("*")):
         if not payload.is_file() or payload.name == "README.md" or "__pycache__" in payload.parts:
             continue  # a compiled cache is the interpreter's, not payload
@@ -578,7 +593,7 @@ if doctor is not None and ids_page.exists():
     tool = {row["id"]: row for row in doctor.registry()}
     for missing in sorted(set(tool) - set(table)):
         fail(rel(ids_page), f"the tool performs {missing} and the id table does not name it; the list is one list")
-    for extra in sorted(set(table) - set(tool)):
+    for extra in sorted(i for i in set(table) - set(tool) if table[i]["retired"] in releaselib.UNRETIRED):
         fail(rel(ids_page), f"names {extra} and no function in tools/doctor.py answers it")
     for row_id in sorted(set(tool) & set(table)):
         for column in ("kind", "severity", "aliases", "meaning"):

@@ -16,8 +16,5 @@
     "traceability",
     "specifications",
     "workflow"
-  ],
-  "experimental": {
-    "evals": "./evals"
-  }
+  ]
 }

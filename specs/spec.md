@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Claude Code plugin: five skills and the method they run, installed into
+A plugin for coding agents: five skills and the method they run, installed into
 somebody else's repository so that the specification there cannot quietly stop
 being true. Pi is the second named host: it loads the same skills as a package,
 and where the two differ, the skills name both. The code stays the source of truth; the spec carries the context the
@@ -11,7 +11,7 @@ why — and the connection between them is a thing that can fail a build.
 
 **What this repository is for is not the same as what the plugin does.** The
 plugin is prose that an agent reads. This repository is where that prose is
-argued over, held against cases, and released. Optimising it like an application
+argued over, tried out, and released. Optimising it like an application
 — more features, more surface — is the wrong instinct: every skill added here is
 context that every session of every user pays for, forever.
 
@@ -23,16 +23,13 @@ how two documents start meaning slightly different things.
 | Word | What it means here |
 |---|---|
 | **skill** | One `skills/<name>/SKILL.md`. The only thing a host loads from this repository. |
-| **host** | The agent harness a session runs in, which loads the skills: **Claude Code**, as a plugin from the marketplace, or **Pi**, as a package from git. Two are named and no other is promised. Where they differ — the command a person types, where the plugin's files are, the file that enables it, the instructions file read first — a skill names both, and works out which one it is in rather than assuming. |
+| **host** | Also **harness**: the program a session runs in. Any one that can read a skill file and the files beside it, run a shell, and talk with the person. Nothing in a skill depends on which. Each harness somebody asked for has a page in `harnesses/` — Claude Code, Pi, GitHub Copilot CLI — saying what differs there and what of it was tried. |
 | **method** | The portable part, in `method/`. Names no command, filename or language, and no threshold that is a repository's own — the one number it carries is the reader's, and a reader is what every repository shares. |
 | **binding** | The part that is one repository's own — its commands, thresholds and paths. Lives in that repository's `specs/setup/README.md`, never here. |
-| **payload** | `method/`, `templates/`, `tools/`. Ships to every user, loads only when a skill body sends the agent to it. |
-| **component** | What a host loads on its own. Here that is `skills/`, under either host, and under Pi one extension, `extensions/livespec-hint.ts`, that shows the person a footer line from `tools/behind.py` and never reaches the model. |
+| **payload** | `method/`, `templates/`, `tools/`, `harnesses/`. Ships to every user, loads only when a skill body sends the agent to it. |
+| **component** | What a host loads on its own. Here that is `skills/`, under every host, and under Pi one extension, `extensions/livespec-hint.ts`, that shows the person a footer line from `tools/behind.py` and never reaches the model. |
 | **always-on cost** | The characters every session pays for a skill's name and description, whether or not it fires. Measured by `checks.py`, budgeted, and the reason a description is the expensive field. |
-| **fire** | A skill triggering on a request. **should-not-fire** is the case that holds a description from grabbing too much. |
-| **case** | One directory under `evals/` — a prompt, its graders, and the tags saying what it holds. This repository's unit of test. |
-| **grader** | One file that scores a case. An **outcome grader** scores what came out; `tool_used` only says something fired. |
-| **arm** | One side of an ablation run: with the plugin loaded, or without. **Δ** is the difference, and it is the only number that says anything about livespec. |
+| **fire** | A skill triggering on a request. A description that fires on too much is as wrong as one that never fires. |
 | **consuming repository** | Somebody else's repository, with the plugin installed. Where `specs/setup/README.md` and the gates actually live. |
 | **version** | A change spec. A version is the state of this repository after one shipped — `0003` up to `0116`, a day and a slug after them. |
 | **stamp** | The plugin version a consuming repository's ledger was last reconciled against — *livespec 0.25.0*, a release and never a change number. It follows the wiring: it moves when the wiring is brought level with the method, and a reading that only corrected the record leaves it where it was. What the method changed between it and the plugin installed is read from `CHANGELOG.md`. |
@@ -49,10 +46,8 @@ how two documents start meaning slightly different things.
 | **standing decision** | Something the person decided that binds every later change in a consuming repository, how it is built or where it is going, kept in its `specs/setup/constraints.md` with why and what would reopen it. It answers a question before the question is asked. Not **decided**, which marks one ledger row, and not an assumption, which is the session's own. |
 | **audit surface** | The files a change to the audit lives in — `skills/setup/`, `tools/doctor.py`, `templates/bindings.md`, and `method/requirements.md`, the id table (in `method/gates.md` until [`0088`](changes/0088-the-list-in-its-own-file.md)). A pull request that moves any of them says in its body what the list of ids did, and the gate holds that to the table's diff. |
 
-Two words deliberately **not** used: *documentation*, for anything under
-`specs/` — it is a contract, and calling it documentation is how it stops being
-checked; and *test*, for anything under `evals/` — they are cases, they cost
-money to run, and they are graded by a model rather than asserted.
+One word deliberately **not** used: *documentation*, for anything under `specs/`
+— it is a contract, and calling it documentation is how it stops being checked.
 
 ## What a version leaves behind
 
@@ -100,13 +95,13 @@ workflow names it here.
   written so it never needs to be. A change that makes a user's CI depend on
   something installed by an agent session breaks this.
 - **`context-budget`** — every session pays for the always-on descriptions. The
-  budget in `checks.py` is a real ceiling, and widening a description is paid for
-  in `evals/` with a should-not-fire case, never on a hunch.
+  budget in `checks.py` is a real ceiling, and a description is widened only for
+  a trigger somebody missed, never on a hunch.
 - **`never-implements`** — no skill touches application code. `todo` files,
   `refine-*` specs, `record-clip` records. A change that relaxes this is a change
   to what livespec is and has to be argued as one.
 - **`ids-are-permanent`** — a rule, workflow or persona id, once published, is
-  never reused or renamed. Renaming one orphans every case pointing at it in
+  never reused or renamed. Renaming one orphans every test pointing at it in
   every consuming repository at once.
 - **`gates-are-proven`** — no gate ships without a fault that makes it fire.
   `inject.py` holds this one to account on every run.

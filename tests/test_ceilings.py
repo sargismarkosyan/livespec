@@ -1,7 +1,7 @@
 """A part that only grows is held to the ceiling the bindings name. Standard library.
 
 Each test builds the injector's green fixture, whose bindings carry a Ceilings
-row naming `specs/` and `tests/`, changes one thing, and reads what trace.py
+row naming `specs/` and `tests/`, changes one thing, and reads what gate.py
 says. See specs/changes/0085.
 """
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 
 
 class APartPastItsCeiling(unittest.TestCase):

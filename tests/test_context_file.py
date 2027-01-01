@@ -1,8 +1,8 @@
-"""The context-file checks in trace.py, held to their rules. Standard library.
+"""The context-file checks in gate.py, held to their rules. Standard library.
 
 Each test builds the injector's green fixture in a temporary directory — the
 same one every fault is injected into — changes CLAUDE.md or the bindings the
-way a real change would, and runs trace.py against it. See specs/changes/0048.
+way a real change would, and runs gate.py against it. See specs/changes/0048.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import doctor  # noqa: E402
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 FIXTURE_LINES = len(inject.CONTEXT_FILE.splitlines())
 
 

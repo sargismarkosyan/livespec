@@ -1,7 +1,7 @@
 """A feature names what it uses — the gate held to its rule. Standard library.
 
 Each test builds the injector's green fixture, which holds one feature, `core`,
-adds a second that builds on it, and reads what trace.py says. See
+adds a second that builds on it, and reads what gate.py says. See
 specs/changes/0083.
 """
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 
 QUEUE = (
     "@feature:live-queue @workflow:read-it\n"
@@ -47,10 +47,12 @@ class AFeatureNamesWhatItUses(unittest.TestCase):
         inject.build(self.root)
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         self.queue = self.root / "specs" / "features" / "core" / "queue.feature"
-        # The queue's rule is live, so a case claims it and the gate stays
+        # The queue's rule is live, so a test claims it and the gate stays
         # quiet about everything but the reference under test.
-        prompt = self.root / "evals" / "case-rule" / "prompt.md"
-        prompt.write_text(prompt.read_text().replace("rule:one]", "rule:one, rule:queue-renders-through-the-card]"))
+        claims = self.root / "tests" / "test_thing.py"
+        claims.write_text(claims.read_text() + (
+            "\n    @rule(\"queue-renders-through-the-card\")\n"
+            "    def test_the_queue(self):\n        self.assertTrue(1)\n"))
 
     def write_queue(self, uses: str = "", rule_uses: str = "") -> None:
         self.queue.write_text(QUEUE.format(uses=uses, rule_uses=rule_uses))

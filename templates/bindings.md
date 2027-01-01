@@ -17,11 +17,11 @@ headers and the stamp line below, so keep those as they are.
 | **Before the push** | <the local hook, if any — opt-in, bypassable, and given no row anywhere> |
 | **Language** | <language and version> |
 | **Package manager** | <or "none"> |
-| **Traceability gate** | `<command>` |
+| **Traceability gate** | `python3 <path>/gate.py` — livespec's own file, copied in and never edited; its settings are `specs/setup/gate.json`. Or *the repository's own*: its command, and the date `gate.py --prove --with` last found nothing it lets through |
 | **Coverage gate** | `<command>`, or *none — see What has no gate* |
 | **Coverage thresholds** | <lines / branches / functions — the whole of what is in scope, or the figure chosen and why> |
 | **What coverage does not reach** | <named in the tool's own config; pointed at from here, never listed here> |
-| **Fault injection** | `<command>` — <what it breaks, and where the record of that is> |
+| **Fault injection** | `python3 <path>/gate.py --prove`, run by the verification command; <what was broken by hand, a failing test and an uncovered module, and when> |
 | **Required checks** | <the names the platform has, read back from it; and the platform's command that waits on a pull request's checks and says which failed, with the date it was watched> |
 | **Tracker** | <the host, and the command that files there — or "there is no tracker"> |
 | **Where the app runs** | `<command>`, or *nowhere — there is no app* |
@@ -43,8 +43,9 @@ headers and the stamp line below, so keep those as they are.
 | **What proves a rule** | <an ordinary test suite, or graded cases — and why> |
 | **How a test claims its rule** | <the helper and its import — where graded cases prove the rules, the row is *How a case names its rule*> |
 | **Rule discovery** | <where rules live and what one looks like — with graded cases, *Case discovery*: where cases live> |
-| **Spec-bound coverage** | <the rule-bound measure, or *not applicable* and why> |
+| **Spec-bound coverage** | <`promised` in `gate.json`: the command that runs only the tests naming a rule, and the percent asked for — 100, or today's figure on the day it was wired — or *not applicable* and why> |
 | **Pull-request report** | <what produces it and where it posts; never a gate> |
+| **Product page** | <what writes `gate.py --page <file>` after each merge, and where a person opens it — or *none*, decided> |
 | **Audit record** | `specs/setup/audit.md` — written by the audit, one line per check, replaced on every run |
 | **Pull request template** | <the template the platform fills a new pull request with, by the path it reads it from — or *none*, decided; and the heading of the section a release copies from a body into a published changelog — or *none*, decided, where nothing is published from a body> |
 | **Pull request description rules** | <the file holding how a description is written here — `specs/setup/pull-requests.md` unless named here — written from the plugin's `templates/pull-request.md` for this repository's template, closing line, tracker and commands, and linked from the context file's step that opens a pull request> |
@@ -52,11 +53,12 @@ headers and the stamp line below, so keep those as they are.
 
 ## Gate wiring
 
-**Reconciled against livespec <version> on <date>.** One row per gate the
-method names — including the ones not wired, which is the half a repository
-otherwise forgets. A gate this repository has that the method does not name
-gets a row too, with the `local:` prefix: held to the same states, required by
-nothing.
+**Reconciled against livespec <version> on <date>.** The gate copied from
+livespec needs no row for what it decides by itself, so these are the rows it
+cannot answer. **A repository with a gate of its own** has a row for every gate
+the method names, wired or not: `doctor.py --reshape` prints them. A gate the
+method does not name gets the `local:` prefix: held to the same states,
+required by nothing.
 
 A row reads *automated* (and names the command), *unobserved* (wired, and
 nothing has yet watched it refuse a change), *not applicable* (with the reason
@@ -70,40 +72,19 @@ reads `—`. The stamp line above reads the oldest of them.
 
 | id | gate | state | evidence | reconciled |
 |---|---|---|---|---|
-| `gate:rule-to-test` | a live rule no test claims | <state> | <command, or why not> | <version> |
-| `gate:test-to-rule` | a test claiming a rule that does not exist | | | <version> |
-| `gate:planned-unclaimed` | a `@planned` rule or workflow that is claimed | | | <version> |
-| `gate:feature-to-workflow` | a feature naming no workflow, or one that does not exist | | | <version> |
-| `gate:workflow-to-feature` | a workflow claimed by no feature | | | <version> |
-| `gate:workflow-walked` | a workflow walked by no test | | | <version> |
-| `gate:workflow-to-persona` | a workflow naming no live persona | | | <version> |
-| `gate:persona-to-workflow` | a persona named by no workflow | | | <version> |
-| `gate:journey-to-workflow` | a journey naming a workflow that does not exist | | | <version> |
-| `gate:workflow-to-journey` | a workflow naming no journey — warns, does not fail | | | <version> |
-| `gate:workflow-to-phase` | a workflow naming a phase that no journey it names has | | | <version> |
-| `gate:structure` | one feature per file, unique ids, every rule with an example, no example outside a rule | | | <version> |
 | `gate:coverage` | lines, branches, functions | | | <version> |
-| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | | | <version> |
-| `gate:boundary-fake-suite` | a fake row naming no suite against the real thing | | | <version> |
-| `gate:boundary-recorded-age` | a recorded row past its age | | | <version> |
-| `gate:boundaries-table` | rule-bound tests present and no boundaries table | | | <version> |
-| `gate:crossing-names-a-boundary` | a rule tagged `@crosses:` a boundary the bindings have no row for | | | <version> |
-| `gate:feature-to-feature` | a feature using a feature that does not exist | | | <version> |
+| `gate:rule-bound-coverage` | new code no rule-bound test reaches, and a product the rules reach less of than before | | | <version> |
+| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | | <`doubles` in `gate.json`: a pattern for each boundary below reading real> | <version> |
 | `gate:workflow-budget` | a count a workflow walk makes past its budget | | | <version> |
 | `gate:workflow-regression-answered` | a walk past its allowance the pull request does not answer | | | <version> |
-| `gate:context-file-ceiling` | the context file past the ceiling the bindings name, or with no ceiling row | | | <version> |
-| `gate:part-past-its-ceiling` | a part larger than the ceiling the bindings name, or no Ceilings row | | | <version> |
-| `gate:context-file-shape` | the context file missing, or without its loop, its commands, or its pointer to the bindings | | | <version> |
-| `gate:skipped-test-claims-nothing` | a rule-bound test marked skipped, focused or expected to fail claims no rule | | | <version> |
 | `gate:fewer-ran-than-exist` | the runner reporting fewer rule-bound tests than the tree holds | | | <version> |
-| `gate:verified-to-fire` | every gate broken on purpose and seen to fire | | | <version> |
+| `gate:verified-to-fire` | every gate broken on purpose and seen to fire | <state> | <`gate.py --prove` in the verification command, and the pipeline running it — unobserved until it has refused a change here> | <version> |
 
 ### The wiring that must never gate
 
 | id | wiring | state | evidence | reconciled |
 |---|---|---|---|---|
 | `wiring:pr-report` | the pull-request report | <state> | <what produces it — unobserved until one was watched arriving> | <version> |
-| `wiring:rule-bound-measure` | the rule-bound measure, reported beside the gated number | <state> | <how, or why not> | <version> |
 | `wiring:run-beside-claim` | the run beside the claim — the report printing the pipeline's own run next to the run block the pull request carries | <state> | <what prints it — unobserved until the two were watched disagreeing> | <version> |
 | `wiring:workflow-cost` | the cost of each workflow walk, base against branch, on the report | <state> | <the job and the policy file — unobserved until it was watched reporting a move> | <version> |
 
@@ -129,8 +110,9 @@ Each row names what would end it; the row comes out when the workaround does.
 
 ## The fault injection record
 
-<the table the sitting produced, dated — or generated from the injector where
-this repository's checks read it back>
+<what `gate.py --prove` cannot break, broken by hand once: a failing test, and a
+module well under the coverage thresholds — what the command said, and the date.
+Everything the gate itself reads is proven on every run and needs no record>
 
 ## Branch protection
 

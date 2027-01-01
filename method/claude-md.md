@@ -30,14 +30,21 @@ and journey layers, and how the spec layers fit — one line each on what a read
 goes there *for*. It is a map, not a summary, and most of the file's value.
 
 **6. The loop, numbered** — eight steps at most, one line each, here rather than
-a link away. **The approval step says what the person is holding**: the spec and
-the sketch drawn from it. **The step that opens the pull request links the
+a link away. **The approval step says what the person is holding**: a brief of
+at most ten lines, with the spec and its sketch a link away. **A step a skill does says
+to read that skill first**, by the path or command it has here: an agent that finds the
+loop in this file follows the line it reads, and never opens the skill. **It says what a clear
+bug skips** ([process.md](process.md#a-clear-bug-needs-no-new-spec)) and who reads
+a change before it is handed back. **The step that opens the pull request links the
 description rules the bindings name, and reads back what it will close**, with
 the bindings' command, and fixes a closing line the platform did not register
 before handing it back ([repository.md](repository.md#closing-an-issue)).
 **It then waits for the required checks** with the command the bindings name,
 fixes on the same branch whatever is red, and hands back green — or named not
-green, with the check and why ([process.md](process.md#every-promise-is-checked-by-something-that-can-fail)).
+green, with the check and why ([process.md](process.md#every-promise-is-checked-by-something-that-can-fail)),
+in at most ten lines. **The whole verification runs once, last**, after the
+reader; the step that writes code names the quick checks instead
+([testing.md](testing.md#and-again-before-it-leaves-this-machine)).
 
 **7. The rules most often broken here — a subset, linking the full set.** Spec
 before code; one change per version; feedback never fixed on the spot; never

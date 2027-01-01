@@ -1,0 +1,11 @@
+{
+  "tests": ["tests/**/test_*.py"],
+  "claim": {
+    "pattern": "^[ \\t]*@(?P<kind>rule|workflow)\\(\"(?P<id>[a-z0-9-]+)\"\\)",
+    "example": "    @{kind}(\"{id}\")"
+  },
+  "skip": {
+    "pattern": "^[ \\t]*@(?:unittest\\.)?(?:skip\\w*|expectedFailure)\\b",
+    "example": "    @unittest.skip(\"not today\")"
+  }
+}

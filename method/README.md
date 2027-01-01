@@ -41,5 +41,5 @@ carries — how long a CLAUDE.md may be, in [claude-md.md](claude-md.md#length)
 — passes it, because it is about the reader, and a reader is what every
 repository shares.
 
-Installing livespec — under Claude Code or Pi, into a machine or a repository,
-and against a local checkout — is in the [root README](../README.md#installing).
+Installing livespec, on any harness, is in the
+[root README](../README.md#installing).

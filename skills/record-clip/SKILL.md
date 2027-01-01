@@ -29,15 +29,19 @@ a still, being short of time, or the recording being awkward to set up are none
 of them the reason — the exemption in the method is *nothing to see*, and "it is
 hard to record" is explicitly not it. When the two answers come apart, record.
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 ## What to record
 
 **The change this version made, in the shortest sequence that shows it.** Read
 the change spec first: its *What changes* section is the shot list, and its
-*Acceptance checks* are usually already in order.
+*How it is checked* steps are usually already in order.
 
 **Compose it for somebody holding the request and nothing else.** The change spec
 is the shot list; the *request* is the standard — the issue it came from, or the
-spec's own *The job behind the request*. They have not read the diff and will not
+spec's own *Why*. They have not read the diff and will not
 check the branch out, so the question a shot has to answer is whether the person
 who asked can tell that they got what they asked for. A sequence that shows how
 the change was built answers a question nobody was asking.
@@ -78,8 +82,7 @@ that reads like somebody's real data.
    ```
 
    The stitcher ships with this plugin. The plugin root is two directories up
-   from this skill file, under either host; `$CLAUDE_PLUGIN_ROOT` names the
-   same place where it is set.
+   from this skill file.
 6. Stop the background server.
 
 **A still is steps 1, 2 and one screenshot**, written straight to

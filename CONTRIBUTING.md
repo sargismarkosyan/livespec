@@ -18,11 +18,12 @@ checkout as a package, finds the same one. Here, exactly one of them exists:
 
 | | | |
 |---|---|---|
-| `skills/` | **component** | The only thing either host loads. Seven skills. |
+| `skills/` | **component** | The only thing a harness loads. Five skills. |
 | `method/` | payload | Inert. Reachable only because a `SKILL.md` links it. |
 | `templates/` | payload | Same. |
 | `tools/` | payload | Reached at `<plugin root>/tools/…` from a skill body — two directories up from the skill file. |
-| `evals/` | neither | Test suite. Ships, never loads. |
+| `harnesses/` | payload | A page per harness. The only place a harness's own command is written. |
+| `tests/` | neither | The tests for `tools/` and the gates. Ships, never loads. |
 | `.github/` | neither | Repository maintenance. Ships, never loads. |
 
 The distinction matters because it is the context budget:
@@ -57,18 +58,17 @@ with pytest and a Makefile? If not, it is a binding, not the method.
 
 - **The `description` is the expensive field.** It is the only text loaded in
   every session and the only thing the model sees when deciding to fire. Widening
-  one to catch a missed trigger costs every session and risks over-firing — pay
-  for it in `evals/`, with a should-not-fire case, not on a hunch.
-- **Every `refine-*` skill has a "the one thing this skill refuses" section.**
-  That refusal is the skill's actual value. If you edit one, `evals/` has a case
-  holding it; if you add one, add the case.
+  one to catch a missed trigger costs every session and risks over-firing, so
+  bring the request it missed, and one near it that it must still leave alone.
+- **`refine` and `refine-spec` each say what they refuse.** That refusal is the
+  skill's actual value; an edit that softens one is argued as such.
 - **A skill with side effects the human should time asks, rather than hides.**
   `setup` carried `disable-model-invocation: true` from 0.4.0 for a reason that
   was right — it writes `CLAUDE.md` and wires a repository's gates, which is not
   a decision an agent makes because a repo looked ready for it. The mechanism was
   not: a skill nothing can see is a skill nothing can **offer**, so in the one
   repository setup exists for, the agent invented a process instead of naming the
-  command. The restraint now lives in the skill body, where a case can grade it —
+  command. The restraint now lives in the skill body —
   `setup` states what it will write and stops. `USER_INVOKED_ONLY` in
   `.github/scripts/checks.py` is empty, and its check runs **both ways**: a skill
   carrying the flag without being listed there fails, so it cannot come back
@@ -87,10 +87,8 @@ Costs every session, forever. Bring:
 
 1. a `description` that says when to fire and — as the existing ones do — when
    not to;
-2. at least one case tagged `skill:<name>` — including a should-not-fire case of
-   its own, which is how a new `description` is paid for — and confirmation that
-   the existing should-not-fire cases still pass. **This one is a gate, not
-   advice** — `evalsuite.py` fails on a skill no case holds;
+2. what a session did with it, in each harness this plugin names, on a request it
+   should answer and on one it should leave alone;
 3. a row in `README.md`'s table (CI checks the count against `skills/`).
 
 ### Adding to `method/` or `templates/`
@@ -101,7 +99,7 @@ at fails CI, because it ships to every user unread.
 ## Before you open a pull request
 
 ```bash
-python3 .github/scripts/verify.py     # the one command: both gates, and proof they fire
+python3 .github/scripts/verify.py     # the one command: every gate, and proof they fire
 .github/scripts/validate-manifest.sh . # marketplace manifest; see specs/setup/
 .github/scripts/validate-manifest.sh ./.claude-plugin/plugin.json  # the same
 claude plugin validate ./skills --strict
@@ -127,9 +125,8 @@ exactly that reason.
 [`specs/setup/README.md`](specs/setup/README.md)'s *What it runs* row is checked
 against that list rather than kept in step by hand. They are
 [`checks.py`](.github/scripts/checks.py) (what only this repository knows about
-itself), [`trace.py`](.github/scripts/trace.py) (traceability, both directions),
-[`evalsuite.py`](.github/scripts/evalsuite.py) (every skill held by a case, every
-case able to fail), and
+itself), [`gate.py`](tools/gate.py) (traceability, both directions),
+[`tests.py`](.github/scripts/tests.py) (the tests, each naming its rule), and
 [`inject.py`](.github/scripts/inject.py), which breaks every gate one fault at a
 time — in a temporary fixture, and against the release inputs, which are pure
 functions over a label list and a pull request body — and checks each one fires.
@@ -137,14 +134,13 @@ What was tried is recorded in the bindings, and `checks.py` reads that record
 back from `inject.py` so it cannot fall behind. What each binding means is in
 [`specs/setup/README.md`](specs/setup/README.md).
 
-If you changed a skill, a rule or an eval case, its rows on `evals/board.json`
-go stale. [`board.py`](.github/scripts/board.py) and the pull-request report say
-which; nothing waits on them. `evals/runner/tiers.py --changed` re-measures
-exactly what moved — a routing turn, a first reply, a review, a call each — and
-`run.py` drives the whole sittings; see [`evals/README.md`](evals/README.md).
-Measuring is optional and the maintainer's to choose, because it costs money:
-both drive `claude -p` themselves, since the native `claude plugin eval` is
-gated behind early access, and CI never runs a case.
+### Before a release that changes a skill
+
+Nothing above proves that a model follows a skill. So before merging a change to
+one, use it for one small real change, in each harness this plugin names, in a
+repository that is not this one: ask for the change, approve the spec, take the
+pull request. Say in the pull request which harnesses were tried, and what went
+differently from what the skill says. Where one was not tried, say that.
 
 ### Developing against a local checkout
 
@@ -192,7 +188,7 @@ and it is the things a machine cannot work out:
    third file the release owns, and nobody types a version in any of the three.
 
 The first two are owed by a change that **ships** — `skills/`, `method/`,
-`templates/`, `tools/`, `.claude-plugin/`. The third is owed by a change that
+`templates/`, `tools/`, `harnesses/`, `.claude-plugin/`. The third is owed by a change that
 **moves a promise**, which is a different question with a different answer: most
 spec changes ship nothing, and most shipping changes move no promise.
 `version_gate.py` asks them separately and fails on either. **Do not edit
@@ -215,7 +211,5 @@ there rather than about any commit.
 
 - A skill that implements rather than specifies.
 - A binding — a command, threshold or tool name — written into `method/`.
-- A `description` widened without an eval case paying for it.
+- A `description` widened on a hunch.
 - A payload file nothing links, or a link that resolves nowhere.
-- A grader softened until it always passes. If a case fails, the question is what
-  version of that grader would still catch a real regression.

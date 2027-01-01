@@ -14,8 +14,9 @@ Feature: Adopt the process
   change until the specs move with it.
 
   **Done well.** One sitting, and the layers are filled in it rather than
-  scheduled — a persona, the attempts, the arc. The gates are wired in the
-  language already in the repository and add no dependency to run; a tool a
+  scheduled — a persona, the attempts, the arc. The gate is one file
+  copied in, or the repository's own where that catches the same faults, and
+  adds no dependency to run; a tool a
   walk needs to measure its cost is proposed, and installed only once the
   person agrees. Nothing that
   already shipped is specced retroactively: the layer starts at the next change,
@@ -34,10 +35,10 @@ Feature: Adopt the process
   run. A sitting that names the next step instead of taking it, and leaves the
   layers empty behind a promise. A pull request with nothing in it to look at.
 
-  Example: the gates arrive in the language already in the repository
+  Example: the gate joins the command that is already there
     Given a consuming repository with its own verification command
     When the process is set up in it
-    Then its bindings name that command rather than a new one
+    Then that command runs the gate, and its bindings name it rather than a new one
     And nothing has been installed that the gates need in order to run
 
   Example: the repository's own tooling wins where the plugin does not fit

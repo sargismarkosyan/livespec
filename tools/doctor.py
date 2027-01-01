@@ -11,8 +11,7 @@
     python3 <plugin root>/tools/doctor.py --validate <finished-record>   # pass two: refuse, or write and reply
     python3 <plugin root>/tools/doctor.py --check <record>               # the same exit, nothing written
 
-The plugin root is two directories up from the skill that runs this, under
-either host; `$CLAUDE_PLUGIN_ROOT` names the same place where it is set.
+The plugin root is two directories up from the skill that runs this.
 
 Reads a consuming repository's bindings, its spec tree's listing, the latest
 change number, the loop's own account of itself, and the plugin's own files;
@@ -92,20 +91,27 @@ SOURCE = (".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".rb", ".ja
 # Skills this plugin used to have, and what they are now. A record instructing
 # by an old name is an instruction that fails silently; see specs/changes/0037.
 FORMER_SKILLS = {"feedback": "todo", "doctor": "setup", "refine-personas": "refine", "refine-workflows": "refine", "refine-journeys": "refine"}
-# How a person types a skill, per host: Claude Code namespaces a plugin's skills,
-# Pi takes them bare after /skill:. Both are read as instructions; the one the
-# reply prints is the host's that runs this. See specs/changes/0080.
+# How a person types a skill depends on the harness. Both forms with a prefix are read
+# as instructions in a record; the one the reply prints is the harness's that runs this.
+# See specs/changes/0080 and harnesses/.
 INSTRUCTION = re.compile(r"/(?:livespec|skill):([a-z][a-z-]*)")
+TYPED = {"Claude Code": "/livespec:{}", "Pi": "/skill:{}", "Copilot CLI": "/{}"}
 
 
-def under_pi() -> bool:
-    """Pi sets PI_CODING_AGENT=true in every shell it starts; Claude Code does not."""
-    return os.environ.get("PI_CODING_AGENT", "").lower() == "true"
+def harness() -> str | None:
+    """The harness running this, by what each page in harnesses/ says a session knows it by, or None."""
+    if os.environ.get("PI_CODING_AGENT", "").lower() == "true":
+        return "Pi"
+    if "installed-plugins" in Path(__file__).resolve().parts:
+        return "Copilot CLI"
+    return "Claude Code" if os.environ.get("CLAUDECODE") else None
 
 
 def typed(skill: str) -> str:
-    """The command that starts a skill, as the host running this takes it."""
-    return f"/skill:{skill}" if under_pi() else f"/livespec:{skill}"
+    """The command that starts a skill, as the harness running this takes it."""
+    return TYPED.get(harness() or "", "livespec's {} skill").format(skill)
+
+
 TWO_CHANGE_CLOCK = 2
 
 # --- the registry ------------------------------------------------------------
@@ -131,6 +137,7 @@ GATES = [
     ("gate:workflow-to-phase", "wiring", "", "a workflow naming a phase that no journey it names has fails; naming none passes"),
     ("gate:structure", "wiring", "structure", "one feature per file, unique ids, every rule with an example, no example outside a rule"),
     ("gate:coverage", "wiring", "coverage · coverage — lines, branches, functions", "a module under the thresholds fails"),
+    ("gate:rule-bound-coverage", "wiring", "", "code a change adds that no rule-bound test reaches fails, and so does a product the rules reach less of than the settings ask, or a settings number that went down"),
     ("gate:boundary-double", "boundary", "a rule-bound test doubling a boundary declared real", "a rule-bound test standing a double in for a boundary reading real fails"),
     ("gate:boundary-fake-suite", "boundary", "", "a fake row naming no suite against the real thing fails"),
     ("gate:boundary-recorded-age", "boundary", "", "a recorded row past the age the bindings set fails"),
@@ -160,26 +167,15 @@ WIRING = [
 CHECKS = [
     ("check:key-table-shape", "mechanical", "record", "every row of the template's key table is in the bindings, by its name or its graded-case form, the pull request template, the section a release publishes, how a child issue is linked to its parent and where the standing decisions are kept among them"),
     ("check:pr-body-rules", "judgment", "wiring", "the file the bindings name holds how a pull request description is written in this repository, the context file links it, and it says how each part of the plugin's description guideline is met here as that guideline now stands"),
-    ("check:ledger-shape", "mechanical", "record", "the three tables and the stamp line are in the shape the template gives them, the gate and wiring rows each with the version it was reconciled at"),
-    ("check:stamp-present", "mechanical", "record", "the ledger carries the version it was reconciled against"),
-    ("check:stamp-derived", "mechanical", "record", "the stamp line reads the oldest version a gate or wiring row was reconciled at"),
-    ("check:stamp-range", "mechanical", "record", "the entries between the stamp and the plugin installed are listed"),
-    ("check:stamp-ahead", "mechanical", "record", "a stamp ahead of the plugin installed is said, and no range read"),
-    ("check:range-empty-said", "mechanical", "record", "a stamp at the plugin installed is said in a line"),
-    ("check:changelog-reachable", "mechanical", "record", "the plugin's changelog can be read from here"),
+    ("check:ledger-shape", "mechanical", "record", "the three tables and the stamp line are in the shape the template gives them; every row is in one of the four states, carries the evidence its state owes and the version it was reconciled at; the stamp line reads the oldest of those"),
+    ("check:stamp-range", "mechanical", "record", "the entries between the stamp and the plugin installed are listed, or it is said that there are none, that the stamp is ahead, or that the changelog cannot be read"),
     ("check:entry-moved-here", "judgment", "record", "each entry in the range moved something this repository holds, or is passed over in a line"),
-    ("check:row-state-legal", "mechanical", "record", "every ledger row is in one of the four states"),
-    ("check:row-evidence", "mechanical", "record", "an automated or unobserved row names a command; a deferred row names its change; a row about the outside carries how it was read"),
     ("check:row-uncovered", "judgment", "wiring", "what a row leaves uncovered is named, and true"),
-    ("check:number-from-config", "judgment", "wiring", "a number a gate enforces is read from the config the gate reads"),
     ("check:demand-is-a-ratchet", "judgment", "wiring", "a demand equal to today's score is reported as measured rather than chosen, unless it is the whole of what is in scope"),
-    ("check:exclusions-in-config", "judgment", "wiring", "what the demand does not reach lives in the tool's config, not only in the bindings"),
     ("check:na-vs-tree", "mechanical", "record", "a not-applicable row's reason is not contradicted by the tree — no layer, or no code, where the tree has them — and a reason it cannot read is named"),
-    ("check:row-per-gate", "mechanical", "wiring", "every gate in the table above has a row"),
+    ("check:row-per-gate", "mechanical", "wiring", "every wiring, and every gate the copied gate does not hold itself, has a row"),
     ("check:real-starts-here", "judgment", "boundary", "what a real row names can be started from here"),
-    ("check:real-not-doubled", "judgment", "boundary", "no rule-bound test stands a double in for a boundary reading real"),
     ("check:fake-suite-green", "judgment", "boundary", "a fake row's suite against the real thing exists, and was last green when the row says"),
-    ("check:recorded-age", "mechanical", "boundary", "a recorded row is within the age the bindings set"),
     ("check:mocked-clock", "mechanical", "boundary", "a mocked row is not past the two-change clock"),
     ("check:merge-blocked", "judgment", "platform", "a merge is actually blocked when the required check fails"),
     ("check:check-name", "judgment", "platform", "the required check's name is the one the platform has"),
@@ -189,39 +185,17 @@ CHECKS = [
     ("check:merged-off-main", "judgment", "wiring", "no pull request merged since the stamp into a branch other than main is missing from main"),
     ("check:main-green", "judgment", "platform", "the main branch's pipeline is green now, and was green on every run since the last audit"),
     ("check:merge-queue", "judgment", "platform", "how several pull requests merge — the platform's queue and the event its checks run on, or the fallback's settings — is what the platform has"),
-    ("check:read-back-age", "mechanical", "record", "every date the bindings say something was read back from outside the tree is no older than the last audit, which should have read it again"),
-    ("check:read-back-or-not", "mechanical", "record", "every judgment line is read back with its command, or not read with why"),
     ("check:prose-phrases", "judgment", "record", "the bindings and the layers' READMEs are read for a gap in words — *not built yet*, *not written yet*, *uninterviewed*, *to do*, *we should*, *for now*"),
-    ("check:second-table", "mechanical", "wiring", "the table for wiring that must never gate exists"),
-    ("check:pr-report-row", "mechanical", "wiring", "it holds the row for the pull-request report"),
-    ("check:rule-bound-row", "mechanical", "wiring", "it holds the row for the rule-bound measure"),
-    ("check:run-row", "mechanical", "wiring", "it holds the row for the run beside the claim"),
-    ("check:walk-cost-row", "mechanical", "wiring", "it holds the row for the cost of each workflow walk"),
-    ("check:sketch-row", "mechanical", "record", "the bindings say which changes owe a sketch"),
-    ("check:picture-row", "mechanical", "record", "the bindings say what a change here must show, and it is not the sketch row"),
-    ("check:trees-row", "mechanical", "record", "the bindings say where trees live and what makes, lists and cleans them, and the context file's commands carry that command"),
     ("check:fresh-tree-green", "judgment", "wiring", "a throwaway tree made by the command the bindings name runs verification green, and the same command cleans it"),
-    ("check:claim-row", "mechanical", "record", "the bindings name the marker that says an issue is taken, and the commands that put it on and list it"),
-    ("check:claims-in-flight", "judgment", "record", "every open issue carrying the marker has a branch, a tree or a pull request behind it, and none is released by the audit"),
     ("check:skill-names", "mechanical", "record", "every skill the record instructs by exists in this plugin"),
     ("check:host-pin-current", "mechanical", "wiring", "where the repository pins livespec for Pi, the ref is a release tag not below the ledger's ceiling, or a non-release ref the bindings say was kept on purpose"),
+    ("check:gate-current", "mechanical", "wiring", "a gate copied from livespec is the file the plugin ships, neither edited nor behind"),
     ("check:host-enabled", "mechanical", "wiring", "every host in use here — the one running the audit, and each the tree shows — loads the plugin from a committed declaration"),
     ("check:one-context-file", "mechanical", "wiring", "one instructions file at the root, so the one the gates hold is the one every host reads"),
-    ("check:word-not-a-skill", "judgment", "record", "the same word used as ordinary prose is left alone"),
-    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true — its step that opens a pull request waiting for the required checks and handing back green — and its rules list carries each rule broken here since the last audit"),
+    ("check:loop-per-claude-md", "judgment", "record", "the context file carries every item the method asks of it, each true — its loop naming the brief, the path of a clear bug and the reader who did not write the change, the whole verification run once after them, its step that opens a pull request waiting for the required checks and handing back green in ten lines — and its rules list carries each rule broken here since the last audit"),
     ("check:deferred-clock", "mechanical", "wiring", "no row is deferred across two changes"),
-    ("check:hook-no-row", "mechanical", "record", "a local hook has no row in either table"),
-    ("check:sorted-by-severity", "mechanical", "record", "what is open is reported dangerous first"),
     ("check:loop-followed", "mechanical", "record", "every change merged since the last audit has a change spec whose `spec <change>:` commit came first and whose header says what became of its sketch, or takes the light path with an issue"),
-    ("check:record-only", "mechanical", "record", "the audit's corrections touched the record and nothing else"),
-    ("check:last-line-command", "mechanical", "record", "where wiring is left, the last line is the command that starts the sitting, with the rows after it"),
-    ("check:no-line-when-clear", "mechanical", "record", "where nothing is left for the sitting, no such line"),
 ]
-
-# Four of the mechanical checks are answered by the reply and the validation
-# step rather than read from a file. Until that step ships they are written
-# unanswered, for the model to answer by hand, and the record says so.
-GENERATED = {"check:read-back-or-not", "check:sorted-by-severity", "check:last-line-command", "check:no-line-when-clear"}
 
 SEVERITY_ORDER = ("platform", "boundary", "wiring", "record")
 
@@ -548,12 +522,15 @@ def c_key_table_shape(ctx: dict) -> tuple[str, str]:
 
 def c_ledger_shape(ctx: dict) -> tuple[str, str]:
     shapes = ctx["shapes"]
-    if in_shape(ctx) and any(row["reconciled"] is None for row in ctx["gates"] + ctx["wiring"]):
+    if in_shape(ctx) and any(row["reconciled"] is None for row in ctx["gates"] + ctx["wiring"] if not row["id"].startswith("local:")):
         return "open", "no reconciled column on the gate and wiring rows; each reads as the stamp until the sitting adds it (--reshape prints it)"
     if in_shape(ctx):
-        return "clear", "three tables with the template's headers; stamp line " + ("present" if ctx["stamp"] else "absent")
+        said = [part(ctx) for part in (said_stamp_present, said_stamp_derived, said_states, said_evidence)]
+        wrong = [evidence for state, evidence in said if state == "open"]
+        return ("open", "; ".join(wrong)) if wrong else ("clear", "; ".join(evidence for _, evidence in said))
     off = ", ".join(f"{name}: {shape}" for name, shape in shapes.items() if shape != "template")
     matched = sum(1 for row in ctx["gates"] + ctx["wiring"] if not row["id"] and len(match_alias(row["label"], GATES + WIRING)) == 1)
+    off += "" if ctx["stamp"] else "; no stamp line"
     return "open", f"{off} — {matched} row(s) match an id by alias; the sitting reshapes it (--reshape prints the tables)"
 
 
@@ -571,9 +548,9 @@ def oldest_reconciled(ctx: dict) -> tuple[str | None, list[str]]:
     return (min(versions, key=version_key) if versions else None), bad
 
 
-def c_stamp_derived(ctx: dict) -> tuple[str, str]:
+def said_stamp_derived(ctx: dict) -> tuple[str, str]:
     if any(row["reconciled"] is None for row in ctx["gates"] + ctx["wiring"]):
-        return "n/a", "no reconciled column — check:ledger-shape"
+        return "n/a", "no reconciled column"
     oldest, bad = oldest_reconciled(ctx)
     if bad:
         return "open", f"no version in the reconciled cell of {', '.join(bad[:6])}"
@@ -582,7 +559,7 @@ def c_stamp_derived(ctx: dict) -> tuple[str, str]:
     return "clear", f"the stamp line reads {oldest}, the oldest row's version"
 
 
-def c_stamp_present(ctx: dict) -> tuple[str, str]:
+def said_stamp_present(ctx: dict) -> tuple[str, str]:
     if ctx["stamp"]:
         return "clear", f"Reconciled against livespec {ctx['stamp']} on {ctx['stamp_date']}"
     return "open", "no `Reconciled against livespec <version> on <date>` line — the ledger records no version it was reconciled against"
@@ -597,11 +574,11 @@ def range_between(ctx: dict) -> list[str] | None:
 
 def c_stamp_range(ctx: dict) -> tuple[str, str]:
     if not ctx["stamp"]:
-        return "n/a", "no stamp — check:stamp-present"
+        return "n/a", "no stamp — check:ledger-shape"
     if ctx["entries"] is None:
-        return "n/a", "the changelog could not be read — check:changelog-reachable"
+        return "open", f"{PLUGIN / 'CHANGELOG.md'} could not be read, or a heading is not `## <version> — <date>`; the range cannot be listed"
     if version_key(ctx["stamp"]) > version_key(ctx["installed"]):
-        return "n/a", "stamp ahead of the plugin installed — check:stamp-ahead"
+        return "open", f"stamp {ctx['stamp']} is ahead of the plugin installed, {ctx['installed']} — a downgrade, or a typed stamp; no range read"
     between = range_between(ctx) or []
     if not between:
         return "clear", f"stamp {ctx['stamp']} is the plugin installed — nothing between"
@@ -610,30 +587,7 @@ def c_stamp_range(ctx: dict) -> tuple[str, str]:
     return "open", f"{ctx['stamp']} → {ctx['installed']} — entries to read: {', '.join(reversed(between))}{tail}"
 
 
-def c_stamp_ahead(ctx: dict) -> tuple[str, str]:
-    if not ctx["stamp"] or not ctx["installed"]:
-        return "n/a", "no stamp, or the plugin's own version could not be read"
-    if version_key(ctx["stamp"]) > version_key(ctx["installed"]):
-        return "open", f"stamp {ctx['stamp']} is ahead of the plugin installed, {ctx['installed']} — a downgrade, or a typed stamp; no range read"
-    return "clear", f"stamp {ctx['stamp']} is not ahead of {ctx['installed']}"
-
-
-def c_range_empty_said(ctx: dict) -> tuple[str, str]:
-    if not ctx["stamp"] or not ctx["installed"]:
-        return "n/a", "no stamp to compare"
-    if ctx["stamp"] == ctx["installed"]:
-        return "clear", f"nothing between {ctx['stamp']} and the plugin installed to reconcile"
-    return "n/a", "the range is not empty — check:stamp-range"
-
-
-def c_changelog_reachable(ctx: dict) -> tuple[str, str]:
-    path = PLUGIN / "CHANGELOG.md"
-    if ctx["entries"] is None:
-        return "open", f"{path} could not be read, or a heading is not `## <version> — <date>`; the range cannot be listed"
-    return "clear", f"{len(ctx['entries'])} entries, newest {ctx['entries'][0][0] if ctx['entries'] else '—'}, at {path}"
-
-
-def c_row_state_legal(ctx: dict) -> tuple[str, str]:
+def said_states(ctx: dict) -> tuple[str, str]:
     if (off := not_in_shape(ctx)):
         return off
     bad = [f"{row['id'] or row['label']} ({row['text'][:40]}…)" for row in ctx["gates"] + ctx["wiring"] if not row["state"]]
@@ -643,7 +597,7 @@ def c_row_state_legal(ctx: dict) -> tuple[str, str]:
     return "clear", f"{len(ctx['gates'])} gate rows, {len(ctx['wiring'])} wiring rows, {len(ctx['bounds'])} boundary rows, every state legal"
 
 
-def c_row_evidence(ctx: dict) -> tuple[str, str]:
+def said_evidence(ctx: dict) -> tuple[str, str]:
     if (off := not_in_shape(ctx)):
         return off
     bad: list[str] = []
@@ -703,6 +657,23 @@ def source_files(root: Path) -> list[str]:
             and f.split("/")[0] not in ("specs", "tests", "test", "docs", "node_modules") and not f.startswith(".")]
 
 
+def copied_gate(ctx: dict) -> Path | None:
+    """The gate the bindings name that was copied from livespec, current or not; None for one of their own."""
+    mark = (Path(__file__).resolve().parent / "gate.py").read_bytes().split(b"\n", 2)[1]  # its docstring's first line
+    named = (ctx["root"] / name for name in dict.fromkeys(re.findall(r"[\w./-]*gate\.py", ctx["text"])))
+    return next((path for path in named if path.is_file() and mark in path.read_bytes()), None)
+
+
+# What gate.py does not decide by itself, and the one row saying its proof runs: these keep a row
+# whoever wrote the gate.
+ROW_ANYWAY = {"gate:verified-to-fire", "gate:coverage", "gate:rule-bound-coverage", "gate:boundary-double", "gate:fewer-ran-than-exist",
+              "gate:workflow-budget", "gate:workflow-regression-answered"}
+
+
+def owes_no_row(ctx: dict, gate_id: str) -> bool:
+    return gate_id.startswith("gate:") and gate_id not in ROW_ANYWAY and copied_gate(ctx) is not None
+
+
 def c_row_per_gate(ctx: dict) -> tuple[str, str]:
     if (off := not_in_shape(ctx)):
         return off
@@ -710,7 +681,7 @@ def c_row_per_gate(ctx: dict) -> tuple[str, str]:
     wanted = [i for i, _, _, _ in GATES + WIRING if i not in retired]
     present = {row["id"] for row in ctx["gates"] + ctx["wiring"] if row["id"]}
     problems: list[str] = []
-    missing = [i for i in wanted if i not in present]
+    missing = [i for i in wanted if i not in present and not owes_no_row(ctx, i)]
     if missing:
         problems.append("no row for " + ", ".join(missing))
     for row in ctx["gates"] + ctx["wiring"]:
@@ -731,28 +702,7 @@ def c_row_per_gate(ctx: dict) -> tuple[str, str]:
     if problems:
         return "open", "; ".join(problems)
     local = sum(1 for row in ctx["gates"] if row["id"].startswith("local:"))
-    return "clear", f"{len(wanted)} of {len(wanted)} ids have a row" + (f"; {local} local: row(s)" if local else "")
-
-
-def c_recorded_age(ctx: dict) -> tuple[str, str]:
-    if (off := not_in_shape(ctx)):
-        return off
-    rows = [row for row in ctx["bounds"] if row["state"] == "recorded"]
-    if not rows:
-        return "n/a", "no boundary row reads recorded"
-    problems: list[str] = []
-    for row in rows:
-        when = re.search(r"(\d{4}-\d{2}-\d{2})", row["text"])
-        allowed = re.search(r"(\d+)\s*days?", row["text"])
-        if not when or not allowed:
-            problems.append(f"{row['id'] or row['label']} names no date or no age")
-            continue
-        age = (date.today() - date.fromisoformat(when.group(1))).days
-        if age > int(allowed.group(1)):
-            problems.append(f"{row['id'] or row['label']} recorded {when.group(1)}, allowed {allowed.group(1)} days, today {age}")
-    if problems:
-        return "open", "; ".join(problems)
-    return "clear", f"{len(rows)} recorded row(s) within their age"
+    return "clear", f"{len([i for i in wanted if i in present])} of {len(wanted)} ids have a row" + (", the rest held by the copied gate" if set(wanted) - present else "") + (f"; {local} local: row(s)" if local else "")
 
 
 def clock(ctx: dict, rows: list[dict], word: str) -> tuple[str, str]:
@@ -788,25 +738,6 @@ def change_cited(row: dict) -> tuple[str, object] | None:
     return ("n", int(match.group(1))) if match else None
 
 
-READ_BACK = re.compile(r"read back[^|\n]{0,80}?(\d{4}-\d{2}-\d{2})", re.I)
-
-
-def c_read_back_age(ctx: dict) -> tuple[str, str]:
-    """A read-back is a claim about the outside on a date; one older than the last audit was not read
-    again by it. The audit's clock, not the plugin's releases: the platform moves on its own. See 0103."""
-    head = RECORD_HEAD.search(read(record_path_of(ctx)) or "")
-    if not head:
-        return "n/a", "no previous audit to date a read-back against"
-    dated = [(n, m.group(1)) for n, line in enumerate(ctx["text"].splitlines(), 1) for m in READ_BACK.finditer(line)]
-    if not dated:
-        return "n/a", "the bindings date no read-back"
-    stale = [f"L{n} {when}" for n, when in dated if when < head.group(1)]
-    if stale:
-        return "open", (f"{len(stale)} of {len(dated)} read-back(s) older than the last audit on {head.group(1)}: "
-                        + ", ".join(stale[:6]) + " — read each again with its command, and date it")
-    return "clear", f"{len(dated)} read-back(s), none older than the last audit on {head.group(1)}"
-
-
 def c_mocked_clock(ctx: dict) -> tuple[str, str]:
     if (off := not_in_shape(ctx)):
         return off
@@ -836,55 +767,6 @@ def j_prose_phrases(ctx: dict) -> tuple[str, str]:
     return "clear", "read: none of the phrases in the bindings or the layers' READMEs"
 
 
-def c_second_table(ctx: dict) -> tuple[str, str]:
-    if ctx["shapes"]["wiring"] == "missing":
-        return "open", "no table under *The wiring that must never gate*"
-    return "clear", f"present, {len(ctx['wiring'])} row(s)"
-
-
-def wiring_row(ctx: dict, row_id: str, *aliases: str) -> tuple[str, str]:
-    if ctx["shapes"]["wiring"] == "missing":
-        return "n/a", "no second table — check:second-table"
-    for row in ctx["wiring"]:
-        label = row["label"].lower()
-        if row["id"] == row_id or any(alias in label for alias in aliases):
-            return "clear", f"{row['state'] or 'state unreadable'} — {row['evidence'][:60]}"
-    return "open", f"the second table has no row for {row_id}"
-
-
-def c_pr_report_row(ctx: dict) -> tuple[str, str]:
-    return wiring_row(ctx, "wiring:pr-report", "pull-request report", "pull request report", "the report")
-
-
-def c_rule_bound_row(ctx: dict) -> tuple[str, str]:
-    return wiring_row(ctx, "wiring:rule-bound-measure", "rule-bound", "spec-bound")
-
-
-def c_run_row(ctx: dict) -> tuple[str, str]:
-    return wiring_row(ctx, "wiring:run-beside-claim", "run beside", "the run")
-
-
-def c_walk_cost_row(ctx: dict) -> tuple[str, str]:
-    return wiring_row(ctx, "wiring:workflow-cost", "cost of each workflow walk", "cost of a walk")
-
-
-def c_sketch_row(ctx: dict) -> tuple[str, str]:
-    for key, value in ctx["keys"].items():
-        if "sketch" in key:
-            return "clear", f"*{key}*: {value[:70]}"
-    return "open", "no row says which changes here owe a sketch before approval"
-
-
-def c_picture_row(ctx: dict) -> tuple[str, str]:
-    picture = next(((k, v) for k, v in ctx["keys"].items() if "must show" in k or "deliverable" in k), None)
-    sketch = next(((k, v) for k, v in ctx["keys"].items() if "sketch" in k), None)
-    if not picture:
-        return "open", "no row says what a change here must show"
-    if sketch and sketch[1].strip() == picture[1].strip():
-        return "open", f"*{picture[0]}* and *{sketch[0]}* are one answer; the picture is recorded, the sketch is drawn"
-    return "clear", f"*{picture[0]}*: {picture[1][:70]}"
-
-
 def trees_row(ctx: dict) -> tuple[str, str] | None:
     """The bindings' row saying where trees live and what makes them; see specs/changes/0073."""
     return next(((k, v) for k, v in ctx["keys"].items() if k.startswith("trees") or "worktree" in k), None)
@@ -896,51 +778,6 @@ def trees_command(value: str) -> str:
         if COMMAND_VERB.match(span) or (" " in span and not span.endswith("/")):
             return span.strip()
     return ""
-
-
-def c_trees_row(ctx: dict) -> tuple[str, str]:
-    row = trees_row(ctx)
-    if not row:
-        return "open", "no row says where trees live and what makes them — the setup sitting writes it"
-    command = trees_command(row[1])
-    if not command:
-        return "clear", f"*{row[0]}* names no command and lists the steps instead: {row[1][:60]}"
-    if command not in ctx["claude_md"]:
-        return "open", f"*{row[0]}* names `{command}` and the context file's commands do not carry it — correct {ctx['context_name'] or 'the context file'}"
-    return "clear", f"*{row[0]}*: `{command}`, and the context file carries it"
-
-
-def claim_row(ctx: dict) -> tuple[str, str] | None:
-    """The bindings' row naming the marker that says an issue is taken; see specs/changes/0074."""
-    return next(((k, v) for k, v in ctx["keys"].items() if k.startswith("claim")), None)
-
-
-def claim_marker(value: str) -> str:
-    """The first code span that is no command, flag or placeholder; a label may hold a space. See 2026-12-27."""
-    spans = (s.strip() for s in re.findall(r"`([^`\n]+)`", value))
-    return next((s for s in spans if not (COMMAND_VERB.match(s) or s.startswith("-") or "<" in s)), "")
-
-
-def c_claim_row(ctx: dict) -> tuple[str, str]:
-    row = claim_row(ctx)
-    if not row:
-        return "open", "no row says how an issue is marked as taken — the setup sitting writes it"
-    if "not applicable" in row[1].lower():
-        return "clear", f"*{row[0]}*: {row[1][:70]}"
-    marker = claim_marker(row[1])
-    if not marker:
-        return "open", f"*{row[0]}* names no marker in a code span — the row must say which label means taken"
-    return "clear", f"*{row[0]}*: `{marker}`"
-
-
-def skill_hits(ctx: dict) -> list[tuple[str, int, str]]:
-    hits: list[tuple[str, int, str]] = []
-    for name, text in ((ctx["context_name"] or "CLAUDE.md", ctx["claude_md"]), (str(ctx["bindings_path"].name), ctx["text"])):
-        for number, line in enumerate(text.splitlines(), 1):
-            for match in re.finditer(r"/(?:livespec|skill):([a-z][a-z-]*)|`([a-z][a-z-]*)`", line):
-                word = match.group(1) or match.group(2)
-                hits.append((name, number, word))
-    return hits
 
 
 def instructs_by(ctx: dict) -> list[tuple[str, int, str, str]]:
@@ -988,13 +825,18 @@ def c_skill_names(ctx: dict) -> tuple[str, str]:
 
 def declared(root: Path, host: str) -> str | None:
     """What the host's committed file declares for livespec, or None. Pi's entry may be a local path
-    to a livespec checkout, which is how the plugin's own repository loads itself. See 0101."""
-    if host == "Claude Code":
-        try:
-            enabled = json.loads(read(root / ".claude" / "settings.json") or "{}").get("enabledPlugins") or {}
-        except (json.JSONDecodeError, AttributeError):
-            return None
-        return next((f"`{k}` in .claude/settings.json" for k, on in enabled.items() if k.startswith("livespec@") and on), None)
+    to a livespec checkout, which is how the plugin's own repository loads itself. See 0101.
+    Copilot CLI reads Claude Code's file as well as its own."""
+    if host != "Pi":
+        for file in [".claude/settings.json"] + ([".github/copilot/settings.json"] if host == "Copilot CLI" else []):
+            try:
+                enabled = json.loads(read(root / file) or "{}").get("enabledPlugins") or {}
+                found = next((k for k, on in enabled.items() if k.startswith("livespec@") and on), None)
+            except (json.JSONDecodeError, AttributeError):
+                continue
+            if found:
+                return f"`{found}` in {file}"
+        return None
     try:
         packages = json.loads(read(root / ".pi" / "settings.json") or "{}").get("packages") or []
     except (json.JSONDecodeError, AttributeError):
@@ -1010,11 +852,24 @@ def declared(root: Path, host: str) -> str | None:
     return None
 
 
+def c_gate_current(ctx: dict) -> tuple[str, str]:
+    path = copied_gate(ctx)
+    if path is None:
+        return "n/a", "the bindings name no gate copied from livespec"
+    name = path.relative_to(ctx["root"])
+    if path.read_bytes() == (Path(__file__).resolve().parent / "gate.py").read_bytes():
+        return "clear", f"{name} is the file this plugin ships"
+    return "open", f"{name} differs from the gate this plugin ships — replace the file, and put whatever was changed in it into specs/setup/gate.json"
+
+
 def c_host_enabled(ctx: dict) -> tuple[str, str]:
     root = ctx["root"]
-    hosts = {"Pi" if under_pi() else "Claude Code"}
+    hosts = {harness()} - {None}
+    hosts |= {"Copilot CLI"} if (root / ".github" / "copilot" / "settings.json").is_file() else set()
     hosts |= {"Claude Code"} if (root / ".claude").is_dir() or (root / "CLAUDE.md").is_file() else set()
     hosts |= {"Pi"} if (root / ".pi").is_dir() or (root / "AGENTS.md").is_file() else set()
+    if not hosts:
+        return "n/a", "no harness with a page in harnesses/ runs this or shows in the tree"
     found = {host: declared(root, host) for host in sorted(hosts)}
     missing = [host for host, where in found.items() if not where]
     if missing:
@@ -1078,15 +933,6 @@ def c_one_context_file(ctx: dict) -> tuple[str, str]:
         f"{' and '.join(present)} are all at the root — Pi reads {present[0]} and never reads {', '.join(present[1:])}; "
         f"the gates hold {held}. Two files are two copies: the setup sitting brings them to one, and the context file row names it"
     )
-
-
-def c_hook_no_row(ctx: dict) -> tuple[str, str]:
-    if (off := not_in_shape(ctx)):
-        return off
-    rows = [row["id"] or row["label"] for row in all_rows(ctx) if re.search(r"pre-push|githooks|\bhook\b", row["text"].lower())]
-    if rows:
-        return "open", "a local hook is not a gate and has no row: " + ", ".join(rows)
-    return "clear", "no row in any table is a hook"
 
 
 SPEC_COMMIT = re.compile(rf"^spec (?:{DATED}-[a-z0-9]|\d{{4}}\b)", re.I)
@@ -1161,51 +1007,20 @@ def c_loop_followed(ctx: dict) -> tuple[str, str]:
     return "clear", f"{len(changes)} change(s) since {head}, each with its spec first and a Sketch line, or an issue" if changes else f"nothing merged since the last audit at {head}"
 
 
-def c_record_only(ctx: dict) -> tuple[str, str]:
-    allowed = {ctx["context_name"] or "CLAUDE.md", str(ctx["bindings_path"].relative_to(ctx["root"])) if ctx["bindings_path"].is_relative_to(ctx["root"]) else ctx["bindings_path"].name}
-    record = ctx["keys"].get("audit record", "")
-    for token in re.findall(r"`?([\w./-]+\.md)`?", record):
-        allowed.add(token)
-    allowed.add(str(ledger_path(ctx).relative_to(ctx["root"])))
-    strayed = [path for path in ctx["diff"] if path not in allowed]
-    if strayed:
-        return "open", "the working tree has changes outside the record: " + ", ".join(strayed[:6])
-    return "clear", "nothing outside the record is changed in the working tree" if ctx["diff"] else "the working tree is clean"
-
-
 MECHANICAL = {
     "check:key-table-shape": c_key_table_shape,
     "check:ledger-shape": c_ledger_shape,
-    "check:stamp-present": c_stamp_present,
-    "check:stamp-derived": c_stamp_derived,
     "check:stamp-range": c_stamp_range,
-    "check:stamp-ahead": c_stamp_ahead,
-    "check:range-empty-said": c_range_empty_said,
-    "check:changelog-reachable": c_changelog_reachable,
-    "check:row-state-legal": c_row_state_legal,
-    "check:row-evidence": c_row_evidence,
     "check:na-vs-tree": c_na_vs_tree,
     "check:row-per-gate": c_row_per_gate,
-    "check:recorded-age": c_recorded_age,
     "check:mocked-clock": c_mocked_clock,
-    "check:read-back-age": c_read_back_age,
-    "check:second-table": c_second_table,
-    "check:pr-report-row": c_pr_report_row,
-    "check:rule-bound-row": c_rule_bound_row,
-    "check:run-row": c_run_row,
-    "check:walk-cost-row": c_walk_cost_row,
-    "check:sketch-row": c_sketch_row,
-    "check:picture-row": c_picture_row,
-    "check:trees-row": c_trees_row,
-    "check:claim-row": c_claim_row,
     "check:skill-names": c_skill_names,
+    "check:gate-current": c_gate_current,
     "check:host-enabled": c_host_enabled,
     "check:host-pin-current": c_host_pin_current,
     "check:one-context-file": c_one_context_file,
     "check:deferred-clock": c_deferred_clock,
-    "check:hook-no-row": c_hook_no_row,
     "check:loop-followed": c_loop_followed,
-    "check:record-only": c_record_only,
 }
 
 
@@ -1252,28 +1067,12 @@ def coverage_rows(ctx: dict) -> list[tuple[str, str]]:
     return [(k, v) for k, v in ctx["keys"].items() if "coverage" in k]
 
 
-def j_number_from_config(ctx: dict) -> tuple[str, str]:
-    rows = coverage_rows(ctx)
-    if not rows or all(re.search(r"\bnone\b|not applicable", v.lower()) for _, v in rows):
-        return "n/a", "no coverage gate here"
-    configs = [c for _, v in rows for c in re.findall(r"`([\w./-]+\.(?:json|js|ts|toml|cfg|ini|yaml|yml|xml))`", v)]
-    return "unanswered", ("open: " + ", ".join(configs) if configs else "the coverage rows name no config file — open the one the gate reads") + " — read the demand from it, not from the row"
-
-
 def j_demand_is_a_ratchet(ctx: dict) -> tuple[str, str]:
     rows = coverage_rows(ctx)
     if not rows or all(re.search(r"\bnone\b|not applicable", v.lower()) for _, v in rows):
         return "n/a", "no coverage gate here"
     cmds = [c for _, v in rows for c in commands_in(v)]
     return "unanswered", ("run: " + cmds[0] if cmds else "run the coverage command the bindings name") + " — is the demand today's score (a ratchet), or the whole of what is in scope?"
-
-
-def j_exclusions_in_config(ctx: dict) -> tuple[str, str]:
-    rows = coverage_rows(ctx)
-    if not rows or all(re.search(r"\bnone\b|not applicable", v.lower()) for _, v in rows):
-        return "n/a", "no coverage gate here"
-    listed = [k for k, _ in rows if "not reach" in k or "not cover" in k]
-    return "unanswered", ("the bindings list what coverage does not reach under *" + listed[0] + "*; " if listed else "") + "does the tool's own config exclude the same, or is the list here the only copy?"
 
 
 def boundary_lines(ctx: dict, state: str, ask: str) -> tuple[str, str]:
@@ -1289,14 +1088,6 @@ def boundary_lines(ctx: dict, state: str, ask: str) -> tuple[str, str]:
 
 def j_real_starts_here(ctx: dict) -> tuple[str, str]:
     return boundary_lines(ctx, "real", "does what the row names start from here?")
-
-
-def j_real_not_doubled(ctx: dict) -> tuple[str, str]:
-    if not any(row["state"] == "real" for row in ctx["bounds"]):
-        return "n/a", "no boundary row reads real"
-    trace = ctx["keys"].get("traceability gate", "")
-    cmds = commands_in(trace)
-    return "unanswered", (f"run your traceability gate: {cmds[0]}" if cmds else "run the traceability gate the bindings name") + " — does any rule-bound test stand a double in for a real boundary?"
 
 
 def j_fake_suite_green(ctx: dict) -> tuple[str, str]:
@@ -1384,19 +1175,6 @@ def j_main_green(ctx: dict) -> tuple[str, str]:
     return ("unanswered", f"run: {commands[0]} — {question}") if commands else ("open", "the row names no command that lists the runs")
 
 
-def j_word_not_a_skill(ctx: dict) -> tuple[str, str]:
-    old_names = [f"{f}:{n} `{w}` (now `{FORMER_SKILLS[w]}`)" for f, n, w in skill_hits(ctx) if w in FORMER_SKILLS and w not in ctx["skills"]]
-    prose = [f"{f}:{n} `{w}`" for f, n, w in skill_hits(ctx) if w in ctx["skills"] and not re.search(rf"/(?:livespec|skill):{w}\b", (ctx["claude_md"] if f == (ctx["context_name"] or "CLAUDE.md") else ctx["text"]).splitlines()[n - 1])]
-    if not old_names and not prose:
-        return "n/a", "no skill name appears as ordinary prose"
-    parts = []
-    if old_names:
-        parts.append("a name this plugin no longer has, in prose: " + ", ".join(old_names[:6]) + " — an instruction to correct, or a dated account to leave as written?")
-    if prose:
-        parts.append("confirm these are the word as prose and leave them alone: " + ", ".join(prose[:8]))
-    return "unanswered", " · ".join(parts)
-
-
 def j_loop_per_claude_md(ctx: dict) -> tuple[str, str]:
     if not ctx["claude_md"]:
         return "unanswered", (f"no context file at the root — looked for {', '.join(CONTEXT_FILE_NAMES)}, and the bindings name none; "
@@ -1414,7 +1192,7 @@ def j_loop_per_claude_md(ctx: dict) -> tuple[str, str]:
 def j_fresh_tree_green(ctx: dict) -> tuple[str, str]:
     row = trees_row(ctx)
     if not row:
-        return "n/a", "no trees row to prove — see check:trees-row"
+        return "n/a", "no trees row to prove — check:key-table-shape"
     command = trees_command(row[1])
     verify = next(iter(commands_in(ctx["keys"].get("verification", ""))), "the verification command")
     if not command:
@@ -1441,34 +1219,12 @@ def j_pr_body_rules(ctx: dict) -> tuple[str, str]:
                           "and is each true now? A gap is the sitting's to write")
 
 
-def j_claims_in_flight(ctx: dict) -> tuple[str, str]:
-    row = claim_row(ctx)
-    if not row:
-        return "n/a", "no claim row to read — see check:claim-row"
-    if "not applicable" in row[1].lower():
-        return "n/a", f"*{row[0]}* is not applicable here"
-    marker = claim_marker(row[1]) or "the marker"
-    listing = next((c for c in commands_in(row[1]) if "list" in c), "the tracker's issue list")
-    return "unanswered", (
-        f"run: {listing} — for each open issue carrying `{marker}`, read its claim comment's branch against the "
-        "repository's list of trees, the remote's branches and the open pull requests; list each with all three gone, "
-        "with its age and session; a marker the tracker lacks is open; release none"
-    )
-
-
-def j_generated(ctx: dict) -> tuple[str, str]:
-    return "unanswered", "generated by --validate from the finished record — leave this line as it is"
-
-
 JUDGMENT = {
     "check:entry-moved-here": j_entry_moved_here,
     "check:prose-phrases": j_prose_phrases,
     "check:row-uncovered": j_row_uncovered,
-    "check:number-from-config": j_number_from_config,
     "check:demand-is-a-ratchet": j_demand_is_a_ratchet,
-    "check:exclusions-in-config": j_exclusions_in_config,
     "check:real-starts-here": j_real_starts_here,
-    "check:real-not-doubled": j_real_not_doubled,
     "check:fake-suite-green": j_fake_suite_green,
     "check:merge-blocked": j_merge_blocked,
     "check:check-name": j_check_name,
@@ -1478,10 +1234,8 @@ JUDGMENT = {
     "check:merged-off-main": j_merged_off_main,
     "check:main-green": j_main_green,
     "check:merge-queue": j_merge_queue,
-    "check:word-not-a-skill": j_word_not_a_skill,
     "check:loop-per-claude-md": j_loop_per_claude_md,
     "check:fresh-tree-green": j_fresh_tree_green,
-    "check:claims-in-flight": j_claims_in_flight,
     "check:pr-body-rules": j_pr_body_rules,
 }
 
@@ -1493,10 +1247,7 @@ def emit(ctx: dict) -> list[dict[str, str]]:
     """One line per check id, in the registry's order."""
     lines: list[dict[str, str]] = []
     for check_id, kind, severity, _ in CHECKS:
-        if check_id in GENERATED:
-            state, evidence = j_generated(ctx)
-            who = "reply"
-        elif kind == "mechanical":
+        if kind == "mechanical":
             state, evidence = MECHANICAL[check_id](ctx)
             who = "script"
         else:
@@ -1533,7 +1284,7 @@ def reshape(ctx: dict) -> str:
         present.add(row_id)
         out.append(f"| `{row_id}` | {row['label']} | {row['state'] or '<state>'} | {row['evidence']} | {row['reconciled'] or cell} |")
     for gate_id, _, _, meaning in GATES:
-        if gate_id not in present:
+        if gate_id not in present and not owes_no_row(ctx, gate_id):
             out.append(f"| `{gate_id}` | {meaning} | <state> | <command, or why not> | {cell} |")
     out.append("\n### The wiring that must never gate\n\n| id | wiring | state | evidence | reconciled |\n|---|---|---|---|---|")
     for row in ctx["wiring"]:
@@ -1591,7 +1342,8 @@ def planned(ctx: dict) -> list[dict[str, str]]:
         row = rows.get(i)
         at = ((row or {}).get("reconciled") or ctx["stamp"] or "").strip("`* ")
         if row is None:
-            add(i, "wire", "since", since, "no row")
+            if not owes_no_row(ctx, i):
+                add(i, "wire", "since", since, "no row")
         elif later(since, at):
             add(i, "wire", "since", since, f"row at {at}")
         elif later(revised, at):
@@ -1608,7 +1360,7 @@ def plan(ctx: dict) -> list[str]:
 LEDGER = "specs/setup/upgrade.md"
 OUTCOMES = ("pending", "wired", "reproven", "built", "deferred", "decided", "retired", "read-back", "failed")
 ANSWERED = set(OUTCOMES) - {"pending", "failed"}
-ROW_LEVEL = ("check:row-per-gate", "check:row-state-legal", "check:row-evidence", "check:deferred-clock", "check:na-vs-tree", "check:row-uncovered")
+ROW_LEVEL = ("check:row-per-gate", "check:ledger-shape", "check:deferred-clock", "check:na-vs-tree")
 
 
 def ledger_path(ctx: dict) -> Path:
@@ -1810,32 +1562,11 @@ def record_path_of(ctx: dict) -> Path:
     return ctx["root"] / (named.group(1) if named else "specs/setup/audit.md")
 
 
-def generated_lines(rows: dict[str, dict[str, str]]) -> tuple[list[str], dict[str, tuple[str, str]]]:
-    """The four lines the reply generates, and the refusals reading them raised."""
-    problems: list[str] = []
-    read_back = not_read = 0
-    for check_id in JUDGMENT_IDS:
-        row = rows.get(check_id)
-        if row is None:
-            continue
-        if row["state"] in ("clear", "open"):
-            if not COMMAND_MARK.search(row["evidence"]):
-                problems.append(f"{check_id} reads {row['state']} with no command beside it — a judgment carries how it was reached")
-            read_back += 1
-        elif row["state"] == "not-read":
-            if not row["evidence"].strip():
-                problems.append(f"{check_id} reads not-read and gives no reason")
-            not_read += 1
-    wiring_open = [r["id"] for r in rows.values() if r["state"] == "open" and severity_of(r["id"]) == "wiring"]
-    answers = {
-        "check:read-back-or-not": ("clear", f"{read_back} judgment line(s) read back with their command, {not_read} not read with why")
-        if not problems else ("open", "; ".join(problems)),
-        "check:sorted-by-severity": ("clear", "the reply lists what is open platform › boundary › wiring › record"),
-        "check:last-line-command": ("clear", f"printed — {len(wiring_open)} open line(s) name wiring: {', '.join(wiring_open)}")
-        if wiring_open else ("n/a", "nothing is left for the sitting"),
-        "check:no-line-when-clear": ("clear", "no line sends anybody to a sitting") if not wiring_open else ("n/a", "wiring is left, and the last line says so"),
-    }
-    return problems, answers
+def unfounded(rows: dict[str, dict[str, str]]) -> list[str]:
+    """The judgment lines answered with no command beside them."""
+    return [f"{i} reads {rows[i]['state']} with no command beside it — a judgment carries how it was reached"
+            for i in sorted(JUDGMENT_IDS & rows.keys())
+            if rows[i]["state"] in ("clear", "open") and not COMMAND_MARK.search(rows[i]["evidence"])]
 
 
 def severity_of(check_id: str) -> str:
@@ -1852,8 +1583,6 @@ def refusals(ctx: dict, rows: dict[str, dict[str, str]], record_path: Path) -> l
         if check_id not in expected:
             problems.append(f"{check_id} is not a check the method has")
     for check_id, row in rows.items():
-        if check_id in GENERATED:
-            continue
         if row["state"] == "unanswered":
             problems.append(f"still unanswered: {check_id}")
         elif row["state"] not in FINAL_STATES:
@@ -1862,7 +1591,7 @@ def refusals(ctx: dict, rows: dict[str, dict[str, str]], record_path: Path) -> l
             problems.append(f"{check_id} is open with nothing that closes it")
         elif row["state"] == "not-read" and not row["evidence"].strip():
             problems.append(f"{check_id} reads not-read and gives no reason")
-    problems += generated_lines(rows)[0]
+    problems += unfounded(rows)
     allowed = {ctx["context_name"] or "CLAUDE.md"}
     for path in (ctx["bindings_path"], record_path):
         try:
@@ -1963,9 +1692,6 @@ def validate(ctx: dict, finished: Path, write: bool = True) -> tuple[list[str], 
     problems = refusals(ctx, rows, record_path_of(ctx))
     if problems or not write:
         return problems, "", ""
-    _, answers = generated_lines(rows)
-    for check_id, (state, evidence) in answers.items():
-        rows[check_id]["state"], rows[check_id]["evidence"] = state, evidence
     ordered = [rows[check_id] for check_id, _, _, _ in CHECKS]
     record_path = record_path_of(ctx)
     previous_text = "" if finished.resolve() == record_path.resolve() else (read(record_path) or "")

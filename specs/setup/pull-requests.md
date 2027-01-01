@@ -15,9 +15,11 @@ after every release. Linked from [`CLAUDE.md`](../../CLAUDE.md)'s step 6.
 1. `**Reviewed:**` — when and how the maintainer approved, quoted.
 2. The point, with no heading.
 3. The closing line.
-4. `**No spec:**` and why, on the lighter path only.
+4. `**No spec:**` and why, on the lighter path and for a clear bug, which links its rule.
 5. `**Decide:**` — a line each, only what the maintainer has to decide.
-6. `**Testing:**` — the tests added, by name, apart from what ran.
+6. `**Testing:**` — the tests added, by name, apart from what ran; what the
+   reader who did not write the change found, or that nobody else has read it;
+   and for a change to a skill, which harnesses it was tried in.
 7. `## Changelog`, then `## Ids`.
 8. Folded: the Gherkin, then the run.
 
@@ -45,14 +47,14 @@ The bindings' *What a contributor owes a release* row is the authority; in
 short:
 
 - **When anything ships** (`skills/`, `method/`, `templates/`, `tools/`,
-  `.claude-plugin/`): one `patch`, `minor` or `major` label; a `## Changelog`
+  `harnesses/`, `.claude-plugin/`): one `patch`, `minor` or `major` label; a `## Changelog`
   section, which the release copies into `CHANGELOG.md` word for word, written
   for adopters; and `## Ids` — the ids added, retired, revised or reworded, or
   `unchanged` and why it asks nothing of an adopter's files. A change to
   `method/repository.md`'s description section or to `templates/pull-request.md`
   revises `check:pr-body-rules`.
 - **When a `.feature` moved:** the Gherkin it moved, quoted or pinned.
-- **When `tests/`, `evals/` or `.github/scripts/` moved:** the run, a fenced
+- **When `tests/` or `.github/scripts/` moved:** the run, a fenced
   block opening with `python3 .github/scripts/verify.py` and its output.
 - **No picture:** nothing here runs on a screen. The sketch is drawn before
   approval, not carried here.

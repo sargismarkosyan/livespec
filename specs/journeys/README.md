@@ -36,5 +36,4 @@ be wrong for somebody else** — the person observed also wrote the gates, and
 being blocked by your own gate is not the same experience as being blocked by
 one you inherited. Observed for this persona; untested for anybody else.
 
-**Current state only.** An arc where every phase goes well is a wish, and this
-repository has a whole eval case holding that line.
+**Current state only.** An arc where every phase goes well is a wish.

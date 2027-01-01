@@ -1,13 +1,10 @@
 # The spec layer
 
 This repository runs the process it ships. The layers below are the same ones
-livespec asks of any repository — with one substitution that runs through all of
-them: **the tests here are eval cases**, because the product is judgment and the
-only way to hold judgment is to run it against a prompt and grade what came back.
-One exception, since [`0041`](changes/0041-an-audit-that-cannot-stop-early.md):
-the audit tool is code, and code is proved the ordinary way — a unit test that
-names its rule — because a graded case is the answer for judgment and not a
-modern alternative to calling a function.
+livespec asks of any repository. A rule here is something a script can hold —
+what the tools and the gates do — and each is claimed by a test in
+[`tests/`](../tests). What the skills ask of a mind is prose, and has no rule:
+see [`2027-01-01`](changes/2027-01-01-take-the-evals-out.md).
 
 | Layer | What it holds | Who fills it |
 |---|---|---|
@@ -15,7 +12,7 @@ modern alternative to calling a function.
 | [personas/](personas/README.md) | Who the plugin is for | [`refine`](../skills/refine/SKILL.md) |
 | [journeys/](journeys/README.md) | The arc of adopting it, and the seams | [`refine`](../skills/refine/SKILL.md) |
 | [workflows/](workflows/README.md) | The bounded attempts somebody makes with it | [`refine`](../skills/refine/SKILL.md) |
-| [features/](features/) | Gherkin — the enforced contract. The live rules, each claimed by an eval case | [`refine-spec`](../skills/refine-spec/SKILL.md) |
+| [features/](features/) | Gherkin — the enforced contract. The live rules, each claimed by a test | [`refine-spec`](../skills/refine-spec/SKILL.md) |
 | [changes/](changes/) | One dated change spec per version — numbered up to `0116` | [`refine-spec`](../skills/refine-spec/SKILL.md) |
 | [setup/README.md](setup/README.md) | The bindings — every command, threshold and path that is this repository's rather than the method's | already written |
 
@@ -43,15 +40,9 @@ plugin exists to stop.
 
 ## The spec layer starts today
 
-Nothing here describes behaviour that already exists, with one carved exception:
-the six rules in `features/setup/` describe behaviour that shipped in 0.8.0 and
-0.9.0, because those two changes reserved the ids at the time and could not write
-the files — the workflow layer they had to name was still empty. A debt booked in
-the open is not the same as a layer specced backwards. The skills, the
-method documents and the eval cases written before it predate this layer and were not
-retroactively specced — [`setup`](../skills/setup/SKILL.md) section 7 says why,
-and [setup/README.md](setup/README.md) records which cases are exempt from
-claiming a rule as a result. Numbering starts at
+Nothing here describes behaviour that existed before the layer did. The skills
+and the method documents written before it were not retroactively specced —
+[`setup`](../skills/setup/SKILL.md) section 7 says why. Numbering starts at
 [`0001`](changes/0001-the-gate-wiring-ledger.md), and every spec in
 [changes/](changes/) describes a change still to come rather than one already
 made.

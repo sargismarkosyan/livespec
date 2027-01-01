@@ -48,7 +48,7 @@ still knows why the change exists.
 <each section this repository's rules or pipeline require, and where it goes:
 the picture the bindings' *Deliverable of a version* names, the Gherkin a moved
 `.feature` owes, the run under the verification command, a link a pipeline job
-checks for, and the release note in the section the release publishes — or that
+checks for, what the reader who did not write the change found, and the release note in the section the release publishes — or that
 none is published.>
 
 ## Length

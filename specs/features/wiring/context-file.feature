@@ -54,16 +54,6 @@ Feature: What the build refuses about the file every session reads first
       Then it passes
       And neither the copy nor the stale path is reported by the gate
 
-  @rule:the-sitting-wires-the-context-file-check
-  Rule: The sitting wires the context-file check into the repository's own gate, beside the shape checks over the spec layer, and the file it leaves behind passes it
-
-    Example: an occupied repository with a thin file
-      Given a consuming repository whose existing CLAUDE.md is a title, a test command and a branch convention
-      When the process is set up in it
-      Then the gate the sitting writes reads CLAUDE.md for its ceiling and its shape
-      And the fault record it leaves lists the faults that prove that gate fires
-      And the CLAUDE.md the sitting leaves behind passes the gate it wired
-
   @rule:the-audit-reads-the-whole-context-file
   Rule: The audit reads the context file against every item the method asks of it, not the loop alone, and asks whether its rules list carries each rule the history shows broken here since the last audit
 

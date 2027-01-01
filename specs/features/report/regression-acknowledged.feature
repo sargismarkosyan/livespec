@@ -29,11 +29,3 @@ Feature: A walk past its allowance is answered in the pull request
       Given a Performance section saying "checkout: the new card form loads its fonts, accepted"
       When the report is written
       Then the checkout walk's line carries that sentence
-
-  @rule:setup-wires-the-acknowledgement
-  Rule: The sitting hands the comparison the pull request's body, runs it again when the body is edited, and writes into the context file that a walk past its allowance is answered under a Performance heading in the body
-
-    Example: a body edited after the run
-      Given a pull request whose gate failed on an unanswered walk
-      When its author adds the Performance section to the body
-      Then the gate runs again on that edit, without a new commit

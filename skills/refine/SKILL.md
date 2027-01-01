@@ -84,6 +84,10 @@ hand-back names the row as missing.
 - **Turned down, or stopped,** take the marker off, with a comment saying
   why. A pull request that closes the issue ends the claim on its own.
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 ## 1. Interview the only person who knows
 
 **Nobody here has met the person, made the attempt, or lived the arc.** Every
@@ -285,7 +289,7 @@ retagging the gate needs lands in the same commit, nothing else in the feature
 specs moves. One journey per change. Then a change spec at
 `specs/changes/YYYY-MM-DD-<slug>.md` from [`templates/change.md`](../../templates/change.md),
 dated the day it is written, per
-[`repository.md`](../../method/repository.md#several-changes-at-once). For a persona, *Who this is for* is, for once,
+[`repository.md`](../../method/repository.md#several-changes-at-once). For a persona, who the change is for is, for once,
 literally the subject.
 
 Run the traceability gate — green, warnings read rather than skimmed — and

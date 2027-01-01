@@ -33,6 +33,10 @@ write the spec. **Not to build anything.** No `src/` edits in this skill, ever.
   `specs/setup/README.md` names. "Pick up issue 7" can mean two issues that both
   exist, one of them in this plugin's own tracker; resolve which before reading it
 
+**Is this repository behind?** `python3 <plugin root>/tools/behind.py`, the plugin
+root being two directories up from this file, prints one line or nothing. Pass
+the line on once, in your first reply, and go on with the work. It never stops it.
+
 Do not skip this because the request seems obvious. The obvious-seeming ones are
 where a spec quietly gets written for the wrong person.
 
@@ -61,6 +65,14 @@ hand-back names the row as missing.
   parent first, and is re-cut where the finding says to.
 - **Turned down, or stopped,** take the marker off, with a comment saying
   why. A pull request that closes the issue ends the claim on its own.
+
+**If it is a clear bug, stop here.** Where a live rule already says what is
+right, no spec is owed: the issue, a test that names the rule and fails, the fix,
+the pull request, per
+[`process.md`](../../method/process.md#a-clear-bug-needs-no-new-spec). Say in a
+line which rule, quoted, and leave this skill for that work. Where no rule covers
+it, or the fix has to choose between two things somebody could notice, it is a
+request like any other: go on.
 
 ## 1. Find the job
 
@@ -98,18 +110,16 @@ serves the job better is the most valuable thing this skill produces.
   **Or it honestly serves neither**, which a technical change often does. That is
   a documented case, not an escape hatch — see
   [`process.md`](../../method/process.md#a-technical-change-that-serves-no-workflow-is-correct-not-a-gap),
-  *"A technical change that serves no workflow is correct, not a gap"*. Say so out loud in *Who this is for*; do not file it under
+  *"A technical change that serves no workflow is correct, not a gap"*. Say so out loud in *Why*; do not file it under
   a workflow to fill the box.
 
   Whatever it is, the traceability gate will check it: every feature must name a
   live workflow, every workflow must be claimed by a feature and walked by a
   test, every persona must be named by a workflow or tagged `@retired`. The
   command that runs it is in `specs/setup/README.md`.
-- **Did that just change `specs/workflows/` or `specs/personas/`?** Then stop treating it
-  as part of this spec. Those two say what the product *is* and who it is *for*;
-  a button is downstream of them, and the edit you just made is the larger of the
-  two changes on the table however small the diff looks. It gets confirmed on its
-  own, before the spec is — see the hand-back.
+- **Did that just change `specs/workflows/` or `specs/personas/`?** Those two say what the
+  product *is* and who it is *for*, so the edit is the larger of the two changes on the
+  table however small the diff looks. The brief opens with it — see the hand-back.
 
   **If it is bigger than a line, it is not this skill's work at all.** Re-cutting
   the workflows, adding, amending or retiring a persona, a journey that no
@@ -155,7 +165,9 @@ ask. If you have to argue from it to the choice, it does not cover the choice.
 Two that disagree are a question, with both quoted.
 
 Of what is left, ask only where a different answer produces a *different spec*.
-Everything else, decide yourself and record the assumption in the spec.
+Everything else, decide yourself and write it under *Decisions*, in the agent's
+list, with the way you did not take and why. **Theirs and yours are never
+mixed**: a choice you made that reads as theirs is one they never get to correct.
 
 Batch the questions — one round, three or four at most, each with your
 recommendation attached. Do not interview.
@@ -176,11 +188,12 @@ it as a multiple choice of its own. See the hand-back.
 The step must be small enough to be one screenshot's worth of change.
 
 - What is the smallest version that delivers the end value? Spec that.
+- Is each rule a promise a person could hold the product to? One that only describes code
+  — *"the error branch returns null"* — is not a rule, whatever coverage asks for.
 - Does a live rule, reworded, already promise this? Edit that rule in place and
   keep its id — one rule is less to keep than two.
 - What does this change make dead — a rule, the tests that claim it, the code
-  only that rule needed, a stored field? Name each under *What this removes*.
-  A change that removes nothing says so, and why.
+  only that rule needed, a stored field? Name each under *Removals*.
 - What did you consider and drop? That goes in *What we are not doing* — the
   dropped alternatives are what stop this being relitigated next month.
 - Is it more than one change, or does nobody yet know whether the approach
@@ -196,7 +209,9 @@ The step must be small enough to be one screenshot's worth of change.
      *Parent and child issues* command, saying first which repository they go
      into. Each child names the parent, what it waits on and what it unblocks.
   3. **Spec the first leaf, and only it.** A validation owes no spec: hand
-     back naming it instead.
+     back naming it instead. Once a leaf is built and handed back, write the
+     next one's brief in the same session and wait for its yes; do not wait to
+     be told to go on, and do not build two at once.
 
 ## 6. Write the spec
 
@@ -234,10 +249,14 @@ per [`repository.md`](../../method/repository.md#several-changes-at-once) —
 nothing in flight is read to name it, and specs numbered before keep their names. The template carries placeholders where the repo
 differs — the persona by name, the always-promise most at risk, the storage
 contract. Fill them from the repo you are standing in; a spec that ships with an
-angle bracket in it was not written, it was pasted. Fill in *Who this is for*,
-*The job behind the request*, *Why now*, and *The end value* properly — those
-four sections are the whole point of this skill, and a spec that has them filled
-with restated feature description has failed.
+angle bracket in it was not written, it was pasted. *Why* and
+*Decisions* are the whole point of this skill: a *Why* that restates the feature
+has failed, and so has an agent's list that hides the choice a person would have
+argued with. *How it is checked* names what the result is held beside. A suite
+the same hands wrote agrees with the code by construction; the running original,
+the old version on the same data or the person's own example does not. Keep the
+whole spec to about a page; *Data*, *Risks* and *Removals* only where there are
+any.
 
 **A new standing decision.** An answer that says how it should always be done,
 not only here, goes into `specs/setup/constraints.md` in this pass, in the
@@ -245,8 +264,8 @@ person's own terms, shaped like
 [`templates/constraints.md`](../../templates/constraints.md). Only what the
 person said: your own assumption stays in the spec, never here. Look for an
 entry on the same subject first: reword that one, showing how it reads now
-beside how it would, rather than add a second. The change spec's `Decisions:`
-line names every one followed, added or changed.
+beside how it would, rather than add a second. The change spec names
+every one followed, added or changed in the person's list.
 
 **A request that is only a decision** — *from now on, always …*, with nothing to
 build — ends here. Show the entry in full, with why and what would reopen it,
@@ -272,29 +291,32 @@ failure here means a real mistake: a duplicate id, a rule with no example, or a
 Then commit the spec on its own — `spec YYYY-MM-DD-<slug>: <title>`, specs commit separately
 from implementations.
 
-### Hand back a link, not a summary
+### Hand over a brief they can decide from
 
-The spec is the artefact, and it was just written to be read. End with clickable
-paths: Claude Code turns `path:line` into a link, so give the change spec first
-and every feature file touched beneath it.
+**At most ten lines** in the chat, in plain words, that somebody can say yes to without
+opening a file. A line an item, two where they must choose; branches, commits, claims and
+what the gate says are not the decision, and stay out:
+
+1. what goes wrong, and for whom;
+2. what will be different;
+3. what they decided, standing decisions included — a new or changed one in full;
+4. **what you decided**, each with its reason and the way not taken, the one that
+   costs most to undo first;
+5. what is left out that they would expect to find;
+6. how it will be checked, and beside what.
+
+**A yes to the brief approves the spec**, so the two must agree: nothing stands
+in the spec that could turn the yes into a no and is missing from the brief.
+Where your list is longer than the brief has room for, give the ones that matter
+and say how many more the spec holds.
+
+Under it, the links: most harnesses turn `path:line` into one, so the change spec
+first and every feature file touched beneath it.
 
 ```
 specs/changes/2026-03-14-<slug>.md:1
 specs/features/<area>/<file>.feature:12
 ```
-
-Above the links, keep it to a short paragraph of what the **file will not tell
-them**:
-
-- the job you found, and how it differed from what was asked;
-- each standing decision you followed instead of asking, with its line quoted
-  and what you chose because of it — and any new or changed one, in full;
-- anything you assumed rather than blocked on;
-- anything you dropped that they would expect to find.
-
-Persona, workflow, end value and scope are all *in* the spec under their own
-headings. Repeating them in chat gives the reader two versions to reconcile, and
-the one in the terminal is the one that goes stale.
 
 ### And draw the sketch, before approval is asked for — or say in a line that there is nothing to draw
 
@@ -314,7 +336,7 @@ and hand it over with the links. **The spec's `Sketch:` line keeps the answer**:
 drawn and where, or not and why.
 
 **Two ways to make it, in this order.** Publish it where the session has a tool
-that can (in Claude Code, `Artifact`). Where it has none, **write it as an
+that can. Where it has none, **write it as an
 `.html` file and hand over the path**: a page somebody opens on their own machine
 is a page, and this is the ordinary second way rather than a workaround. It goes
 somewhere the repository does not track and never into the spec commit — the
@@ -364,12 +386,9 @@ is still a sentence.
   is still asked in the chat, in one line, and never offered on the page as
   an option to pick.
 
-**What must never go in it.** *Who this is for*, *The job behind the request*,
-*Why now*, *The end value* — the four sections this skill spent its whole effort
-on. They are in the spec, the sketch points at the spec for them, and a page
-that restates them is the second version the section above rules out, only
-prettier and harder to ignore. **Evidence, never argument.** If the sketch could
-be approved without opening the spec, it is the wrong page.
+**What must never go in it.** The *Why* and the *Decisions*. They are in the spec
+and the brief, and a page that restates them is one more version to reconcile,
+only prettier and harder to ignore. **Evidence, never argument.**
 
 **Only what the spec establishes gets drawn.** Where the spec does not say what
 state the change starts from, do not draw one. Invented evidence, in a document
@@ -390,35 +409,23 @@ address — the same link, or the same file path rewritten where it stands — s
 reader is never holding two. That address is the whole reason this is a page and
 not a summary typed into the terminal.
 
-### If `specs/workflows/` or `specs/personas/` changed, confirm that first
+### If `specs/workflows/` or `specs/personas/` changed, that comes first in the brief
 
-**Separately, and before the spec's own approval.** These edits never arrive on
-their own — they ride inside a spec nominally about something else, and a single
-"approved" covers both, with the larger half being the one nobody was looking at.
+These edits ride inside a spec nominally about something else, and a yes to the brief
+covers them too, so the brief **opens with them**: the line as it reads now beside how it
+would, and what that newly allows or rules out.
 
-Show it by itself:
-
-- the diff, or the paragraph as it now reads;
-- one line on what it changes about who this is for, or what they do;
-- what that newly allows in the product, or newly rules out.
-
-Then ask for that alone — one plain line, same as below, never a multiple choice.
-Only once it is confirmed does the spec's own approval get asked for. **If the
-reader reviews one thing in this round, it is this**, and the two questions must
-not be merged into one for tidiness.
-
-A rewrite is not the only way this fires. Adding a workflow, retiring one,
-adding a persona, amending `spec.md`'s always-list, or amending a
-persona boundary all count. Adding a `@workflow:` tag to a feature does not — the
-gate checks that one, and it is a claim about the feature rather than about the
-workflow.
+**Only what changes who the product is for, or what it refuses, is asked alone**, before
+the brief: a persona added or redrawn, a workflow added or retired, `spec.md`'s always-list.
+Show it by itself and wait. A workflow's wording that follows from the request is not that.
+Adding a `@workflow:` tag to a feature is neither; the gate checks that one.
 
 ### Ask for approval in one plain line
 
 **Never as a multiple-choice question.** Approval is not a fork that needs
 options drawn for it, and writing the spec's contents into option descriptions
 duplicates the very file it is asking them to open. One sentence — "Approve and
-I'll build it" — then nothing.
+I'll build it", under the brief — then nothing.
 
 **Then stop.** The spec needs approval before it is built. Implementing without
 it breaks the one rule the whole method rests on.

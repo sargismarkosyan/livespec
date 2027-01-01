@@ -2,7 +2,7 @@
 
 Each test builds the injector's green fixture, whose journey `arc` has a map
 headed *Before* and *Coming back* and whose workflow `read-it` names
-`@phase:coming-back`, changes one thing, and reads what trace.py says.
+`@phase:coming-back`, changes one thing, and reads what gate.py says.
 See specs/changes/0084.
 """
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inject  # noqa: E402
 from rulelib import rule  # noqa: E402
 
-TRACE = ROOT / ".github" / "scripts" / "trace.py"
+TRACE = ROOT / "tools" / "gate.py"
 
 
 def trace(root: Path) -> tuple[int, str]:

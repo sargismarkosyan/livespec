@@ -37,6 +37,19 @@ Feature: The list of checks an audit is held to, and the ids that make it one li
       When this repository is verified
       Then verification is red
 
+  @rule:a-copied-gate-answers-for-its-own-rows
+  Rule: Where the bindings name the gate copied from livespec, a gate it decides by itself needs no row, and only what it cannot decide — its own proof, coverage, which doubles to refuse, what ran, what a walk costs, and the wiring that never gates — is asked for
+
+    Example: a repository on the shipped gate
+      Given bindings naming a copied gate, with no row for a fake boundary that names no suite
+      When the wiring is audited
+      Then no row is asked for, because the copied gate fails on it
+
+    Example: what the gate cannot decide
+      Given bindings naming a copied gate, with no row for coverage
+      When the wiring is audited
+      Then the row is asked for
+
   @rule:a-repository-may-add-rows-of-its-own
   Rule: A ledger row for a gate the method does not name carries the local prefix, is held to the same states as any row, and is required by nothing
 

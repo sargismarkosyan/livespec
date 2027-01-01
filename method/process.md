@@ -28,18 +28,28 @@ commit must therefore leave the product in a state worth looking at.
    the job behind the request, checked against the persona and the workflows,
    as Gherkin rules tagged `@planned` and a dated change spec. It does not
    implement.
-4. **The person approves** the spec, holding the spec and the sketch drawn
-   from it, or asks for changes.
+4. **The person approves** from a brief of at most ten lines — what changes, what
+   they decided, what the agent decided — with the spec and its sketch a link
+   away, or asks for changes. A yes to the brief approves the spec.
+   **A clear bug skips 3 and 4** ([below](#a-clear-bug-needs-no-new-spec)).
 5. **The agent implements** the smallest change that makes the rules true:
    removes the `@planned` tags, writes the tests that claim them, deletes what
-   the change made dead, gets verification green, commits.
-6. **The agent records the version** with [`record-clip`](../skills/record-clip/SKILL.md)
+   the change made dead, gets the tests it touches green, compares the result
+   with what the spec names, writes down what was not checked, commits.
+6. **Somebody who did not write it reads it**: a fresh session or a subagent,
+   given the spec and the change and nothing else
+   ([below](#the-author-is-not-the-only-reader)). Then the agent runs the whole
+   verification, [once](testing.md#and-again-before-it-leaves-this-machine),
+   records the version with [`record-clip`](../skills/record-clip/SKILL.md)
    and opens the pull request with the picture in it, reading back what it will
    close ([repository.md](repository.md#closing-an-issue)), and hands it back
-   once its required checks pass.
+   once its required checks pass, in at most ten lines: what is different now,
+   what was not checked, what is theirs to decide. The rest is in the pull
+   request.
 7. **The person merges** and uses the new version.
 8. **The agent closes the issue**: what was asked, what shipped, and why they
-   differ. A child also moves its parent, and the session ends there. Back to 1.
+   differ. A child also moves its parent, and the session goes on to the brief
+   of the next one. Back to 1.
 
 Filing (2) and specifying (3) are separate steps because they are different
 jobs: filing wants breadth and evidence, specifying wants focus and a decision.
@@ -66,10 +76,12 @@ somebody holding only the request can tell whether they got it; the person
 - **A request bigger than one change becomes a parent and its children.** The
   parent holds the job and is never built itself; each child is one change or
   one validation. The breakdown is a reading, played back before anything is
-  filed, and only the first leaf is specced. Children are built one at a time,
+  filed, and only the next leaf is specced. Children are built one at a time,
   deepest first, each from its own spec; a child that ends moves the parent
-  ([repository.md](repository.md#a-parent-and-its-children)), and the session
-  stops there. The plan is re-cut whenever a child's result says to, and a
+  ([repository.md](repository.md#a-parent-and-its-children)). The session does not
+  stop there: once a child is handed back it writes the next one's brief, and
+  waits for a yes to that. What it builds on a child nobody has merged yet is
+  stacked on it, and says so. The plan is re-cut whenever a child's result says to, and a
   validation can be added at any point.
 - **An approach nobody knows is validated before it is planned.** The first
   child is then a validation issue: the question, the paths to try, what would
@@ -83,11 +95,12 @@ somebody holding only the request can tell whether they got it; the person
   Exploring a validation is not implementing: nothing it writes is merged.
 - **Specs commit before their implementation.** `spec 2026-03-14-<slug>: <title>` lands
   first; the implementation follows in its own commit.
-- **A change to who the product is for, or what they do, is confirmed on its
-  own.** An edit to the personas or the workflows rides inside a spec about
-  something else, and one "approved" then covers both. Show that diff by
-  itself, say in one line what it changes, and get it confirmed before the spec
-  is approved. If only one thing is reviewed in a round, it is this one.
+- **A change to who the product is for, or what it refuses, is confirmed on its
+  own.** A persona or a workflow added, redrawn or retired rides inside a spec
+  about something else, and one "approved" then covers both. Show that diff by
+  itself and get it confirmed first. A workflow's wording that only follows
+  from the request opens the brief instead, now beside after, under the same
+  yes.
 - **A reading is played back before anything is written.** A skill that
   interviews somebody draws a conclusion from their answers; it says that
   conclusion back as a paragraph and waits until it is confirmed or corrected.
@@ -101,6 +114,16 @@ somebody holding only the request can tell whether they got it; the person
   asked, and an answer that outlives the change is kept as a new one. A session's
   own guess never becomes one, and none replaces approving the spec. A new one on
   a subject that already has an entry rewords that entry.
+- **Who decided what is written down.** The change spec keeps two lists: what the
+  person decided, and what the agent decided for them, each with its reason and
+  the way not taken. The second list is how the person stays in control of what
+  they did not write: an assumption in the prose, or nowhere, is one they find
+  in production. A choice made while building joins it, and the pull request
+  names it.
+- **A result is compared with something the change did not make.** The spec says
+  with what: the running original, the old version on the same data, a design, a
+  number somebody published. Tests written with the code agree with the code.
+  Where there is nothing to compare with, it says who looks.
 - **The decision gets the evidence it rests on.** Approval is the one step where
   somebody decides on something that does not exist yet. The spec carries the
   argument; a **sketch** drawn from it carries what the argument is about — what
@@ -112,7 +135,7 @@ somebody holding only the request can tell whether they got it; the person
   bindings say which changes owe each — a repository with nothing on a screen
   owes no picture and still owes sketches.
 - **Feedback is never fixed on the spot.** It becomes an issue, then a spec,
-  then a commit. A fix to the pipeline that changes no promise and ships nothing
+  then a commit — or, for a clear bug, an issue, a failing test, then a commit. A fix to the pipeline that changes no promise and ships nothing
   takes a lighter path — the issue, and a line in its pull request saying why no
   spec was owed — never a shorter one: the issue still comes first. A red check
   on the pull request being handed back is not feedback: it is fixed there. A
@@ -154,12 +177,30 @@ somebody holding only the request can tell whether they got it; the person
 ### Delete what stops being true
 
 - **What a change makes dead goes in that change** — code, tests, rules, files —
-  and its spec names each under *What this removes*. Anything else found broken
+  and its spec names each under *Removals*. Anything else found broken
   or dead on the way is filed as its own issue. A change whose whole value is
   less is a change like any other.
 - **A record comes out when the thing it describes does.** A row, a rule or a
   paragraph that outlives its subject reads as current to everybody who was not
   there.
+
+### The author is not the only reader
+
+**Before a pull request is handed back, a reader who did not write it looks for
+what is wrong.** A fresh session or a subagent, on whatever harness this is. It
+gets the spec, or the issue and the rule for a bug, and the change — not the
+conversation, which would tell it why everything is fine. It answers:
+
+- Does the change do what the spec says, and nothing the spec does not say?
+- Which choice in the change is missing from the agent's list of decisions?
+- Does each new rule promise something to a person, in words they would use? One that only
+  describes the code is refused: it was written to satisfy a gate.
+- Which test would still pass with the behaviour broken? Break it and see.
+- What did this make dead, and is it still there?
+
+What it finds is fixed, or named in the pull request with the reason it stands.
+It reads once; this is a second pair of eyes, not a gate. Where the harness can
+start neither, the pull request says that nobody else has read it.
 
 ## When the process gets in the way
 
@@ -169,6 +210,22 @@ if it does not — a comment, a stale path, a broken link — fix it and say so.
 When unsure, write the spec: an unnecessary small spec costs minutes, an
 unrecorded behaviour change costs the series its explanation.
 
+### A clear bug needs no new spec
+
+**A bug is clear when a live rule already says what is right.** The decision was
+made when that rule was approved; asking again is asking the same person the same
+question. So: the issue, which quotes the rule; **a test that names the rule and
+fails**; the fix; the pull request, which says *no spec* and links the rule. The
+issue and the failing test come first, in that order, because a test written
+after its fix has never been seen to fail.
+
+An Example may be added to the rule where the bug shows a case it did not spell
+out. It is not clear, and takes the spec, as soon as
+
+- no rule covers it, or two disagree;
+- the rule's own words would have to change;
+- the fix has to choose between two things somebody could notice.
+
 ### A technical change that serves no workflow is correct, not a gap
 
 A change can be real, necessary and specced, and still serve no workflow, add
@@ -177,7 +234,7 @@ organisation that owns the code, not for the person using it
 ([spec 0016 in the reference repository](https://github.com/sargismarkosyan/todo-change/blob/main/specs/changes/0016-somebody-elses-frame.md)).
 Its whole requirement is that **nothing a person can see moves**. It still owes:
 
-- **a change spec** whose *Who this is for* says *not the persona*, out
+- **a change spec** whose *Why* says *not the persona*, out
   loud, and argues for whoever it is for;
 - **an acceptance check proportional to the risk** — here, a walkthrough of
   every workflow, because "it looks fine" and "it is fine" look the same;

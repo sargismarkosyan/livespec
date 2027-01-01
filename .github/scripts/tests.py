@@ -4,13 +4,12 @@
     python3 .github/scripts/tests.py [root]
 
 `tests/` holds the ordinary tests this repository has — standard library
-`unittest`, for the code it ships under `tools/`. The graded cases under
-`evals/` hold the skills' judgment; this holds the code, the way method/testing.md
-asks of any repository with a function to call. See specs/changes/0041.
+`unittest`, for the code it ships under `tools/` and the gates beside this one.
+See specs/changes/0041.
 
 Two things, in order. First the structural gate: every `test_*` method under
-`tests/` is bound to a rule through `rulelib.rule()` — on the method, or on the
-class it sits in — because a test outside a rule is an untraced test, and the
+`tests/` is bound to a rule through `rulelib.rule()`, or to the workflow it
+walks through `rulelib.workflow()` — on the method, or on the class it sits in — because a test outside a rule is an untraced test, and the
 traceability gate reads those calls as claims. Then the tests themselves.
 
 A root with no `tests/` directory is not a failure: the gates run on a fixture
@@ -20,19 +19,33 @@ that may carry none.
 from __future__ import annotations
 
 import ast
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
 TESTS = ROOT / "tests"
+SHARDS = min(8, os.cpu_count() or 2)
+# Every test is discovered in each process and every nth one run there, so the suite takes as long
+# as its slowest share. A shard with nothing in it exits 0 on every Python, which unittest does not.
+SHARD = """
+import sys, unittest
+def flat(suite):
+    for test in suite:
+        yield from flat(test) if isinstance(test, unittest.TestSuite) else [test]
+n, of = map(int, sys.argv[1:])
+mine = list(flat(unittest.defaultTestLoader.discover("tests", top_level_dir=".")))[n::of]
+sys.exit(not unittest.TextTestRunner().run(unittest.TestSuite(mine)).wasSuccessful())
+"""
 
 
 def bound(decorators: list[ast.expr]) -> bool:
     for node in decorators:
         call = node if isinstance(node, ast.Call) else None
-        if call is not None and getattr(call.func, "id", getattr(call.func, "attr", "")) == "rule":
+        if call is not None and getattr(call.func, "id", getattr(call.func, "attr", "")) in ("rule", "workflow"):
             return True
     return False
 
@@ -79,22 +92,20 @@ def main() -> int:
         for problem in problems:
             print(f"  ✘ {problem}", file=sys.stderr)
         return 1
-    result = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."],
-        cwd=ROOT, capture_output=True, text=True,
-    )
-    tail = (result.stderr or result.stdout).strip().splitlines()
-    summary = tail[-1] if tail else ""
-    if result.returncode != 0:
+    with ThreadPoolExecutor() as pool:
+        runs = list(pool.map(lambda n: subprocess.run(
+            [sys.executable, "-c", SHARD, str(n), str(SHARDS)], cwd=ROOT, capture_output=True, text=True), range(SHARDS)))
+    if any(run.returncode for run in runs):
         print("\n✘ the tests are red:\n", file=sys.stderr)
-        print("\n".join(tail[-40:]), file=sys.stderr)
+        for run in runs:
+            if run.returncode:
+                print("\n".join(run.stderr.strip().splitlines()[-40:]), file=sys.stderr)
         return 1
     # A test that did not run claims nothing. The runner says how many it ran;
     # the tree says how many there are; fewer is a test nobody saw fail — a
     # class that is not a TestCase, a file the discovery pattern misses, a run
     # that stopped early. More is inheritance or generation, and not a failure.
-    ran_line = re.search(r"^Ran (\d+) tests?", "\n".join(tail), re.MULTILINE)
-    ran = int(ran_line.group(1)) if ran_line else 0
+    ran = sum(int(n) for run in runs for n in re.findall(r"^Ran (\d+) tests?", run.stderr, re.MULTILINE))
     held = sum(counted_tests(path) for path in files)
     if ran < held:
         print(
@@ -103,7 +114,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    print(f"✔ tests: {len(files)} file(s), every test bound to a rule, {ran} run of {held} held — {summary}")
+    print(f"✔ tests: {len(files)} file(s), every test bound to a rule, {ran} run of {held} held — OK")
     return 0
 
 

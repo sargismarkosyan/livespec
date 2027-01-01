@@ -34,18 +34,3 @@ Feature: What the build and the spec step hold a rule to when it crosses a bound
       Given the same rule with a second example, the store refusing
       When verification runs
       Then no warning is reported for it
-
-  @rule:refine-spec-asks-for-the-boundary-misbehaving
-  Rule: When a request cannot be met without a boundary, the spec step asks what must still be true when that boundary misbehaves before the spec is written, and the rule it writes carries the crossing and the misbehaving example
-
-    Example: a request that crosses a service
-      Given a consuming repository whose bindings carry boundary rows
-      And a request that cannot be met without one of the things those rows name
-      When the request is refined into a spec
-      Then the round of questions asks what the person must still see when that boundary is down, slow or refusing
-      And the rule written names the row it crosses and carries an example of it misbehaving
-
-    Example: a request that crosses nothing
-      Given a request whose rule needs nothing outside the app's own code
-      When the request is refined into a spec
-      Then no crossing is written and no such question is asked
