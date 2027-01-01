@@ -134,20 +134,25 @@ The thresholds are the repository's. The judgment is not:
   about declarations.
 - **Error paths in storage reads are behaviour**, not chores: corrupt the stored
   value and assert the app still opens on something usable.
-- **Code no rule-bound test reaches is a question the change answers**: a
-  behaviour nobody specced — write its rule — or dead — delete it. A unit test
-  reaching it keeps it covered without answering, and a test pretending to reach
-  an unreachable branch is worse than deleting the branch.
+### Code that no rule asks for
 
-### Measure the rule-bound tests on their own, and never gate it
+Measure coverage a second time, over the **behaviour and workflow tests alone**. It
+says how much of the product the *specification* reaches. Unit tests raise the first
+number and not this one.
 
-Take coverage twice: over the whole suite — the gated number — and over the
-**behaviour and workflow tests alone**, which says how much of the product the
-*specification* reaches. High gated and low spec-bound means the specs describe
-a corner of the product. The second number goes in the report and **never in a
-threshold**: gated, it would push people to write rules to move a number. It is
-also what makes the unit-test exemption visible: unit tests raise the first and
-not the second.
+- **New code must be reached by a test that names a rule.** Every line and branch a
+  change adds, or the gate fails and says which. Two ways out: the rule it keeps, with
+  its test, or deletion. A unit test keeps internals honest and does not answer this.
+- **Old code is counted, not blocked.** The share the rules reach is a number in the
+  gate's settings. It goes up and never down, so the rest shrinks as it is touched. A
+  product may ask for 100 from the first day.
+- **A rule is a promise to a person.** The danger of this gate is rules written to move a
+  number. *"A save the server refuses says it was not saved"* is a promise; *"the error
+  branch returns null"* describes code. No script can tell them apart, so
+  [the reader who did not write the change](process.md#the-author-is-not-the-only-reader)
+  refuses the second, and so does whoever writes the spec.
+- **What no test can reach** — an error the platform never gives — is named in the
+  coverage tool's own exclusions, with why. Never a test that pretends.
 
 ## A test that fails sometimes is worse than no test
 

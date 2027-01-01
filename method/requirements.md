@@ -6,7 +6,7 @@ The list only; the reasoning is in [`gates.md`](gates.md).
 
 Everything an audit of the ledger is held to is one list, here, and nothing an
 audit checks is enumerated anywhere else. Three tables: the gates a ledger
-carries a row for, the two pieces of wiring that must never gate, and the
+carries a row for, the wiring that must never gate, and the
 checks an audit makes. **Every id is permanent** — the same promise a rule id
 carries, for the same reason: a ledger in a consuming repository names these
 ids, and a renamed one orphans every ledger at once. A check that is no longer
@@ -48,6 +48,7 @@ says `revised:` in `## Ids`; one that only rewords says `reworded:`.
 | `gate:workflow-to-phase` | gate | 1.29.0 | wiring | — | | a workflow naming a phase that no journey it names has fails; naming none passes | — |
 | `gate:structure` | gate | 0.6.0 | wiring | — | structure | one feature per file, unique ids, every rule with an example, no example outside a rule | — |
 | `gate:coverage` | gate | 0.6.0 | wiring | — | coverage · coverage — lines, branches, functions | a module under the thresholds fails | — |
+| `gate:rule-bound-coverage` | gate | next | wiring | — | | code a change adds that no rule-bound test reaches fails, and so does a product the rules reach less of than the settings ask, or a settings number that went down | — |
 | `gate:boundary-double` | gate | 1.2.0 | boundary | — | a rule-bound test doubling a boundary declared real | a rule-bound test standing a double in for a boundary reading real fails | — |
 | `gate:boundary-fake-suite` | gate | 1.2.0 | boundary | — | | a fake row naming no suite against the real thing fails | — |
 | `gate:boundary-recorded-age` | gate | 1.2.0 | boundary | — | | a recorded row past the age the bindings set fails | — |
@@ -70,7 +71,7 @@ says `revised:` in `## Ids`; one that only rewords says `reworded:`.
 | id | kind | since | severity | retired | aliases | meaning | revised |
 |---|---|---|---|---|---|---|---|
 | `wiring:pr-report` | wiring | 0.21.0 | wiring | — | the pull-request report | the report on every pull request, unobserved until one was watched arriving | — |
-| `wiring:rule-bound-measure` | wiring | 0.21.0 | wiring | — | the rule-bound measure | the rule-bound measure reported beside the gated number | — |
+| `wiring:rule-bound-measure` | wiring | 0.21.0 | wiring | next → superseded-by gate:rule-bound-coverage | the rule-bound measure | the rule-bound measure reported beside the gated number | — |
 | `wiring:run-beside-claim` | wiring | 1.13.0 | wiring | — | the run beside the claim | the report re-running the verification command and printing what it saw beside what the body says — unobserved until the two were watched disagreeing | — |
 | `wiring:workflow-cost` | wiring | 1.33.0 | wiring | — | the cost of a walk | what the change cost each workflow walk, base against branch, on the report — unobserved until it was watched reporting a move | — |
 

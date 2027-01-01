@@ -189,6 +189,8 @@ conversation, which would tell it why everything is fine. It answers:
 
 - Does the change do what the spec says, and nothing the spec does not say?
 - Which choice in the change is missing from the agent's list of decisions?
+- Does each new rule promise something to a person, in words they would use? One that only
+  describes the code is refused: it was written to satisfy a gate.
 - Which test would still pass with the behaviour broken? Break it and see.
 - What did this make dead, and is it still there?
 

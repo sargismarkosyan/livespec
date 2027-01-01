@@ -190,6 +190,8 @@ it as a multiple choice of its own. See the hand-back.
 The step must be small enough to be one screenshot's worth of change.
 
 - What is the smallest version that delivers the end value? Spec that.
+- Is each rule a promise a person could hold the product to? One that only describes code
+  — *"the error branch returns null"* — is not a rule, whatever coverage asks for.
 - Does a live rule, reworded, already promise this? Edit that rule in place and
   keep its id — one rule is less to keep than two.
 - What does this change make dead — a rule, the tests that claim it, the code

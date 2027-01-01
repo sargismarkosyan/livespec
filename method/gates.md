@@ -151,6 +151,17 @@ covered.
 |---|---|
 | a module under the thresholds | The tests do not reach it. Test it, or name it in the runner's exclusions with why. |
 
+**And over the rule-bound tests alone**
+([testing.md](testing.md#code-that-no-rule-asks-for)), read by the copied gate from an
+lcov report:
+
+| Failure | What it means |
+|---|---|
+| new code no rule-bound test reaches | Nobody asked for it. Write the rule it keeps and its test, or delete it. |
+| the rules reach less of the product than the settings ask | A rule's test went, or code nobody asked for came. |
+| the number in the settings went down | It only goes up. |
+| no new report, one of nothing, or no branch to compare with | The measure did not happen. |
+
 **The runner refuses to pass on a measurement of nothing**: with no source yet it
 says so and skips the thresholds, and arms itself when the first module lands.
 100% of zero files is the most convincing false green there is.
@@ -243,8 +254,7 @@ of its own has a row per gate named here. Each goes by its id in
 
 ### The wiring that must never gate
 
-The [report](#the-report-is-not-a-gate), the
-[rule-bound measure](testing.md#measure-the-rule-bound-tests-on-their-own-and-never-gate-it)
+The [report](#the-report-is-not-a-gate)
 and the run beside the claim are wired and cannot fail a build, so they get **a
 second, shorter table**, in the same four states and on the same two-change
 clock:
@@ -252,7 +262,6 @@ clock:
 | Wiring | Reads |
 |---|---|
 | the pull-request report | one of the four states, and *unobserved* until somebody has watched one arrive |
-| the rule-bound measure, reported beside the gated number | one of the four states |
 | the run beside the claim | one of the four states, and *unobserved* until somebody has watched the two disagree |
 
 Their absence is harder to notice than a gate's: a missing report is silent by

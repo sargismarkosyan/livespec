@@ -161,7 +161,7 @@ def record_rows() -> list[tuple[str, str]]:
 ROW_STRUCTURE = "| `gate:structure` | one feature per file, unique ids, every rule with an example, no example outside a rule | automated | `python3 gate.py` |"
 ROW_COVERAGE = "| `gate:coverage` | lines, branches, functions | not applicable | no coverage here |"
 ROW_PR_REPORT = "| `wiring:pr-report` | the pull-request report | unobserved | `report.py`, posted by CI |"
-ROW_RULE_BOUND = "| `wiring:rule-bound-measure` | the rule-bound measure, reported beside the gated number | not applicable | no coverage here |"
+ROW_RULE_BOUND = "| `gate:rule-bound-coverage` | new code no rule-bound test reaches | not applicable | no coverage here |"
 ROW_WALK = "| `wiring:workflow-cost` | the cost of each workflow walk | not applicable | its walks cannot be repeated on every change |"
 ROW_RUN = "| `wiring:run-beside-claim` | the run beside the claim | unobserved | `report.py` prints the pipeline's run beside the body's block |"
 ROW_STORE = "| `boundary:store` | the store | real | 0001 | `docker compose up db` starts it; leaves uncovered: production volume |"
@@ -224,6 +224,7 @@ def _green_bindings(version: str) -> str:
             "| `gate:workflow-to-phase` | a workflow naming a phase that no journey it names has | automated | `python3 gate.py` |",
             ROW_STRUCTURE,
             ROW_COVERAGE,
+            ROW_RULE_BOUND,
             "| `gate:boundary-double` | a rule-bound test doubling a boundary declared real | not applicable | no rule-bound doubles here |",
             "| `gate:boundary-fake-suite` | a fake row naming no suite against the real thing | not applicable | no rule-bound doubles here |",
             "| `gate:boundary-recorded-age` | a recorded row past its age | not applicable | no rule-bound doubles here |",
@@ -289,7 +290,7 @@ def _green_bindings(version: str) -> str:
         f"{GATE_HEADER}\n{gates}\n\n"
         f"{WIRING_HEADING}\n\n"
         "| id | wiring | state | evidence |\n|---|---|---|---|\n"
-        f"{ROW_PR_REPORT}\n{ROW_RULE_BOUND}\n{ROW_RUN}\n{ROW_WALK}\n\n"
+        f"{ROW_PR_REPORT}\n{ROW_RUN}\n{ROW_WALK}\n\n"
         "### The boundaries\n\n"
         "| id | boundary | state | since | evidence |\n|---|---|---|---|---|\n"
         f"{ROW_STORE}\n{ROW_CLOCK}\n\n"

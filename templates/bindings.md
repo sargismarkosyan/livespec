@@ -43,7 +43,7 @@ headers and the stamp line below, so keep those as they are.
 | **What proves a rule** | <an ordinary test suite, or graded cases — and why> |
 | **How a test claims its rule** | <the helper and its import — where graded cases prove the rules, the row is *How a case names its rule*> |
 | **Rule discovery** | <where rules live and what one looks like — with graded cases, *Case discovery*: where cases live> |
-| **Spec-bound coverage** | <the rule-bound measure, or *not applicable* and why> |
+| **Spec-bound coverage** | <`promised` in `gate.json`: the command that runs only the tests naming a rule, and the percent asked for — 100, or today's figure on the day it was wired — or *not applicable* and why> |
 | **Pull-request report** | <what produces it and where it posts; never a gate> |
 | **Product page** | <what writes `gate.py --page <file>` after each merge, and where a person opens it — or *none*, decided> |
 | **Audit record** | `specs/setup/audit.md` — written by the audit, one line per check, replaced on every run |
@@ -73,6 +73,7 @@ reads `—`. The stamp line above reads the oldest of them.
 | id | gate | state | evidence | reconciled |
 |---|---|---|---|---|
 | `gate:coverage` | lines, branches, functions | | | <version> |
+| `gate:rule-bound-coverage` | new code no rule-bound test reaches, and a product the rules reach less of than before | | | <version> |
 | `gate:boundary-double` | a rule-bound test doubling a boundary declared real | | <`doubles` in `gate.json`: a pattern for each boundary below reading real> | <version> |
 | `gate:workflow-budget` | a count a workflow walk makes past its budget | | | <version> |
 | `gate:workflow-regression-answered` | a walk past its allowance the pull request does not answer | | | <version> |
@@ -84,7 +85,6 @@ reads `—`. The stamp line above reads the oldest of them.
 | id | wiring | state | evidence | reconciled |
 |---|---|---|---|---|
 | `wiring:pr-report` | the pull-request report | <state> | <what produces it — unobserved until one was watched arriving> | <version> |
-| `wiring:rule-bound-measure` | the rule-bound measure, reported beside the gated number | <state> | <how, or why not> | <version> |
 | `wiring:run-beside-claim` | the run beside the claim — the report printing the pipeline's own run next to the run block the pull request carries | <state> | <what prints it — unobserved until the two were watched disagreeing> | <version> |
 | `wiring:workflow-cost` | the cost of each workflow walk, base against branch, on the report | <state> | <the job and the policy file — unobserved until it was watched reporting a move> | <version> |
 

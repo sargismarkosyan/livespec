@@ -149,8 +149,13 @@ the id is missing from `specs/` or still `@planned`.
   tool's own config**: a list only the bindings know is a second copy.
 - Say what the tool cannot measure: lines only, one language of two. Two languages are
   one gate; where they cannot be blended, the row names the part not covered.
-- **Take it a second time over the rule-bound tests alone.** That figure goes in the
-  report and [never in a threshold](../../method/testing.md#measure-the-rule-bound-tests-on-their-own-and-never-gate-it).
+- **Take it a second time over the rule-bound tests alone**, so that
+  [new code no rule asks for fails](../../method/testing.md#code-that-no-rule-asks-for).
+  `promised` in `gate.json` names the command, the lcov report it writes and `at_least`.
+  Ask which they want: **100 from the first day**, recommended for a new product, or
+  today's figure, which only goes up. CI needs the history of the main branch to see what
+  is new. Where the tool cannot split the run or write lcov, the row says so. Break it once
+  by hand, with a line no rule reaches.
 
 **One command runs every gate, and CI runs that same command.**
 

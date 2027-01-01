@@ -23,7 +23,7 @@ Feature: What a gate wiring ledger is allowed to claim
   Rule: Wiring named as missing becomes a row on the clock, including wiring that may never gate
 
     Example: something that must never gate is left described in prose
-      Given bindings whose prose says the rule-bound measure is not built yet
+      Given bindings whose prose says the pull request report is not built yet
       When the wiring is audited
       Then it is reported as a row rather than a sentence
       And the change it has been deferred since is named

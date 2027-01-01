@@ -23,6 +23,12 @@ between repositories is in `specs/setup/gate.json`, every key optional:
     run       {"command", "ran": pattern of the count the runner prints,
                "test": pattern of one test in a file} - fewer ran than exist fails
     coverage  {"command"} - it fails by itself under the repository's thresholds
+    promised  {"command": runs only the tests that claim a rule, with coverage,
+               "report": where that leaves an lcov report, one glob or several,
+               "at_least": the percent of the product they must reach} - a line this
+              change adds that they do not reach fails, and at_least never goes down.
+              100 asks it of everything from the first day. "base" names the branch to
+              compare with, where that is not the pull request's own or the remote's default
 
 Exit 0 green, 1 red, 2 a settings file it cannot read.
 """
@@ -32,11 +38,13 @@ from __future__ import annotations
 import fnmatch
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import date
 from pathlib import Path
 
@@ -256,9 +264,11 @@ def settings_of(root: Path) -> dict:
             re.compile(pattern)
     except (json.JSONDecodeError, re.error, KeyError, TypeError, AttributeError) as error:
         raise Unreadable(f"{SETTINGS}: {error!r}") from error
-    unknown = set(given) - set(DEFAULTS) - {"run", "coverage"}
+    unknown = set(given) - set(DEFAULTS) - {"run", "coverage", "promised"}
     if unknown:
         raise Unreadable(f"{SETTINGS}: no such key: {', '.join(sorted(unknown))}")
+    if "promised" in given and not (isinstance(given["promised"], dict) and {"command", "report"} <= set(given["promised"])):
+        raise Unreadable(f"{SETTINGS}: promised needs a command and the report it writes")
     # A pattern that misses its own example reads nothing in the tests either, and
     # a gate that reads nothing passes.
     found = claim.search(claimed(settings, "rule", "a-rule")) if {"kind", "id"} <= set(claim.groupindex) else None
@@ -774,6 +784,129 @@ def run_tests(root: Path, settings: dict) -> list[str]:
         code, _ = run(settings["coverage"]["command"], root)
         if code:
             problems.append(f"coverage: `{settings['coverage']['command']}` exited {code}; a module under the thresholds is one the tests do not reach. Test it, or name it in the tool's exclusions with why")
+    if "promised" in settings:
+        problems += check_promised(root, settings)
+    return problems
+
+
+# --- what the specs promise ---------------------------------------------------
+
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
+
+
+def git(root: Path, *args: str) -> str:
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=root, capture_output=True, text=True, errors="replace")
+    return result.stdout if result.returncode == 0 else ""
+
+
+def base_of(root: Path, named: str | None) -> str:
+    """The commit this change left from, or '' where it cannot be seen."""
+    target = os.environ.get("GITHUB_BASE_REF") or os.environ.get("CI_MERGE_REQUEST_TARGET_BRANCH_NAME")
+    for name in [named] if named else [f"origin/{target}"] if target else ["origin/HEAD", "origin/main", "origin/master", "main", "master"]:
+        commit = git(root, "rev-parse", "--verify", "-q", "--end-of-options", f"{name}^{{commit}}").strip()
+        if commit:
+            return git(root, "merge-base", commit, "HEAD").strip()
+    return ""
+
+
+def added_since(root: Path, base: str) -> dict[str, set[int]]:
+    """Each file's lines that are new or moved since the base, committed or not."""
+    added: dict[str, set[int]] = {}
+    path = None
+    for line in git(root, "diff", "-U0", "-M", "--no-color", "--no-ext-diff", "--relative", "--src-prefix=a/", "--dst-prefix=b/", base).splitlines():
+        if line.startswith("+++ "):
+            path = line[6:].rstrip("\t").strip('"') if line.startswith(("+++ b/", '+++ "b/')) else None
+        elif path and (hunk := HUNK.match(line)):
+            start, size = int(hunk[1]), int(hunk[2] or 1)
+            added.setdefault(path, set()).update(range(start, start + size))
+    for name in git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+        if name and (root / name).is_file():
+            added[name] = set(range(1, len((root / name).read_bytes().splitlines()) + 1))
+    return added
+
+
+def reached_in(root: Path, reports: list[Path]) -> dict[str, dict]:
+    """What lcov reports say of each file: a line's hits, and a line's branches taken and not. Reports add up."""
+    seen: dict[str, dict] = {}
+    for report in reports:
+        entry = None
+        for line in report.read_text(encoding="utf-8", errors="replace").splitlines():
+            kind, _, rest = line.partition(":")
+            if kind == "SF":
+                # A package of a larger repository names its files from its own folder.
+                entry = None
+                for folder in [root, *(p for p in report.resolve().parents if p.is_relative_to(root.resolve()))]:
+                    path = (folder / rest.strip()).resolve()
+                    if path.is_file() and path.is_relative_to(root.resolve()):
+                        entry = seen.setdefault(path.relative_to(root.resolve()).as_posix(), {"lines": {}, "branches": {}})
+                        break
+            elif entry is not None and kind == "DA":
+                number, hits = rest.split(",")[:2]
+                entry["lines"][int(number)] = entry["lines"].get(int(number), 0) + int(float(hits))
+            elif entry is not None and kind == "BRDA":
+                number, rest = rest.split(",", 1)
+                branch, taken = rest.rsplit(",", 1)
+                key = (int(number), branch)
+                entry["branches"][key] = entry["branches"].get(key, 0) + (0 if taken.strip() == "-" else int(float(taken)))
+    return seen
+
+
+def spans(numbers: list[int]) -> str:
+    """3, 4, 5, 9 as 3-5, 9."""
+    out: list[list[int]] = []
+    for n in sorted(numbers):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+def check_promised(root: Path, settings: dict) -> list[str]:
+    """Code no rule asked for: none of it new, and the old never more than it was."""
+    given, started = settings["promised"], time.time()
+    code, _ = run(given["command"], root)
+    if code:
+        return [f"promised: `{given['command']}` exited {code}"]
+    globs = [given["report"]] if isinstance(given["report"], str) else given["report"]
+    reports = sorted({p for glob in globs for p in root.glob(glob) if p.is_file() and "node_modules" not in p.parts})
+    # Two seconds, because some disks keep time no finer.
+    stale = [p.relative_to(root).as_posix() for p in reports if p.stat().st_mtime < started - 2]
+    if not reports or stale:
+        return [f"promised: `{given['command']}` left no new report at {', '.join(stale or globs)}; an old one says nothing about this change"]
+    tests = {p.relative_to(root).as_posix() for p in test_files(root, settings)}
+    seen = {path: entry for path, entry in reached_in(root, reports).items() if path not in tests}
+    hits = [n for entry in seen.values() for part in ("lines", "branches") for n in entry[part].values()]
+    if not hits:
+        return [f"promised: {', '.join(globs)} measures no file of this repository; 100% of nothing is a false green"]
+    base = base_of(root, given.get("base"))
+    if not base:
+        return ["promised: the branch this change goes into cannot be seen from here, so what is new cannot be told from what is old. Fetch it with its history (on GitHub Actions `fetch-depth: 0`, on GitLab `GIT_DEPTH: 0`), or name it as `base`"]
+    problems, added = [], added_since(root, base)
+    unmeasured = [p for p in sorted(added) if p not in seen and p not in tests and Path(p).suffix in {Path(s).suffix for s in seen}]
+    if unmeasured:
+        print(f"    changed here and not in the report, so not asked about: {', '.join(unmeasured)}")
+    for path, lines in sorted(added.items()):
+        entry = seen.get(path, {"lines": {}, "branches": {}})
+        unreached = {n for n, hit in entry["lines"].items() if not hit and n in lines}
+        half = {n for (n, _), taken in entry["branches"].items() if not taken and n in lines} - unreached
+        said = [f"on line {spans(list(unreached))}"] if unreached else []
+        said += [f"in a branch on line {spans(list(half))}"] if half else []
+        if said:
+            problems.append(f"{path}: new code {' and '.join(said)} that no test naming a rule reaches. Write the rule it keeps, in words the person using this would recognise, and its test — or delete the code")
+    share = int(1000 * sum(1 for n in hits if n) / len(hits)) / 10
+    wanted = given.get("at_least", 0)
+    try:
+        before = json.loads(git(root, "show", f"{base}:./{SETTINGS}") or "{}").get("promised", {}).get("at_least", 0)
+    except (ValueError, AttributeError):
+        before = 0
+    print(f"    rules reach {share:g}% of the product's lines and branches; at least {wanted:g}% is asked")
+    if wanted < before:
+        problems.append(f"{SETTINGS}: promised.at_least went from {before:g} to {wanted:g}; it only goes up")
+    if share < wanted:
+        problems.append(f"rules reach {share:g}% of the product and {SETTINGS} asks for {wanted:g}%; a rule's test went, or code nobody asked for came")
+    elif share > wanted:
+        print(f"    set promised.at_least to {share:g} in {SETTINGS}, so it cannot slip back")
     return problems
 
 
